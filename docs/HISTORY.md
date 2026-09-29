@@ -4,6 +4,18 @@
 
 These notes describe each release at the time it shipped. Check the version you play for current requirements and recipes.
 
+## v0.36.0 — 跟随光点与可选动态照明
+
+包含 v0.35.0 的可选 Patchouli 白巫女手记：污秽碎片与书无序合成，四章、25 条目、47 页；未安装 Patchouli 时不添加该配方。
+
+新增古老民族之契的灰红色跟随光点彩蛋，亮度随佩戴的不死战士数量增加，最高 15。静止时在左前方漂浮，移动时追赶，最大跟随距离 4 格。饰品提示与手册正文不介绍此彩蛋。
+
+可选安装 RyoamicLights 让光点照亮地形。光影效果取决于所用光影包。
+
+[可选动态照明](https://github.com/MarkWenter/spirits-of-purified-undead/blob/v0.36.0/docs/WISP_COMPATIBILITY.md)
+
+Forge 1.20.1 安装 `purified_undead-0.36.0-dev.jar`；NeoForge 1.21.1 安装 `purified_undead-1.21.1-0.36.0-neoforge-dev.jar`。替换对应旧版主模组 JAR。原有必需前置保持不变。第三方动态光源及光影包另行安装，不包含在本 JAR 中。
+
 ## v0.34.1 — 污秽碎片与安全落差调整
 
 - 污秽碎片默认掉落概率由 25% 提高到 35%（增加 10 个百分点）。掉落数量仍为 1–8 个，并保留掠夺附加数量及原有击杀、怪物筛选条件。
