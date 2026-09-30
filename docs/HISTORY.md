@@ -4,6 +4,10 @@
 
 These notes describe each release at the time it shipped. Check the version you play for current requirements and recipes.
 
+## 0.41.0 · 秽鬼之守护握持修订
+
+封闭剑身侧面接缝，延长剑柄并适度延长剑身；下移第一人称握持位置，让柄尾自然延伸到画面外。维持粗像素风格与原版厚度。
+
 ## 0.40.0 · 物品外观修订
 
 四件无垢护甲的物品栏图标改为原版风格的正面平面像素图，穿戴外观保持不变。
