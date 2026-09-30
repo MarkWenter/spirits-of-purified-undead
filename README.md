@@ -1,6 +1,6 @@
 # Spirits of Purified Undead · 涤净亡魂
 
-**Minecraft 1.20.1 · Forge · 0.37.0-dev**
+**Minecraft 1.20.1 · Forge · 0.38.0-dev**
 
 《ENDER LILIES》非官方同人模组。与古老民族缔结契约，净化不死战士的污秽，继承他们的加护。
 
