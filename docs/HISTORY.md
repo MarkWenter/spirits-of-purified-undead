@@ -4,6 +4,14 @@
 
 These notes describe each release at the time it shipped. Check the version you play for current requirements and recipes.
 
+## v0.42.0 · 莉莉手记与净化指南
+
+新增莉莉手记：佩戴在流浪日志槽时记录击杀的亡灵种类，每种提供 +3% 暴击率和 +0.5 幸运。记录随玩家保存，摘下只移除加成。使用白巫女手记和任意纯净灵药锻造，模板栏留空。
+
+白巫女手记新增净化更新内容，现有 5 个目录、39 个条目、93 页，并在玩家首次登录时赠送一次；原有无序合成保留。
+
+**Patchouli 现在是必要前置，客户端和服务端都必须安装。** Forge 1.20.1 使用 Patchouli 1.20.1-85-FORGE；NeoForge 1.21.1 使用 1.21.1-93-NEOFORGE。请替换旧版模组，不要同时加载两个版本。
+
 ## 0.41.0 · 秽鬼之守护握持修订
 
 封闭剑身侧面接缝，延长剑柄并适度延长剑身；下移第一人称握持位置，让柄尾自然延伸到画面外。维持粗像素风格与原版厚度。
