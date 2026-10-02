@@ -4,6 +4,13 @@
 
 These notes describe each release at the time it shipped. Check the version you play for current requirements and recipes.
 
+## v0.43.2 · 重生奖励与连击修复
+
+- 两版修复死亡界面期间提前恢复保留饰品、提前补发待领取奖励导致重生后物品丢失的问题。
+- 两版修复费林活动连击在重生或换维度后沿用旧攻击位置的问题；无有效操作者时停止攻击，原召唤冷却保留。
+- 1.21.1 修复高伤害击杀时将溢出伤害算入费林吸血的问题，并排除黄心吸收的伤害。
+- 保留极限模式保命与即时契约获取、原有玩法数值、配方、美术资源和白巫女手记内容。
+
 ## v0.43.1 极限模式秽鬼化保护
 
 Minecraft 1.20.1 Forge 与 1.21.1 NeoForge 同步实现。
