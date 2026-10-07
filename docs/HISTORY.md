@@ -4,6 +4,18 @@
 
 These notes describe each release at the time it shipped. Check the version you play for current requirements and recipes.
 
+## v0.51.0 · 整合包清空收魂名单时的兼容修复
+
+Forge 1.20.1 与 NeoForge 1.21.1 同步实现。
+
+- 修复整合包重写 Malum 收魂武器标签后，秽鬼之守护无法收集精魂的问题。
+- 当击杀者主手为秽鬼之守护且该武器缺少 Malum 原生收魂标签时，在死亡事件中补充原生精魂暴露资格，后续数量、精魂劫掠及无魂/刷怪笼限制仍由 Malum 处理。剑刃、剑气与费林协同补刀均支持。
+- 正常标签环境直接跳过补救，不恢复整合包禁用的其他武器，不添加全局收魂伤害类型，不重复生成掉落。
+- 新配置 purified_undead-common.toml 的 compatibility.guardianMalumSoulHarvest，默认 true；可关闭补救，继续完全遵循整合包标签。
+- 仅死亡时检查；无每刻扫描、周边实体查询或任务队列。可选 API 查找一次缓存，缺失/不兼容时停用补救并仅报告一次，普通战斗保留。
+
+本版不改剑气速度、覆盖范围、伤害、配方、贴图或白巫女手记。Forge 最低版本仍为 47.3.22。
+
 ## v0.50.0 · 灵灾精魂掉落与剑气手感修正
 
 Forge 1.20.1 / NeoForge 1.21.1 同步更新，客户端与服务端都需升级（协议 9）。
