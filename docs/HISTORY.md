@@ -4,6 +4,16 @@
 
 These notes describe each release at the time it shipped. Check the version you play for current requirements and recipes.
 
+## v0.52.1 · 正式安装包启动修复
+
+修复 Forge 0.52.0 在正式安装环境中启动崩溃的问题。请用新版替换旧的涤净亡魂 JAR，不要同时保留两版。
+
+- 原因：新增追忆兼容代码的 refmap 使用了点分隔类名，而 Mixin 在正式运行时按斜杠分隔类名查询，导致击杀条件注入找不到目标方法。
+- 修复 Forge 全部五组相关映射及 searge 上下文，涵盖掉率、战利品条件、击杀进度和字段访问。保留原有注入校验，不跳过功能。
+- NeoForge 1.21.1 不受此问题影响。
+
+Forge 最低支持仍为 47.3.22；前置、协议 10、玩法参数、贴图、配方和存档格式保持原样。白巫女手记正文不更新。
+
 ## v0.52.0 · 追忆增强与剑气射程
 
 Forge 1.20.1 与 NeoForge 1.21.1 同步；客户端与服务端需一起更新（协议 10）。Forge 最低版本仍为 47.3.22，前置依赖不变。
