@@ -4,6 +4,16 @@
 
 These notes describe each release at the time it shipped. Check the version you play for current requirements and recipes.
 
+## v0.56.0 · 兼容性与稳定性
+
+改善多模组环境中的掉落、手记、移动同步和进度通知。最低 Forge 版本仍为 47.3.22。
+
+- 五个战利品/击杀条件注入改为可串联包装，保留原调用链，降低与其他模组修改同一位置时的冲突风险。
+- 缓存 Patchouli 手记接口，接口失配只报告一次；移动同步拒绝非法数值，重复移动请求限制昂贵的装备检查和位置纠正。
+- 扩展进度通知故障与游戏进度隔离，自身重复日志限频；Forge 追忆身份检查从八次列表遍历优化为一次。
+
+Forge 正式版已内置 MixinExtras 0.5.3（MIT），NeoForge 使用加载器自带版本，无需另行安装。
+
 ## v0.55.0 · 配置管理、管理员指令与扩展接口
 
 Forge 1.20.1 与 NeoForge 1.21.1 同步增加 `/purifiedundead` 指令。普通玩家可查看自己的获取记录；权限等级 2 的管理员可查询其他在线玩家、授予战士或契约、重置战士获取记录、回收玩家携带的战士饰品、设置护身符等级并重试待补发奖励。授予操作不会重复发放已领取奖励，满背包沿用挂起补发机制。

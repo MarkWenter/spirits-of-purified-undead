@@ -39,6 +39,8 @@ scripts/*
 !scripts/gradle.ps1
 !scripts/validate-diary.py
 !scripts/audit-server.gradle
+!scripts/format-java.ps1
+!scripts/audit-chain.gradle
 
 # Local workspaces and build outputs
 /1.20.1forge版本/

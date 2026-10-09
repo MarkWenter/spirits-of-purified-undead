@@ -1,6 +1,6 @@
 # Spirits of Purified Undead · 涤净亡魂
 
-**Minecraft 1.20.1 · Forge · 0.55.0-dev**
+**Minecraft 1.20.1 · Forge · 0.56.0-dev**
 
 《ENDER LILIES》非官方同人模组。与古老民族缔结契约，净化不死战士的污秽，继承他们的加护。
 
@@ -8,7 +8,7 @@
 
 ## 安装
 
-安装构建成品 `purified_undead-0.55.0-dev.jar`，放入游戏实例的 `mods` 文件夹。客户端和服务器均需安装。
+安装构建成品 `purified_undead-0.56.0-dev.jar`，放入游戏实例的 `mods` 文件夹。客户端和服务器均需安装。
 
 | --- | --- | --- |
 | Minecraft | 1.20.1 | 游戏版本 |
@@ -19,7 +19,7 @@
 | Apothic Attributes | 1.20.1-1.3.7 | 建议安装，支持完整暴击属性效果 |
 | Placebo | 1.20.1-8.6.3 | Apothic Attributes 前置 |
 
-前置模组需另行安装，不包含在本模组 JAR 中。
+上表前置模组需另行安装。Forge 本体另内嵌 MIT 许可的 MixinExtras 0.5.3 基础库，无需玩家手动安装。
 
 ## 初版内容
 
