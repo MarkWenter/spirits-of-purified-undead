@@ -41,6 +41,7 @@ scripts/*
 !scripts/audit-server.gradle
 !scripts/format-java.ps1
 !scripts/audit-chain.gradle
+!scripts/blighted-textures/
 
 # Local workspaces and build outputs
 /1.20.1forge版本/

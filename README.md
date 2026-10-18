@@ -1,14 +1,14 @@
 # Spirits of Purified Undead · 涤净亡魂
 
-**Minecraft 1.20.1 · Forge · 0.56.0-dev**
+**Minecraft 1.20.1 · Forge · 1.1**
 
 《ENDER LILIES》非官方同人模组。与古老民族缔结契约，净化不死战士的污秽，继承他们的加护。
 
-[历次更新](docs/HISTORY.md) · [素材与许可](NOTICE.md)
+[契约与净化](docs/RELEASE_V100.md) · [历次更新](docs/HISTORY.md) · [素材与许可](NOTICE.md)
 
 ## 安装
 
-安装构建成品 `purified_undead-0.56.0-dev.jar`，放入游戏实例的 `mods` 文件夹。客户端和服务器均需安装。
+安装完整构建成品 `purified_undead-1.1.jar`（勿使用 slim），放入游戏实例的 `mods` 文件夹。客户端和服务器均需安装。
 
 | --- | --- | --- |
 | Minecraft | 1.20.1 | 游戏版本 |
@@ -30,6 +30,8 @@
 0.52.0 增强追忆、将剑气射程提升至 15 格，并增加海尼尔击杀条件与星月刻蚀板专项兼容。
 
 0.51.0 修复整合包清空 Malum 收魂名单后秽鬼之守护无法掉落精魂的问题，支持剑刃、剑气和费林补刀。
+
+0.46.2 修复莉莉手记在 JEI 中的锻造成品显示和来源查询。
 
 0.45.1 修正铸造余料合并与启动条件，恢复第二部分原始生成图标，新增 JEI 配方展示，并补齐 NeoForge 创造栏物品。
 
