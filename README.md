@@ -4,7 +4,7 @@
 
 《ENDER LILIES》非官方同人模组。与古老民族缔结契约，净化不死战士的污秽，继承他们的加护。
 
-[契约与净化](docs/RELEASE_V100.md) · [历次更新](docs/HISTORY.md) · [素材与许可](NOTICE.md)
+[1.1 污秽之雨](docs/RELEASE_V110.md) · [契约与净化](docs/RELEASE_V100.md) · [历次更新](docs/HISTORY.md) · [素材与许可](NOTICE.md)
 
 ## 安装
 
