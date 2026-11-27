@@ -50,3 +50,7 @@ public static void onProgressChanged(ProgressChangedEvent event) {
 - 原版合成／锻造配方和标签仍可以数据包添加；Forge 1.20.1 使用复数 `recipes`／`tags/entity_types` 等目录，NeoForge 1.21.1 使用对应单数目录。
 
 此 v1 提供任务奖励、进度观察和既有数据兼容入口；没有开放动态扩充八重污秽、契约槽位定义或费林连段注册器。新增战士角色及全新战斗行为仍应由附属模组注册自己的物品和事件，并在后续接口版本中单独设计；不要修改现有战士枚举或覆盖存档格式。
+
+## KubeJS
+
+服务端脚本可通过 `PurifiedUndeadScripts` 查询契约、战士、追忆、雨状态、息金转化条件与铸造配方。进度修改由服务端校验。各功能以所安装版本的公开方法为准。
