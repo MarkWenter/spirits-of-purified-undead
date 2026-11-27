@@ -8,9 +8,11 @@
 
 与古老民族缔结契约，净化不死战士的污秽，继承他们的加护。在探索、战斗与成长中收集白巫女的遗物，并迎接污秽之雨带来的变化。
 
-**当前正式版本为 1.2「费林更新」。** [中英对照更新日志](docs/RELEASE_V120.md)
-
 支持 **Minecraft 1.20.1 / Forge** 与 **Minecraft 1.21.1 / NeoForge**。
+
+### 1.2.1 · 纯净触碰
+
+镶嵌了纯净触碰的 Tetra 工具现在也能在主手挥出剑气。已经完成的镶嵌可以直接使用，无需重装词条。[修复说明](docs/RELEASE_V121.md)
 
 ### 1.2 · 费林更新
 
@@ -19,6 +21,8 @@
 - **秽鬼之守护**换上像素手持模型和绕刃旋转的半透明气旋。挥剑时，五种战士武器幻影从握剑侧飞出，各有独立光迹。安装 Tetra 可用纯净触碰为近战武器镶嵌同款剑气，Better Combat 支持按住连续挥剑。
 - **美术与装备栏**更新了材料、饰品、八枚秽鬼追忆、无垢盔甲和秽鬼刷怪蛋，纯化铸造器也有了立体炉腔。Curios 为古老民族之契、不死战士、白巫女遗物和流浪日志分别显示专属空槽剪影。
 - **白巫女手记**补齐了铸造器等配方，并收录骑士寂夜。佩戴古老民族之契时，手持怨念污秽可将符合条件的生物转化为对应秽鬼。
+
+完整变更见 [1.2 费林更新说明](docs/RELEASE_V120.md)。
 
 ### 1.0 · 契约与净化
 
@@ -81,9 +85,11 @@
 
 Form a pact with the Ancients, purify the blight of fallen warriors, and inherit their blessings. Collect the White Witch's relics as you explore and grow stronger, then face a world changed by Blighted Rain.
 
-**The current release is 1.2, The Ferin Update.** [Bilingual changelog](docs/RELEASE_V120.md)
-
 Available for **Minecraft 1.20.1 / Forge** and **Minecraft 1.21.1 / NeoForge**.
+
+### 1.2.1 · Pure Touch
+
+Tetra tools socketed with Pure Touch can now fire a wave on a main-hand swing. Existing sockets work without reapplying the gem. [Patch notes](docs/RELEASE_V121.md)
 
 ### 1.2 · The Ferin Update
 
@@ -92,6 +98,8 @@ Available for **Minecraft 1.20.1 / Forge** and **Minecraft 1.21.1 / NeoForge**.
 - **Blighted Guardian** has a new pixel-art held model with a translucent vortex around its blade. Each swing sends one of five spectral weapons from your sword hand, trailing violet light. Tetra lets you socket Pure Touch into a melee weapon to gain these waves. Better Combat supports continuous swings while the attack button is held.
 - **New pixel art** covers materials, accessories, all eight Blighted Memories, Immaculate Armor, and Blighted spawn eggs. The Purification Foundry has a recessed chamber. Four Curios silhouettes distinguish empty Ancient Contract, Undead Warriors, White Witch Relics, and Wanderer Log slots.
 - **The White Witch’s Diary** now includes missing recipes and a Knight Nocturne entry. While wearing the Ancient Contract, use a Blighted Spirit on an eligible mob to turn it into its Blighted counterpart.
+
+See the [full 1.2 Ferin Update notes](docs/RELEASE_V120.md).
 
 ### 1.0 — Contracts and Purification
 
