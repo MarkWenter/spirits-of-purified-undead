@@ -36,24 +36,42 @@ final class IronUltimates {
         SPELLS.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(IronUltimates::level);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
-                IronUltimates::deferBeamCooldown);
+                IronUltimates::alignCooldown);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 IronUltimates::finishBeamCooldown);
     }
 
     private static final String BEAM_DUE = "purified_undead:beam_cooldown_due",
             BEAM_SOURCE = "purified_undead:beam_cast_source";
-    private static final ThreadLocal<Boolean> FINISHING = new ThreadLocal<>();
 
-    private static void deferBeamCooldown(
+    static void bookCooldown(ServerPlayer player, UltimateArt art) {
+        startCooldown(player, art, CastSource.SPELLBOOK);
+    }
+
+    private static void startCooldown(ServerPlayer player, UltimateArt art, CastSource source) {
+        // A single-use scroll still locks the same art in a carried spellbook.
+        CastSource hudSource = source == CastSource.SCROLL ? CastSource.SPELLBOOK : source;
+        if (art == UltimateArt.BLASPHEMOUS_LANCE) {
+            var tag = player.getPersistentData();
+            tag.putLong(BEAM_DUE, player.level().getGameTime() + UltimateCast.BEAM_ACTIVE_TICKS);
+            tag.putInt(BEAM_SOURCE, hudSource.ordinal());
+        } else {
+            io.redspace.ironsspellbooks.IronsSpellbooks.MAGIC_MANAGER.addCooldown(
+                    player, ENTRIES.get(art).get(), hudSource);
+        }
+    }
+
+    private static void alignCooldown(
             io.redspace.ironsspellbooks.api.events.SpellCooldownAddedEvent.Pre event) {
-        if (Boolean.TRUE.equals(FINISHING.get())
-                || !(event.getEntity() instanceof ServerPlayer player)
-                || !(event.getSpell() instanceof ArtSpell spell)
-                || spell.art != UltimateArt.BLASPHEMOUS_LANCE) return;
-        player.getPersistentData().putLong(BEAM_DUE, player.level().getGameTime() + 110);
-        player.getPersistentData().putInt(BEAM_SOURCE, event.getCastSource().ordinal());
-        event.setCanceled(true);
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !(event.getSpell() instanceof ArtSpell spell)) return;
+        int remaining =
+                (int) Math.min(spell.art.cooldown, UltimateCast.remaining(player, spell.art));
+        if (remaining == 0) return;
+        // The native HUD must cover at least the real lock. Deduct offline time for a deferred
+        // beam.
+        int elapsed = spell.art.cooldown - remaining;
+        event.setEffectiveCooldown(Math.max(remaining, event.getEffectiveCooldown() - elapsed));
     }
 
     private static void finishBeamCooldown(
@@ -67,12 +85,12 @@ final class IronUltimates {
         tag.remove(BEAM_DUE);
         var sources = CastSource.values();
         if (source < 0 || source >= sources.length) return;
-        FINISHING.set(true);
-        try {
+        if (UltimateCast.remaining(player, UltimateArt.BLASPHEMOUS_LANCE) > 0) {
+            var sourceType = sources[source];
             io.redspace.ironsspellbooks.IronsSpellbooks.MAGIC_MANAGER.addCooldown(
-                    player, ENTRIES.get(UltimateArt.BLASPHEMOUS_LANCE).get(), sources[source]);
-        } finally {
-            FINISHING.remove();
+                    player,
+                    ENTRIES.get(UltimateArt.BLASPHEMOUS_LANCE).get(),
+                    sourceType == CastSource.SCROLL ? CastSource.SPELLBOOK : sourceType);
         }
     }
 
@@ -198,9 +216,22 @@ final class IronUltimates {
         }
 
         @Override
+        public void castSpell(
+                Level level,
+                int rank,
+                ServerPlayer player,
+                CastSource source,
+                boolean triggerCooldown) {
+            // The successful server cast below starts the one shared timer, including in creative.
+            super.castSpell(level, rank, player, source, false);
+        }
+
+        @Override
         public void onCast(
                 Level level, int rank, LivingEntity caster, CastSource source, MagicData data) {
-            if (caster instanceof ServerPlayer p) UltimateCast.cast(p, art, getSpellPower(rank, p));
+            if (caster instanceof ServerPlayer p
+                    && UltimateCast.cast(p, art, getSpellPower(rank, p)))
+                startCooldown(p, art, source);
             super.onCast(level, rank, caster, source, data);
         }
     }
