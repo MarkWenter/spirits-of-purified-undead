@@ -34,9 +34,7 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
 
     private static final ResourceLocation SURFACE = resource("textures/ultimate/surface.png");
     private static final ResourceLocation WAVE = resource("textures/ultimate/wave_membrane.png");
-    private static final float[] SCALE = {
-        .18F, UltimateCast.ROAR_RADIUS / 23.1F, .355F, .195F, .36F, .083F, .125F, .205F
-    };
+    private static final float[] SCALE = {.18F, 1F, .355F, .195F, .36F, .083F, .125F, .205F};
 
     public UltimateRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -117,6 +115,7 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
                                     : age < 110
                                             ? .45F + (age - 30) * .009F
                                             : 1.17F + (age - 110) * .075F;
+                    case WOLF_SLAM -> age * 24F / (20F * e.lifetime());
                     case WRAITH_TALONS -> age < 8 ? age * .03625F : .29F + (age - 8) * .059F;
                     case LIONS_BLOOD_ROAR -> Math.max(0, (age - 6) * .052F + .12F);
                     default -> age / 20F;
@@ -125,7 +124,10 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
         int f = (int) frame, next = Math.min(f + 1, mesh.frames - 1);
         p.pushPose();
         p.mulPose(Axis.YP.rotationDegrees(-90 - e.getYRot()));
-        float scale = SCALE[art.ordinal()];
+        float scale =
+                art == UltimateArt.LIONS_BLOOD_ROAR
+                        ? UltimateArt.roarRadius(e.rank()) / 23.1F
+                        : SCALE[art.ordinal()];
         if (art == UltimateArt.BLASPHEMOUS_LANCE || art == UltimateArt.CLEANSING_NEEDLE_RAIN) {
             p.mulPose(Axis.ZP.rotationDegrees(-e.getXRot()));
             p.scale(scale, scale, scale);
@@ -313,7 +315,13 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
         return e.distanceToSqr(x, y, z) < 96 * 96
                 && frustum.isVisible(
                         e.getBoundingBox()
-                                .inflate(e.art() == UltimateArt.BLASPHEMOUS_LANCE ? 18 : 9));
+                                .inflate(
+                                        switch (e.art()) {
+                                            case BLASPHEMOUS_LANCE -> 18;
+                                            case LIONS_BLOOD_ROAR ->
+                                                    UltimateArt.roarRadius(e.rank()) + 1;
+                                            default -> 9;
+                                        }));
     }
 
     @Override

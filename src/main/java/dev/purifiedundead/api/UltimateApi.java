@@ -28,6 +28,16 @@ public final class UltimateApi {
         return a == null ? 0 : a.cooldown;
     }
 
+    public static float damageFactorAtLevel(String id, int level) {
+        var a = UltimateArt.byId(id);
+        return a == null ? 0 : a.damageAt(level);
+    }
+
+    public static int cooldownTicksAtLevel(String id, int level) {
+        var a = UltimateArt.byId(id);
+        return a == null ? 0 : a.cooldownAt(level);
+    }
+
     public static long remainingTicks(ServerPlayer p, String id) {
         var a = UltimateArt.byId(id);
         return a == null ? -1 : UltimateCast.remaining(p, a);

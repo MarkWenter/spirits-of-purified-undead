@@ -417,5 +417,17 @@
   "spell.purified_undead.wolf_slam": "Wolf Slam",
   "item.purified_undead.wraith_talons": "Wraith Talons",
   "spell.purified_undead.wraith_talons": "Wraith Talons",
-  "item.purified_undead.blighted_witch_book.controls": "Tap to open. Select a seal beside a slot. Hold to cast."
+  "item.purified_undead.blighted_witch_book.controls": "Tap to open. Select a seal beside a slot. Hold to cast.",
+  "spell.purified_undead.thorn_cleave.guide": "Slash forward with a strike that benefits from Ferin’s assist damage. Each level above V shortens its cooldown by 0.5 seconds.",
+  "spell.purified_undead.lions_blood_roar.guide": "Release four shockwaves around you. Their radius starts at 8 blocks at level V and grows by 1 block every two levels. Equip Groth to stun targets on hit.",
+  "spell.purified_undead.blasphemous_lance.guide": "Charge a sustained beam. Its cooldown begins when the beam ends. At effective level VIII or higher, each hit reapplies Slowness IV for 3 seconds. Equip Julius to pierce armor.",
+  "spell.purified_undead.cleansing_needle_rain.guide": "Send flights of needles through enemies ahead of the spinning blade. Equip Hoenir for stronger needles and 30 seconds of Weakness V. At effective level X, this becomes Weakness X.",
+  "spell.purified_undead.blighted_howl.guide": "Raise a ring of blood-flame that burns enemies at its edge. With the Guardian Sisters equipped, healing inside scales with spell level and grants Strength IV. From effective level IX, the sisters also burn enemies throughout the ring for the amount that would heal each target.",
+  "spell.purified_undead.blighted_orbs.guide": "Release ten homing orbs. Each level above V adds five percentage points to each orb’s damage coefficient before level scaling. Equip Eleine to stack vulnerability on hit.",
+  "spell.purified_undead.wolf_slam.guide": "Rake the area ahead with five strikes at level V, plus one strike per additional level. With Ulv equipped, each successful hit restores 5% of your maximum health.",
+  "spell.purified_undead.wraith_talons.guide": "Summon sharp talons from the ground. Each target can be struck once per cast. Each level above V shortens this spell’s cooldown by 3 seconds. Equip Faden to roll the target’s death loot on hit.",
+  "tooltip.purified_undead.ultimate.rank_damage": "Level damage multiplier ×%s",
+  "tooltip.purified_undead.ultimate.rank_cooldown": "Cooldown at this level: %s s",
+  "tooltip.purified_undead.ultimate.radius": "Shockwave radius: %s blocks",
+  "tooltip.purified_undead.ultimate.strikes": "Claw strikes: %s"
 }
