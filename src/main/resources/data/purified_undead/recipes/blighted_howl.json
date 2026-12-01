@@ -1,0 +1,20 @@
+{
+  "type": "purified_undead:ultimate_grid",
+  "result": {
+    "item": "purified_undead:blighted_howl"
+  },
+  "pattern": [
+    "WFR"
+  ],
+  "key": {
+    "W": {
+      "item": "purified_undead:white_lotus"
+    },
+    "R": {
+      "item": "purified_undead:scarlet_lotus"
+    },
+    "F": {
+      "item": "purified_undead:secret_fragment"
+    }
+  }
+}

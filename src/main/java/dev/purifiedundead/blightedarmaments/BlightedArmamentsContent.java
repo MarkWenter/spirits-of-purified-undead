@@ -8,7 +8,9 @@ public final class BlightedArmamentsContent {
 
     public static void register(IEventBus modBus) {
         CenterColumnRecipe.register(modBus);
+        UltimateGridRecipe.register(modBus);
         BreathgoldContent.register(modBus);
         ImmaculateTools.register(modBus);
+        UltimateContent.register(modBus);
     }
 }

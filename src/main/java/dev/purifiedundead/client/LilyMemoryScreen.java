@@ -1,14 +1,15 @@
 package dev.purifiedundead.client;
 
 import dev.purifiedundead.slate.LilyMemoryMenu;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 /** Parchment pages and a circular eight-memory layout, in native GUI pixels. */
-public final class LilyMemoryScreen extends AbstractContainerScreen<LilyMemoryMenu> {
-    public LilyMemoryScreen(LilyMemoryMenu m, Inventory i, Component title) {
+public class LilyMemoryScreen<T extends LilyMemoryMenu> extends AbstractContainerScreen<T> {
+    public LilyMemoryScreen(T m, Inventory i, Component title) {
         super(m, i, title);
         imageWidth = 200;
         imageHeight = 233;
@@ -33,12 +34,7 @@ public final class LilyMemoryScreen extends AbstractContainerScreen<LilyMemoryMe
         g.fill(x + 9, y + 8, x + 12, y + 225, 0xff806d57);
         g.fill(x + 187, y + 8, x + 190, y + 225, 0xffb6a381);
         for (int[] p : LilyMemoryMenu.POS) slot(g, x + p[0], y + p[1]);
-        var mc = net.minecraft.client.Minecraft.getInstance();
-        g.renderItem(
-                new net.minecraft.world.item.ItemStack(
-                        dev.purifiedundead.content.ModItems.LILY_DIARY.get()),
-                x + 92,
-                y + 69);
+        g.renderItem(new net.minecraft.world.item.ItemStack(menu.bookItem()), x + 92, y + 69);
         for (int row = 0; row < 3; row++)
             for (int col = 0; col < 9; col++) slot(g, x + 20 + 18 * col, y + 151 + 18 * row);
         for (int col = 0; col < 9; col++) slot(g, x + 20 + 18 * col, y + 209);

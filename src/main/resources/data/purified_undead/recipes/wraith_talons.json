@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "item": "purified_undead:wraith_talons"
+  },
+  "pattern": [
+    " D ",
+    "DFD",
+    " N "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "F": {
+      "item": "purified_undead:secret_fragment"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    }
+  }
+}

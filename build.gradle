@@ -66,6 +66,7 @@ def attributeMods = [
 ]
 dependencies {
     // Only the stable modular-item and client stat APIs are linked; Tetra is supplied by the pack.
+    compileOnly(providers.gradleProperty("iron_api_jar").isPresent() ? files(providers.gradleProperty("iron_api_jar").get()) : "maven.modrinth:irons-spells-n-spellbooks:Az9kyOso")
     compileOnly(providers.gradleProperty("tetra_api_jar").isPresent() ? files(providers.gradleProperty("tetra_api_jar").get()) : "maven.modrinth:tetra:v6cyAXIJ")
     compileOnly(providers.gradleProperty("better_combat_api_jar").isPresent() ? files(providers.gradleProperty("better_combat_api_jar").get()) : "maven.modrinth:better-combat:rnhiaw3t")
     compileOnly(providers.gradleProperty("maid_api_jar").isPresent() ? files(providers.gradleProperty("maid_api_jar").get()) : "maven.modrinth:touhou-little-maid:g1SKoGQJ")

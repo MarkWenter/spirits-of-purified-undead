@@ -1,0 +1,209 @@
+package dev.purifiedundead.blightedarmaments;
+
+import io.redspace.ironsspellbooks.api.config.DefaultConfig;
+import io.redspace.ironsspellbooks.api.events.ModifySpellLevelEvent;
+import io.redspace.ironsspellbooks.api.magic.MagicData;
+import io.redspace.ironsspellbooks.api.registry.*;
+import io.redspace.ironsspellbooks.api.spells.*;
+import io.redspace.ironsspellbooks.item.*;
+import io.redspace.ironsspellbooks.item.weapons.AttributeContainer;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+
+import top.theillusivec4.curios.api.CuriosApi;
+
+import java.util.*;
+import java.util.function.Supplier;
+
+/** Loaded only when the optional spell registry exists. */
+final class IronUltimates {
+    private static final DeferredRegister<AbstractSpell> SPELLS =
+            DeferredRegister.create(SpellRegistry.SPELL_REGISTRY_KEY, "purified_undead");
+    private static final Map<UltimateArt, Supplier<ArtSpell>> ENTRIES =
+            new EnumMap<>(UltimateArt.class);
+    private static final int BONUS = UltimateContent.CONFIG.integer("book.spellLevels", 2, 0, 100);
+
+    static void register(IEventBus bus) {
+        for (var art : UltimateArt.values())
+            ENTRIES.put(art, SPELLS.register(art.id, () -> new ArtSpell(art)));
+        SPELLS.register(bus);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(IronUltimates::level);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                IronUltimates::deferBeamCooldown);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                IronUltimates::finishBeamCooldown);
+    }
+
+    private static final String BEAM_DUE = "purified_undead:beam_cooldown_due",
+            BEAM_SOURCE = "purified_undead:beam_cast_source";
+    private static final ThreadLocal<Boolean> FINISHING = new ThreadLocal<>();
+
+    private static void deferBeamCooldown(
+            io.redspace.ironsspellbooks.api.events.SpellCooldownAddedEvent.Pre event) {
+        if (Boolean.TRUE.equals(FINISHING.get())
+                || !(event.getEntity() instanceof ServerPlayer player)
+                || !(event.getSpell() instanceof ArtSpell spell)
+                || spell.art != UltimateArt.BLASPHEMOUS_LANCE) return;
+        player.getPersistentData().putLong(BEAM_DUE, player.level().getGameTime() + 110);
+        player.getPersistentData().putInt(BEAM_SOURCE, event.getCastSource().ordinal());
+        event.setCanceled(true);
+    }
+
+    private static void finishBeamCooldown(
+            net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END
+                || !(event.player instanceof ServerPlayer player)) return;
+        var tag = player.getPersistentData();
+        if (!tag.contains(BEAM_DUE) || tag.getLong(BEAM_DUE) > player.level().getGameTime()) return;
+        int source = tag.getInt(BEAM_SOURCE);
+        tag.remove(BEAM_SOURCE);
+        tag.remove(BEAM_DUE);
+        var sources = CastSource.values();
+        if (source < 0 || source >= sources.length) return;
+        FINISHING.set(true);
+        try {
+            io.redspace.ironsspellbooks.IronsSpellbooks.MAGIC_MANAGER.addCooldown(
+                    player, ENTRIES.get(UltimateArt.BLASPHEMOUS_LANCE).get(), sources[source]);
+        } finally {
+            FINISHING.remove();
+        }
+    }
+
+    private static void level(ModifySpellLevelEvent event) {
+        if (event.getSpell() instanceof ArtSpell
+                && event.getEntity() != null
+                && CuriosApi.getCuriosInventory(event.getEntity())
+                        .map(
+                                h ->
+                                        h.findFirstCurio(UltimateContent.BOOK.get())
+                                                .filter(
+                                                        s ->
+                                                                s.slotContext()
+                                                                        .identifier()
+                                                                        .equals("spellbook"))
+                                                .isPresent())
+                        .orElse(false)) event.addLevels(BONUS);
+    }
+
+    static boolean summonedBy(ServerPlayer player, LivingEntity entity) {
+        return entity instanceof io.redspace.ironsspellbooks.entity.mobs.IMagicSummon summon
+                && summon.getSummoner() == player;
+    }
+
+    static Item book() {
+        var book =
+                new SpellBook(10, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)) {
+                    @Override
+                    public void initializeSpellContainer(ItemStack stack) {
+                        if (stack == null || ISpellContainer.isSpellContainer(stack)) return;
+                        var slots = ISpellContainer.create(10, true, true).mutableCopy();
+                        for (var art : UltimateArt.values())
+                            slots.addSpell(ENTRIES.get(art).get(), 1, false);
+                        ISpellContainer.set(stack, slots.toImmutable());
+                    }
+                };
+        var cfg = UltimateContent.CONFIG;
+        return book.withSpellbookAttributes(
+                new AttributeContainer(
+                        AttributeRegistry.BLOOD_SPELL_POWER,
+                        cfg.decimal("book.bloodPower", .15F, 0, 10),
+                        Operation.MULTIPLY_BASE),
+                new AttributeContainer(
+                        AttributeRegistry.SPELL_RESIST,
+                        cfg.decimal("book.resist", .25F, 0, 10),
+                        Operation.MULTIPLY_BASE),
+                new AttributeContainer(
+                        AttributeRegistry.MAX_MANA,
+                        cfg.integer("book.mana", 300, 0, 100000),
+                        Operation.ADDITION));
+    }
+
+    static UltimateArt inscribedArt(ItemStack stack) {
+        if (!(stack.getItem() instanceof Scroll) || !ISpellContainer.isSpellContainer(stack))
+            return null;
+        var spell = ISpellContainer.get(stack).getSpellAtIndex(0).getSpell();
+        return spell instanceof ArtSpell ultimate ? ultimate.art : null;
+    }
+
+    static Item scroll(UltimateArt art) {
+        return new ArtScroll(art);
+    }
+
+    private static final class ArtScroll extends Scroll implements IPresetSpellContainer {
+        private final UltimateArt art;
+
+        ArtScroll(UltimateArt art) {
+            super();
+            this.art = art;
+        }
+
+        @Override
+        public void initializeSpellContainer(ItemStack stack) {
+            if (stack != null && !ISpellContainer.isSpellContainer(stack))
+                ISpellContainer.createScrollContainer(ENTRIES.get(art).get(), 1, stack);
+        }
+    }
+
+    private static final class ArtSpell extends AbstractSpell {
+        private final UltimateArt art;
+        private final ResourceLocation id;
+        private final DefaultConfig config;
+
+        ArtSpell(UltimateArt art) {
+            this.art = art;
+            id = ResourceLocation.fromNamespaceAndPath("purified_undead", art.id);
+            config =
+                    new DefaultConfig()
+                            .setSchoolResource(SchoolRegistry.BLOOD_RESOURCE)
+                            .setMinRarity(SpellRarity.RARE)
+                            .setMaxLevel(1)
+                            .setCooldownSeconds(art.cooldown / 20.0)
+                            .setAllowCrafting(false)
+                            .build();
+            baseSpellPower = 1;
+            spellPowerPerLevel = 0;
+            baseManaCost = 0;
+            manaCostPerLevel = 0;
+            castTime = 0;
+        }
+
+        @Override
+        public ResourceLocation getSpellResource() {
+            return id;
+        }
+
+        @Override
+        public DefaultConfig getDefaultConfig() {
+            return config;
+        }
+
+        @Override
+        public CastType getCastType() {
+            return CastType.INSTANT;
+        }
+
+        @Override
+        public boolean checkPreCastConditions(
+                Level level, int rank, LivingEntity caster, MagicData data) {
+            return (level.isClientSide
+                            || caster instanceof ServerPlayer p && UltimateCast.ready(p, art))
+                    && super.checkPreCastConditions(level, rank, caster, data);
+        }
+
+        @Override
+        public void onCast(
+                Level level, int rank, LivingEntity caster, CastSource source, MagicData data) {
+            if (caster instanceof ServerPlayer p) UltimateCast.cast(p, art, getSpellPower(rank, p));
+            super.onCast(level, rank, caster, source, data);
+        }
+    }
+
+    private IronUltimates() {}
+}

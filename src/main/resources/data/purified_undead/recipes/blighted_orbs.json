@@ -1,0 +1,28 @@
+{
+  "type": "purified_undead:ultimate_grid",
+  "result": {
+    "item": "purified_undead:blighted_orbs"
+  },
+  "pattern": [
+    "T B",
+    " F ",
+    "N H"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:tube_coral"
+    },
+    "B": {
+      "item": "minecraft:bubble_coral"
+    },
+    "N": {
+      "item": "minecraft:brain_coral"
+    },
+    "H": {
+      "item": "minecraft:fire_coral"
+    },
+    "F": {
+      "item": "purified_undead:secret_fragment"
+    }
+  }
+}

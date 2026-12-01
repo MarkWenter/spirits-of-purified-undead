@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "item": "purified_undead:wolf_slam"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "minecraft:blaze_rod"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:end_rod"
+    },
+    {
+      "item": "purified_undead:secret_fragment"
+    }
+  ]
+}
