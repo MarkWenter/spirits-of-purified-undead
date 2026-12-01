@@ -1,33 +1,55 @@
 package dev.purifiedundead.slate;
 
+import dev.purifiedundead.content.ModItems;
+
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.NonNullList;
-import dev.purifiedundead.content.ModItems;
 
 /** The open main-hand book is locked; every edit is saved immediately into that same stack. */
-public final class LilyMemoryMenu extends AbstractContainerMenu {
+public class LilyMemoryMenu extends AbstractContainerMenu {
     public static final int[][] POS = {
         {92, 20}, {127, 34}, {142, 69}, {127, 104}, {92, 118}, {57, 104}, {42, 69}, {57, 34}
     };
     private final Inventory inv;
-    private final ItemStack book;
+    protected final ItemStack book;
+    private final net.minecraft.world.item.Item ownerItem;
     private final int locked;
     private final SimpleContainer memories;
 
     public LilyMemoryMenu(int id, Inventory inv) {
-        super(SlateContent.MENU.get(), id);
+        this(
+                id,
+                inv,
+                SlateContent.MENU.get(),
+                ModItems.LILY_DIARY.get(),
+                SlateContent::memoryKey,
+                false);
+    }
+
+    protected LilyMemoryMenu(
+            int id,
+            Inventory inv,
+            MenuType<?> type,
+            net.minecraft.world.item.Item ownerItem,
+            java.util.function.Function<ItemStack, String> slotKey,
+            boolean allowOffhand) {
+        super(type, id);
+        this.ownerItem = ownerItem;
         this.inv = inv;
-        locked = inv.selected;
+        locked =
+                allowOffhand && !inv.player.getMainHandItem().is(ownerItem)
+                        ? Inventory.SLOT_OFFHAND
+                        : inv.selected;
         book = inv.getItem(locked);
         memories = new SimpleContainer(8);
         var stored = MemoryStorage.read(book);
         for (int i = 0; i < 8; i++) memories.setItem(i, stored.get(i));
         memories.addListener(
                 c -> {
-                    if (!inv.player.level().isClientSide && book.is(ModItems.LILY_DIARY.get())) {
+                    if (!inv.player.level().isClientSide && book.is(ownerItem)) {
                         var list = NonNullList.withSize(8, ItemStack.EMPTY);
                         for (int i = 0; i < 8; i++) list.set(i, memories.getItem(i).copy());
                         MemoryStorage.write(book, list);
@@ -40,11 +62,10 @@ public final class LilyMemoryMenu extends AbstractContainerMenu {
                     new Slot(memories, i, POS[i][0], POS[i][1]) {
                         @Override
                         public boolean mayPlace(ItemStack stack) {
-                            String key = SlateContent.memoryKey(stack);
+                            String key = slotKey.apply(stack);
                             if (key == null) return false;
                             for (int n = 0; n < 8; n++)
-                                if (n != index
-                                        && key.equals(SlateContent.memoryKey(memories.getItem(n))))
+                                if (n != index && key.equals(slotKey.apply(memories.getItem(n))))
                                     return false;
                             return true;
                         }
@@ -59,6 +80,10 @@ public final class LilyMemoryMenu extends AbstractContainerMenu {
             for (int col = 0; col < 9; col++)
                 addPlayerSlot(col + row * 9 + 9, 20 + col * 18, 151 + row * 18);
         for (int col = 0; col < 9; col++) addPlayerSlot(col, 20 + col * 18, 209);
+    }
+
+    public net.minecraft.world.item.Item bookItem() {
+        return ownerItem;
     }
 
     private void addPlayerSlot(int inventoryIndex, int x, int y) {
@@ -79,9 +104,9 @@ public final class LilyMemoryMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player p) {
         return p.isAlive()
-                && p.getInventory().selected == locked
-                && p.getMainHandItem() == book
-                && book.is(ModItems.LILY_DIARY.get());
+                && (locked == Inventory.SLOT_OFFHAND || p.getInventory().selected == locked)
+                && inv.getItem(locked) == book
+                && book.is(ownerItem);
     }
 
     @Override

@@ -17,6 +17,9 @@ public final class ModParticles {
     public static final RegistryObject<SimpleParticleType> HOENIR_MARK =
             PARTICLES.register("hoenir_mark", () -> new SimpleParticleType(true));
 
+    public static final RegistryObject<SimpleParticleType> BLOOD_BURST =
+            PARTICLES.register("ultimate_blood_burst", () -> new SimpleParticleType(false));
+
     private ModParticles() {}
 
     public static void register(IEventBus bus) {

@@ -44,7 +44,8 @@ public final class ClientModEvents {
                 () ->
                         net.minecraft.client.gui.screens.MenuScreens.register(
                                 dev.purifiedundead.slate.SlateContent.MENU.get(),
-                                LilyMemoryScreen::new));
+                                LilyMemoryScreen<dev.purifiedundead.slate.LilyMemoryMenu>::new));
+        event.enqueueWork(()->net.minecraft.client.gui.screens.MenuScreens.register(dev.purifiedundead.blightedarmaments.UltimateContent.MENU.get(), UltimateScreen::new));
     }
 
     @SubscribeEvent
@@ -127,11 +128,13 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.BLIGHTED_KING.get(), BlightedKingRenderer::new);
         event.registerEntityRenderer(
                 ModEntities.ELEINE_MAGIC_ORB.get(), EleineMagicOrbRenderer::new);
+        event.registerEntityRenderer(dev.purifiedundead.blightedarmaments.UltimateContent.CAST.get(), UltimateRenderer::new);
     }
 
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.FERIN_SLASH.get(), FerinSlashParticle.Provider::new);
         event.registerSpriteSet(ModParticles.HOENIR_MARK.get(), HoenirMarkParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.BLOOD_BURST.get(), BloodBurstParticle.Provider::new);
     }
 }
