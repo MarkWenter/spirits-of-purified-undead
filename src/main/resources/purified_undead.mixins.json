@@ -5,6 +5,7 @@
   "refmap": "purified_undead.refmap.json",
   "mixins": [
     "BetterCombatSocketMovesetMixin",
+    "UltimateScrollLevelMixin",
     "MemoryDropChanceMixin",
     "MemoryDamageCriteriaMixin",
     "MemoryTagPredicateAccessor",

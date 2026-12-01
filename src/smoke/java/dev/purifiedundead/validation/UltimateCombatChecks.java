@@ -70,9 +70,28 @@ public final class UltimateCombatChecks {
                         .get("undead_warrior")
                         .getStacks();
         var before = slots.getStackInSlot(0).copy();
+        // Hold external random critical hits constant when comparing two adjacent ranks.
+        var attribute =
+                net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getValue(
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                                "attributeslib", "crit_chance"));
+        var criticalChance = attribute == null ? null : p.getAttribute(attribute);
+        double originalChance = criticalChance == null ? 0 : criticalChance.getBaseValue();
         p.setYRot(0);
         p.setXRot(0);
         try {
+            if (criticalChance != null) criticalChance.setBaseValue(0);
+            check(
+                    Math.abs(
+                                    UltimateArt.THORN_CLEAVE.damageAt(5)
+                                                    / UltimateArt.THORN_CLEAVE.damage
+                                            - 1.61051F)
+                            < .00001,
+                    "base fifth power");
+            check(
+                    Math.abs(UltimateArt.BLIGHTED_ORBS.damageAt(6) - .45F * 1.771561F) < .00001,
+                    "additive orb coefficient before rank multiplier");
+            if (UltimateContent.IRON) verifyUpgrades(p);
             var behindSlash = cow(p, 0, 1);
             var tip = cow(p, 0, 6.5);
             start(p, UltimateArt.THORN_CLEAVE, ModItems.FERIN_WARRIOR.get());
@@ -174,6 +193,7 @@ public final class UltimateCombatChecks {
             target.discard();
             System.out.println("ULTIMATE_COMBAT_OK");
         } finally {
+            if (criticalChance != null) criticalChance.setBaseValue(originalChance);
             slots.setStackInSlot(0, before);
             for (var art : UltimateArt.values())
                 p.getPersistentData().remove("purified_undead:ultimate/" + art.id);
@@ -181,6 +201,113 @@ public final class UltimateCombatChecks {
                     .getEntitiesOfClass(UltimateCast.class, p.getBoundingBox().inflate(18))
                     .forEach(Entity::discard);
         }
+    }
+
+    private static List<UltimateCast> ranked(
+            ServerPlayer p, UltimateArt art, int rank, Item warrior) {
+        p.level()
+                .getEntitiesOfClass(UltimateCast.class, p.getBoundingBox().inflate(18))
+                .forEach(Entity::discard);
+        CuriosApi.getCuriosInventory(p)
+                .orElseThrow(IllegalStateException::new)
+                .getCurios()
+                .get("undead_warrior")
+                .getStacks()
+                .setStackInSlot(0, new ItemStack(warrior));
+        p.getPersistentData().remove("purified_undead:ultimate/" + art.id);
+        UltimateCooldownChecks.castAtLevel(p, art, rank);
+        var casts =
+                p.level()
+                        .getEntitiesOfClass(
+                                UltimateCast.class,
+                                p.getBoundingBox().inflate(18),
+                                e -> e.art() == art);
+        check(!casts.isEmpty() && casts.get(0).rank() == rank, "cast level " + art);
+        return casts;
+    }
+
+    private static void verifyUpgrades(ServerPlayer p) throws Exception {
+        for (int rank : new int[] {5, 6, 10, 12}) {
+            for (var art :
+                    new UltimateArt[] {UltimateArt.THORN_CLEAVE, UltimateArt.WRAITH_TALONS}) {
+                ranked(p, art, rank, Items.AIR);
+                long expected =
+                        art == UltimateArt.THORN_CLEAVE
+                                ? 120 - (rank - 5) * 10
+                                : 3600 - (rank - 5) * 60;
+                check(
+                        UltimateCast.remaining(p, art) == expected,
+                        "ranked cooldown " + art + " " + rank);
+            }
+        }
+        var victim = cow(p, 0, 5);
+        ranked(p, UltimateArt.WOLF_SLAM, 5, Items.AIR);
+        float fifth = 200 - victim.getHealth();
+        victim.setHealth(200);
+        ranked(p, UltimateArt.WOLF_SLAM, 6, Items.AIR);
+        float sixth = 200 - victim.getHealth();
+        check(
+                fifth > 0 && Math.abs(sixth / fifth - 1.1F) < .0002,
+                "adjacent levels scale damage on hit: " + fifth + " -> " + sixth);
+        victim.discard();
+        var target = cow(p, 0, 9.8);
+        var casts = ranked(p, UltimateArt.LIONS_BLOOD_ROAR, 8, Items.AIR);
+        at(p, casts, 6);
+        check(target.getHealth() == 200, "rank eight roar boundary");
+        casts = ranked(p, UltimateArt.LIONS_BLOOD_ROAR, 9, Items.AIR);
+        at(p, casts, 6);
+        check(
+                target.getHealth() < 200 && !target.hasEffect(ModEffects.STUNNED.get()),
+                "rank nine roar expands without granting stun");
+        target.discard();
+        target = cow(p, 0, 11);
+        casts = ranked(p, UltimateArt.BLASPHEMOUS_LANCE, 7, Items.AIR);
+        at(p, casts, 30);
+        check(!target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "uncommon beam");
+        casts = ranked(p, UltimateArt.BLASPHEMOUS_LANCE, 8, Items.AIR);
+        for (int tick : new int[] {30, 40}) {
+            at(p, casts, tick);
+            var slow = target.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            check(
+                    slow != null && slow.getAmplifier() == 3 && slow.getDuration() == 60,
+                    "rare beam slow");
+            target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        }
+        casts = ranked(p, UltimateArt.CLEANSING_NEEDLE_RAIN, 10, Items.AIR);
+        at(p, casts, 3);
+        check(!target.hasEffect(MobEffects.WEAKNESS), "legendary needle requires Hoenir");
+        casts = ranked(p, UltimateArt.CLEANSING_NEEDLE_RAIN, 10, ModItems.HOENIR_WARRIOR.get());
+        for (int tick = 3; tick < 27; tick += 3) at(p, casts, tick);
+        check(
+                target.hasEffect(MobEffects.WEAKNESS)
+                        && target.getEffect(MobEffects.WEAKNESS).getAmplifier() == 9,
+                "legendary weakness X");
+        target.discard();
+        target = cow(p, 0, 2);
+        casts = ranked(p, UltimateArt.BLIGHTED_HOWL, 9, Items.AIR);
+        at(p, casts, 10);
+        check(target.getHealth() == 200, "flame interior requires sisters");
+        casts = ranked(p, UltimateArt.BLIGHTED_HOWL, 9, ModItems.GUARDIAN_WARRIORS.get());
+        p.setHealth(p.getMaxHealth() * .2F);
+        float before = p.getHealth();
+        at(p, casts, 10);
+        float fraction = (p.getHealth() - before) / p.getMaxHealth();
+        check(
+                Math.abs(fraction - .23579477F) < .0001
+                        && Math.abs((200 - target.getHealth()) / 200 - fraction) < .0001,
+                "epic fire and heal pulse");
+        p.removeEffect(MobEffects.DAMAGE_BOOST);
+        target.discard();
+        target = cow(p, 0, 5);
+        casts = ranked(p, UltimateArt.WOLF_SLAM, 10, Items.AIR);
+        check(target.getHealth() < 200, "first wolf strike");
+        for (int n = 1; n <= 10; n++) {
+            float health = target.getHealth();
+            at(p, casts, n * 3);
+            check((target.getHealth() < health) == (n < 10), "wolf strike count " + n);
+        }
+        target.discard();
+        System.out.println("ULTIMATE_RANK_COMBAT_OK");
     }
 
     private UltimateCombatChecks() {}

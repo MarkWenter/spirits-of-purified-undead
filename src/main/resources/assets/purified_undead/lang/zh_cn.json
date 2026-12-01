@@ -417,5 +417,17 @@
   "spell.purified_undead.wolf_slam": "狂狼崩砸",
   "item.purified_undead.wraith_talons": "厉鬼裂壤刺",
   "spell.purified_undead.wraith_talons": "厉鬼裂壤刺",
-  "item.purified_undead.blighted_witch_book.controls": "轻按翻书，点击格子旁的符印选招；长按施放。"
+  "item.purified_undead.blighted_witch_book.controls": "轻按翻书，点击格子旁的符印选招；长按施放。",
+  "spell.purified_undead.thorn_cleave.guide": "向前纵劈，命中按费林协同攻击结算。自六级起，每级缩短 0.5 秒冷却。",
+  "spell.purified_undead.lions_blood_roar.guide": "以自身为中心放出四道冲击波。五级半径 8 格，之后每两级扩大 1 格。佩戴格洛特时，命中附加眩晕。",
+  "spell.purified_undead.blasphemous_lance.guide": "蓄力后向前持续发射光束，结束后开始冷却。实战八级起，每次命中刷新 3 秒缓慢 IV。佩戴尤里乌斯时穿透护甲。",
+  "spell.purified_undead.cleansing_needle_rain.guide": "旋转刃轮向前发射多批飞刺。佩戴海尼尔时提高飞刺伤害并施加 30 秒虚弱 V，实战十级起提升为虚弱 X。",
+  "spell.purified_undead.blighted_howl.guide": "召起一圈血焰灼伤边缘目标。佩戴西丽亚与西丽德时，圈内的治疗按等级增长，并赋予力量 IV。实战九级起，姐妹还会使圈内敌人承受与该目标治疗量等值的火焰伤害。",
+  "spell.purified_undead.blighted_orbs.guide": "释放十枚追踪魔珠。自六级起，每升一级，每枚魔珠的基础伤害系数加 5 个百分点，再计算等级增伤。佩戴伊莱恩时，命中还会叠加易伤。",
+  "spell.purified_undead.wolf_slam.guide": "向前连续爪击。五级施放五击，此后每升一级增加一击。佩戴狼时，每次成功命中目标恢复自身最大生命的 5%。",
+  "spell.purified_undead.wraith_talons.guide": "从地面唤出爪尖，每个目标在一次施法中最多受击一次。自六级起，每级缩短本招 3 秒冷却。佩戴法腾时，可额外结算一次目标的死亡掉落。",
+  "tooltip.purified_undead.ultimate.rank_damage": "等级伤害倍率 ×%s",
+  "tooltip.purified_undead.ultimate.rank_cooldown": "本级奥义冷却 %s 秒",
+  "tooltip.purified_undead.ultimate.radius": "冲击波半径 %s 格",
+  "tooltip.purified_undead.ultimate.strikes": "爪击次数 %s"
 }

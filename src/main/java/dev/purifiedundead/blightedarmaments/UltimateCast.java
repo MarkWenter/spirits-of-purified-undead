@@ -36,6 +36,8 @@ public final class UltimateCast extends Entity {
     private static final EntityDataAccessor<Integer> INDEX =
             SynchedEntityData.defineId(UltimateCast.class, EntityDataSerializers.INT);
     private static final UltimateArt[] ARTS = UltimateArt.values();
+    private static final EntityDataAccessor<Integer> RANK =
+            SynchedEntityData.defineId(UltimateCast.class, EntityDataSerializers.INT);
     public static final float ROAR_RADIUS = 8F;
     static final int BEAM_ACTIVE_TICKS = 110;
     private static final double AIMED_OFFSET = 2.5;
@@ -69,10 +71,20 @@ public final class UltimateCast extends Entity {
         entityData.define(KIND, 0);
         entityData.define(START, 0L);
         entityData.define(INDEX, 0);
+        entityData.define(RANK, UltimateArt.BASE_LEVEL);
     }
 
     public UltimateArt art() {
         return ARTS[entityData.get(KIND)];
+    }
+
+    public int rank() {
+        return entityData.get(RANK);
+    }
+
+    public int lifetime() {
+        return LIFE[art().ordinal()]
+                + (art() == UltimateArt.WOLF_SLAM ? 3 * (rank() - UltimateArt.BASE_LEVEL) : 0);
     }
 
     public int index() {
@@ -98,12 +110,12 @@ public final class UltimateCast extends Entity {
     }
 
     public static boolean cast(ServerPlayer p, UltimateArt art) {
-        boolean cast = cast(p, art, 1F);
+        boolean cast = cast(p, art, UltimateArt.BASE_LEVEL, 1F);
         if (cast && UltimateContent.IRON) IronUltimates.bookCooldown(p, art);
         return cast;
     }
 
-    static boolean cast(ServerPlayer p, UltimateArt art, float spellPower) {
+    static boolean cast(ServerPlayer p, UltimateArt art, int effectiveLevel, float spellPower) {
         if (!ready(p, art)) return false;
         ServerLevel level = p.serverLevel();
         Item warrior =
@@ -124,13 +136,14 @@ public final class UltimateCast extends Entity {
                         + (ContractProgressService.hasContract(p)
                                 ? ContractProgressService.talismanLevel(p)
                                 : 0);
-        float strength = levelBase * art.damage * spellPower;
+        int rank = UltimateArt.castLevel(effectiveLevel);
+        float strength = levelBase * art.damageAt(rank) * spellPower;
         if (!Float.isFinite(strength) || strength < 0) return false;
         int duration = art == UltimateArt.BLASPHEMOUS_LANCE ? BEAM_ACTIVE_TICKS : 0;
         p.getPersistentData()
                 .putLong(
                         "purified_undead:ultimate/" + art.id,
-                        level.getGameTime() + duration + art.cooldown);
+                        level.getGameTime() + duration + art.cooldownAt(rank));
         Vec3 forward = p.getLookAngle().normalize(),
                 right = new Vec3(forward.z, 0, -forward.x).normalize();
         Vec3 origin =
@@ -151,6 +164,7 @@ public final class UltimateCast extends Entity {
                 e.critical = FerinCombatEvents.rollStageCritical(p).multiplier();
             e.direction = forward;
             e.entityData.set(KIND, art.ordinal());
+            e.entityData.set(RANK, rank);
             e.entityData.set(START, level.getGameTime());
             e.entityData.set(INDEX, i);
             Vec3 start = origin;
@@ -179,7 +193,7 @@ public final class UltimateCast extends Entity {
             return;
         }
         int t = age();
-        if (t >= LIFE[art().ordinal()]) {
+        if (t >= lifetime()) {
             discard();
             return;
         }
@@ -192,7 +206,8 @@ public final class UltimateCast extends Entity {
                 if (t == 0) lane(p, 4, .8, 1.8, false);
             }
             case LIONS_BLOOD_ROAR -> {
-                if (t >= 6 && t <= 24 && (t - 6) % 6 == 0) radial(p, ROAR_RADIUS, false);
+                if (t >= 6 && t <= 24 && (t - 6) % 6 == 0)
+                    radial(p, UltimateArt.roarRadius(rank()), false);
             }
             case BLASPHEMOUS_LANCE -> {
                 if (t >= 30 && t < 110 && (t - 30) % 10 == 0) lane(p, 16, 1.5, 1.5, true);
@@ -205,7 +220,7 @@ public final class UltimateCast extends Entity {
             }
             case BLIGHTED_ORBS -> orb(p, t);
             case WOLF_SLAM -> {
-                if (t <= 12 && t % 3 == 0) lane(p, 3.5, 1.75, 1.75, false);
+                if (t < 3 * rank() && t % 3 == 0) lane(p, 3.5, 1.75, 1.75, false);
             }
             case WRAITH_TALONS -> {
                 if (t >= 8 && t <= 16 && t % 2 == 0) talon(p, 1 + (t - 8) / 2);
@@ -260,6 +275,8 @@ public final class UltimateCast extends Entity {
 
     private void radial(ServerPlayer p, double radius, boolean flame) {
         Vec3 pos = position();
+        float healFraction =
+                flame && enhanced ? RING_HEAL * UltimateArt.levelMultiplier(rank()) : 0;
         for (var v :
                 level().getEntitiesOfClass(
                                 LivingEntity.class,
@@ -276,14 +293,20 @@ public final class UltimateCast extends Entity {
                 continue;
             }
             if (box.minY > pos.y + 2.6 || box.maxY < pos.y - .3) continue;
-            if ((v instanceof Player || friend(p, v)) && enhanced) {
-                v.heal(v.getMaxHealth() * RING_HEAL);
+            boolean hostile = enemy(p, v);
+            float pulse = v.getMaxHealth() * healFraction;
+            if (enhanced && (friend(p, v) || v instanceof Player && (rank() < 9 || !hostile))) {
+                if (Float.isFinite(pulse)) v.heal(pulse);
                 v.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 1000, 3));
                 continue;
             }
             double farX = Math.max(Math.abs(box.maxX - pos.x), Math.abs(box.minX - pos.x)),
                     farZ = Math.max(Math.abs(box.maxZ - pos.z), Math.abs(box.minZ - pos.z));
-            if (farX * farX + farZ * farZ >= 3.85 * 3.85 && enemy(p, v)) hit(p, v);
+            if (hostile) {
+                boolean edge = farX * farX + farZ * farZ >= 3.85 * 3.85;
+                float burn = enhanced && rank() >= 9 ? pulse : 0;
+                if (edge || burn > 0) hit(p, v, (edge ? base : 0) + burn);
+            }
         }
     }
 
@@ -420,8 +443,11 @@ public final class UltimateCast extends Entity {
     }
 
     private boolean hit(ServerPlayer p, LivingEntity v) {
+        return hit(p, v, base);
+    }
+
+    private boolean hit(ServerPlayer p, LivingEntity v, float damage) {
         UltimateArt art = art();
-        float damage = base;
         DamageSource source;
         if (art == UltimateArt.THORN_CLEAVE) {
             source = ModDamageTypes.ferinAssist(level(), p);
@@ -464,13 +490,16 @@ public final class UltimateCast extends Entity {
         if (!ok) return false;
         if (art == UltimateArt.THORN_CLEAVE && HoenirCombatEvents.hasMark(p, v))
             HoenirCombatEvents.consumeMark(p, v);
+        if (art == UltimateArt.BLASPHEMOUS_LANCE && rank() >= 8)
+            v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3));
         if (!enhanced) return true;
         switch (art) {
             case LIONS_BLOOD_ROAR ->
                     v.addEffect(new MobEffectInstance(ModEffects.STUNNED.get(), STUN));
             case WOLF_SLAM -> p.heal(p.getMaxHealth() * WOLF_HEAL);
             case CLEANSING_NEEDLE_RAIN ->
-                    v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600, 4));
+                    v.addEffect(
+                            new MobEffectInstance(MobEffects.WEAKNESS, 600, rank() >= 10 ? 9 : 4));
             case BLIGHTED_ORBS -> {
                 var effect = UltimateContent.EXPOSED.get();
                 var old = v.getEffect(effect);

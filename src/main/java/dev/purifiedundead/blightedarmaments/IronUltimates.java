@@ -8,6 +8,8 @@ import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.item.*;
 import io.redspace.ironsspellbooks.item.weapons.AttributeContainer;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,7 +25,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 /** Loaded only when the optional spell registry exists. */
-final class IronUltimates {
+public final class IronUltimates {
     private static final DeferredRegister<AbstractSpell> SPELLS =
             DeferredRegister.create(SpellRegistry.SPELL_REGISTRY_KEY, "purified_undead");
     private static final Map<UltimateArt, Supplier<ArtSpell>> ENTRIES =
@@ -123,7 +125,7 @@ final class IronUltimates {
                         if (stack == null || ISpellContainer.isSpellContainer(stack)) return;
                         var slots = ISpellContainer.create(10, true, true).mutableCopy();
                         for (var art : UltimateArt.values())
-                            slots.addSpell(ENTRIES.get(art).get(), 1, false);
+                            slots.addSpell(ENTRIES.get(art).get(), UltimateArt.BASE_LEVEL, false);
                         ISpellContainer.set(stack, slots.toImmutable());
                     }
                 };
@@ -165,11 +167,12 @@ final class IronUltimates {
         @Override
         public void initializeSpellContainer(ItemStack stack) {
             if (stack != null && !ISpellContainer.isSpellContainer(stack))
-                ISpellContainer.createScrollContainer(ENTRIES.get(art).get(), 1, stack);
+                ISpellContainer.createScrollContainer(
+                        ENTRIES.get(art).get(), UltimateArt.BASE_LEVEL, stack);
         }
     }
 
-    private static final class ArtSpell extends AbstractSpell {
+    public static final class ArtSpell extends AbstractSpell {
         private final UltimateArt art;
         private final ResourceLocation id;
         private final DefaultConfig config;
@@ -180,16 +183,41 @@ final class IronUltimates {
             config =
                     new DefaultConfig()
                             .setSchoolResource(SchoolRegistry.BLOOD_RESOURCE)
-                            .setMinRarity(SpellRarity.RARE)
-                            .setMaxLevel(1)
+                            .setMinRarity(SpellRarity.COMMON)
+                            .setMaxLevel(UltimateArt.MAX_SCROLL_LEVEL)
                             .setCooldownSeconds(art.cooldown / 20.0)
-                            .setAllowCrafting(false)
+                            .setAllowCrafting(true)
                             .build();
             baseSpellPower = 1;
             spellPowerPerLevel = 0;
             baseManaCost = 0;
             manaCostPerLevel = 0;
             castTime = 0;
+        }
+
+        @Override
+        public int getMinLevel() {
+            return UltimateArt.BASE_LEVEL;
+        }
+
+        @Override
+        public SpellRarity getRarity(int level) {
+            if (level >= 10) return SpellRarity.LEGENDARY;
+            if (level == 9) return SpellRarity.EPIC;
+            if (level == 8) return SpellRarity.RARE;
+            if (level == 7) return SpellRarity.UNCOMMON;
+            return SpellRarity.COMMON;
+        }
+
+        @Override
+        public int getMinLevelForRarity(SpellRarity rarity) {
+            return switch (rarity) {
+                case COMMON -> UltimateArt.BASE_LEVEL;
+                case UNCOMMON -> 7;
+                case RARE -> 8;
+                case EPIC -> 9;
+                case LEGENDARY -> UltimateArt.MAX_SCROLL_LEVEL;
+            };
         }
 
         @Override
@@ -200,6 +228,35 @@ final class IronUltimates {
         @Override
         public DefaultConfig getDefaultConfig() {
             return config;
+        }
+
+        @Override
+        public List<MutableComponent> getUniqueInfo(int level, LivingEntity caster) {
+            var damage =
+                    Component.translatable(
+                            "tooltip.purified_undead.ultimate.rank_damage",
+                            String.format(Locale.ROOT, "%.3f", UltimateArt.levelMultiplier(level)));
+            return switch (art) {
+                case THORN_CLEAVE, WRAITH_TALONS ->
+                        List.of(
+                                damage,
+                                Component.translatable(
+                                        "tooltip.purified_undead.ultimate.rank_cooldown",
+                                        art.cooldownAt(level) / 20.0));
+                case LIONS_BLOOD_ROAR ->
+                        List.of(
+                                damage,
+                                Component.translatable(
+                                        "tooltip.purified_undead.ultimate.radius",
+                                        (int) UltimateArt.roarRadius(level)));
+                case WOLF_SLAM ->
+                        List.of(
+                                damage,
+                                Component.translatable(
+                                        "tooltip.purified_undead.ultimate.strikes",
+                                        UltimateArt.castLevel(level)));
+                default -> List.of(damage);
+            };
         }
 
         @Override
@@ -230,7 +287,7 @@ final class IronUltimates {
         public void onCast(
                 Level level, int rank, LivingEntity caster, CastSource source, MagicData data) {
             if (caster instanceof ServerPlayer p
-                    && UltimateCast.cast(p, art, getSpellPower(rank, p)))
+                    && UltimateCast.cast(p, art, rank, getSpellPower(rank, p)))
                 startCooldown(p, art, source);
             super.onCast(level, rank, caster, source, data);
         }
