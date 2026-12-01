@@ -73,8 +73,14 @@ public final class UltimateCombatChecks {
         p.setYRot(0);
         p.setXRot(0);
         try {
-            var v = cow(p, 0, 2);
-            var outside = cow(p, 0, 6.5);
+            var behindSlash = cow(p, 0, 1);
+            var tip = cow(p, 0, 6.5);
+            start(p, UltimateArt.THORN_CLEAVE, ModItems.FERIN_WARRIOR.get());
+            check(behindSlash.getHealth() == 200 && tip.getHealth() < 200, "forward slash");
+            behindSlash.discard();
+            tip.discard();
+            var v = cow(p, 0, 7.9);
+            var outside = cow(p, 0, 8.6);
             var casts = start(p, UltimateArt.LIONS_BLOOD_ROAR, ModItems.GROTH_WARRIOR.get());
             at(p, casts, 5);
             check(v.getHealth() == 200, "early roar");
@@ -89,7 +95,8 @@ public final class UltimateCombatChecks {
                     "roar stun/range");
             v.discard();
             outside.discard();
-            v = cow(p, 0, 12);
+            v = cow(p, 0, 18.2);
+            var near = cow(p, 0, .8);
             outside = cow(p, 3, 12);
             casts = start(p, UltimateArt.BLASPHEMOUS_LANCE, ModItems.JULIUS_WARRIOR.get());
             at(p, casts, 29);
@@ -100,10 +107,13 @@ public final class UltimateCombatChecks {
                 check(v.getHealth() < previous, "beam pulse " + t);
                 previous = v.getHealth();
             }
-            check(outside.getHealth() == 200, "beam width");
+            check(
+                    outside.getHealth() == 200 && near.getHealth() == 200,
+                    "beam width and rear clearance");
+            near.discard();
             v.discard();
             outside.discard();
-            v = cow(p, 0, 3);
+            v = cow(p, 0, 11);
             casts = start(p, UltimateArt.CLEANSING_NEEDLE_RAIN, ModItems.HOENIR_WARRIOR.get());
             for (int t = 3; t < 27; t += 3) at(p, casts, t);
             check(
@@ -123,7 +133,7 @@ public final class UltimateCombatChecks {
             p.removeEffect(MobEffects.DAMAGE_BOOST);
             v.discard();
             outside.discard();
-            v = cow(p, 0, 2);
+            v = cow(p, 0, 6);
             p.setHealth(p.getMaxHealth() * .3F);
             casts = start(p, UltimateArt.WOLF_SLAM, ModItems.ULV_WARRIOR.get());
             previous = v.getHealth();

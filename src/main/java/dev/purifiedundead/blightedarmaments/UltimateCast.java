@@ -36,6 +36,9 @@ public final class UltimateCast extends Entity {
     private static final EntityDataAccessor<Integer> INDEX =
             SynchedEntityData.defineId(UltimateCast.class, EntityDataSerializers.INT);
     private static final UltimateArt[] ARTS = UltimateArt.values();
+    public static final float ROAR_RADIUS = 8F;
+    static final int BEAM_ACTIVE_TICKS = 110;
+    private static final double AIMED_OFFSET = 2.5;
     private static final int[] LIFE = {20, 36, 118, 35, 36, 60, 24, 38};
     private static final float WOLF_HEAL =
             UltimateContent.CONFIG.decimal("wolf_slam.healFraction", .05F, 0, 1);
@@ -95,7 +98,9 @@ public final class UltimateCast extends Entity {
     }
 
     public static boolean cast(ServerPlayer p, UltimateArt art) {
-        return cast(p, art, 1F);
+        boolean cast = cast(p, art, 1F);
+        if (cast && UltimateContent.IRON) IronUltimates.bookCooldown(p, art);
+        return cast;
     }
 
     static boolean cast(ServerPlayer p, UltimateArt art, float spellPower) {
@@ -121,13 +126,22 @@ public final class UltimateCast extends Entity {
                                 : 0);
         float strength = levelBase * art.damage * spellPower;
         if (!Float.isFinite(strength) || strength < 0) return false;
-        int duration = art == UltimateArt.BLASPHEMOUS_LANCE ? 110 : 0;
+        int duration = art == UltimateArt.BLASPHEMOUS_LANCE ? BEAM_ACTIVE_TICKS : 0;
         p.getPersistentData()
                 .putLong(
                         "purified_undead:ultimate/" + art.id,
                         level.getGameTime() + duration + art.cooldown);
         Vec3 forward = p.getLookAngle().normalize(),
                 right = new Vec3(forward.z, 0, -forward.x).normalize();
+        Vec3 origin =
+                switch (art) {
+                    case THORN_CLEAVE, WOLF_SLAM ->
+                            p.position()
+                                    .add(Vec3.directionFromRotation(0, p.getYRot()).scale(2.75));
+                    case BLASPHEMOUS_LANCE, CLEANSING_NEEDLE_RAIN ->
+                            p.getEyePosition().add(forward.scale(AIMED_OFFSET));
+                    default -> p.position();
+                };
         for (int i = 0; i < (art == UltimateArt.BLIGHTED_ORBS ? 10 : 1); i++) {
             UltimateCast e = new UltimateCast(UltimateContent.CAST.get(), level);
             e.owner = p.getUUID();
@@ -139,7 +153,7 @@ public final class UltimateCast extends Entity {
             e.entityData.set(KIND, art.ordinal());
             e.entityData.set(START, level.getGameTime());
             e.entityData.set(INDEX, i);
-            Vec3 start = p.position();
+            Vec3 start = origin;
             if (art == UltimateArt.BLIGHTED_ORBS) {
                 double a = 2 * Math.PI * i / 10;
                 start =
@@ -178,7 +192,7 @@ public final class UltimateCast extends Entity {
                 if (t == 0) lane(p, 4, .8, 1.8, false);
             }
             case LIONS_BLOOD_ROAR -> {
-                if (t >= 6 && t <= 24 && (t - 6) % 6 == 0) radial(p, 5, false);
+                if (t >= 6 && t <= 24 && (t - 6) % 6 == 0) radial(p, ROAR_RADIUS, false);
             }
             case BLASPHEMOUS_LANCE -> {
                 if (t >= 30 && t < 110 && (t - 30) % 10 == 0) lane(p, 16, 1.5, 1.5, true);
@@ -220,8 +234,7 @@ public final class UltimateCast extends Entity {
     }
 
     private void lane(ServerPlayer p, double length, double width, double height, boolean aimed) {
-        Vec3 dir = aimed ? direction : flat(),
-                start = position().add(0, aimed ? p.getEyeHeight() : 1, 0);
+        Vec3 dir = aimed ? direction : flat(), start = aimed ? position() : position().add(0, 1, 0);
         Vec3 end = start.add(dir.scale(length)),
                 right = new Vec3(flat().z, 0, -flat().x),
                 up = dir.cross(right).normalize();
@@ -275,7 +288,7 @@ public final class UltimateCast extends Entity {
     }
 
     private void needles(ServerPlayer p, int batch) {
-        Vec3 start = position().add(0, p.getEyeHeight(), 0), end = start.add(direction.scale(10));
+        Vec3 start = position(), end = start.add(direction.scale(10));
         var candidates =
                 level().getEntitiesOfClass(
                                 LivingEntity.class,
@@ -289,12 +302,13 @@ public final class UltimateCast extends Entity {
             e =
                     level().clip(
                                     new ClipContext(
-                                            s,
+                                            s.subtract(direction.scale(AIMED_OFFSET)),
                                             e,
                                             ClipContext.Block.COLLIDER,
                                             ClipContext.Fluid.NONE,
                                             this))
                             .getLocation();
+            if (e.subtract(s).dot(direction) <= 0) continue;
             for (var v : candidates) {
                 var box = v.getBoundingBox().inflate(.13);
                 if (v.isAlive() && (box.contains(s) || box.clip(s, e).isPresent())) hit(p, v);

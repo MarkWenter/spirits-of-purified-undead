@@ -34,7 +34,9 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
 
     private static final ResourceLocation SURFACE = resource("textures/ultimate/surface.png");
     private static final ResourceLocation WAVE = resource("textures/ultimate/wave_membrane.png");
-    private static final float[] SCALE = {.15F, .234F, .355F, .195F, .36F, .083F, .125F, .205F};
+    private static final float[] SCALE = {
+        .18F, UltimateCast.ROAR_RADIUS / 23.1F, .355F, .195F, .36F, .083F, .125F, .205F
+    };
 
     public UltimateRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -125,7 +127,6 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
         p.mulPose(Axis.YP.rotationDegrees(-90 - e.getYRot()));
         float scale = SCALE[art.ordinal()];
         if (art == UltimateArt.BLASPHEMOUS_LANCE || art == UltimateArt.CLEANSING_NEEDLE_RAIN) {
-            p.translate(0, 1.5, 0);
             p.mulPose(Axis.ZP.rotationDegrees(-e.getXRot()));
             p.scale(scale, scale, scale);
             p.translate(
@@ -179,7 +180,7 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
             case LIONS_BLOOD_ROAR -> {
                 for (int i = 0; i < 4; i++) {
                     float u = (t - (.12F + i * .316F)) / .67F;
-                    sheet("pressure", u, 1, p, b, 0, .22F, 0, 52 * u, 52 * u, 0, i * 35);
+                    sheet("pressure", u, 1, p, b, 0, .22F, 0, 46.2F * u, 46.2F * u, 0, i * 35);
                 }
             }
             case BLASPHEMOUS_LANCE -> {
