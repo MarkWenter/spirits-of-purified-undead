@@ -47,6 +47,10 @@
       "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;attackIntervalMin:I": "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;f_25763_:I",
       "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;attackIntervalMax:I": "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;f_25764_:I"
     },
+    "dev/purifiedundead/mixin/ImmaculateEffectDataMixin": {
+      "save": "m_19555_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;",
+      "load": "m_19560_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/effect/MobEffectInstance;"
+    },
     "dev/purifiedundead/mixin/BlightedBowGoalMixin": {
       "tick": "m_8037_()V",
       "mob": "f_25782_:Lnet/minecraft/world/entity/Mob;",
@@ -118,6 +122,10 @@
         "mob": "f_25757_:Lnet/minecraft/world/entity/Mob;",
         "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;attackIntervalMin:I": "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;f_25763_:I",
         "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;attackIntervalMax:I": "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;f_25764_:I"
+      },
+      "dev/purifiedundead/mixin/ImmaculateEffectDataMixin": {
+        "save": "m_19555_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;",
+        "load": "m_19560_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/effect/MobEffectInstance;"
       },
       "dev/purifiedundead/mixin/BlightedBowGoalMixin": {
         "tick": "m_8037_()V",
