@@ -1,23 +1,23 @@
 package dev.purifiedundead.blightedarmaments;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.Tag;
+import dev.purifiedundead.content.ModEffects;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/**
- * Persistent keys belong solely to this entity. No ticking, world index or per-effect scan on
- * application.
- */
+/** Direct melee removes one benefit and records it on the active, milk-curable status. */
 public final class ImmaculateSeals {
-    private static final String KEY = "purified_undead:immaculate_seals";
+    private static final int DURATION =
+            ImmaculateTools.CONFIG.integer("swordSealDurationTicks", 3600, 1, 72000);
+    private static final String LEGACY_KEY = "purified_undead:immaculate_seals";
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onMelee(LivingDamageEvent event) {
@@ -30,7 +30,8 @@ public final class ImmaculateSeals {
                 || attacker != source.getEntity()
                 || !(attacker.getMainHandItem().is(ImmaculateTools.SWORD.get())
                         || (net.minecraftforge.fml.ModList.get().isLoaded("tetra")
-                                && dev.purifiedundead.compat.TetraMaterialTraits.immaculate(attacker.getMainHandItem())))) return;
+                                && dev.purifiedundead.compat.TetraMaterialTraits.immaculate(
+                                        attacker.getMainHandItem())))) return;
         if (source.is(DamageTypes.PLAYER_ATTACK)
                 || source.is(DamageTypes.MOB_ATTACK)
                 || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)) strike(target);
@@ -42,38 +43,45 @@ public final class ImmaculateSeals {
             if (effect.getCategory() != MobEffectCategory.BENEFICIAL) continue;
             ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(effect);
             if (id == null) continue;
-            var data = target.getPersistentData();
-            var seals = data.getCompound(KEY);
-            String key = id.toString();
-            // Install the seal before removal callbacks so an immediate reapplication is rejected.
-            boolean previous = seals.getBoolean(key);
-            seals.putBoolean(key, true);
-            data.put(KEY, seals);
+            var marker = ModEffects.IMMACULATE.get();
+            var active = target.getEffect(marker);
+            boolean fresh = active == null;
+            if (fresh) {
+                target.addEffect(new MobEffectInstance(marker, DURATION));
+                active = target.getEffect(marker);
+                if (active == null) return;
+            }
+            var table = (ImmaculateSealData) active;
+            // Some effect-removal listeners immediately try to reapply the removed effect.
+            boolean inserted = table.immaculate$add(id);
             try {
                 target.removeEffect(effect);
             } finally {
-                if (target.hasEffect(effect) && !previous) {
-                    seals.remove(key);
-                    if (seals.isEmpty()) data.remove(KEY);
+                if (target.hasEffect(effect)) {
+                    if (inserted) table.immaculate$remove(id);
+                    if (fresh && table.immaculate$isEmpty() && target.getEffect(marker) == active)
+                        target.removeEffect(marker);
                 }
             }
+            if (!fresh && !target.hasEffect(effect) && target.getEffect(marker) == active)
+                target.addEffect(new MobEffectInstance(marker, DURATION, active.getAmplifier()));
             return;
         }
     }
 
     public static boolean isSealed(LivingEntity target, ResourceLocation effect) {
-        var data = target.getPersistentData();
-        return data.contains(KEY, Tag.TAG_COMPOUND)
-                && data.getCompound(KEY).getBoolean(effect.toString());
+        var active = target.getEffect(ModEffects.IMMACULATE.get());
+        return active != null && ((ImmaculateSealData) active).immaculate$contains(effect);
     }
 
     private static boolean denies(MobEffectEvent event) {
         var target = event.getEntity();
-        if (target.level().isClientSide
-                || !target.getPersistentData().contains(KEY, Tag.TAG_COMPOUND)) return false;
+        if (target.level().isClientSide) return false;
+        var active = target.getEffect(ModEffects.IMMACULATE.get());
+        if (active == null) return false;
         var effect = event.getEffectInstance().getEffect();
-        ResourceLocation id = BuiltInRegistries.MOB_EFFECT.getKey(effect);
-        return id != null && isSealed(target, id);
+        var id = BuiltInRegistries.MOB_EFFECT.getKey(effect);
+        return id != null && ((ImmaculateSealData) active).immaculate$contains(id);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -82,10 +90,12 @@ public final class ImmaculateSeals {
     }
 
     @SubscribeEvent
-    public static void clonePlayer(PlayerEvent.Clone event) {
-        var data = event.getOriginal().getPersistentData();
-        if (data.contains(KEY, Tag.TAG_COMPOUND))
-            event.getEntity().getPersistentData().put(KEY, data.getCompound(KEY).copy());
+    public static void forgetPermanentSeals(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide
+                && event.getEntity() instanceof LivingEntity target
+                && (event.loadedFromDisk()
+                        || target instanceof net.minecraft.world.entity.player.Player))
+            target.getPersistentData().remove(LEGACY_KEY);
     }
 
     static void register() {

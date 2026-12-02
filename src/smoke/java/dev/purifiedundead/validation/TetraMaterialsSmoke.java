@@ -48,6 +48,11 @@ public final class TetraMaterialsSmoke {
         check(!cow.hasEffect(MobEffects.MOVEMENT_SPEED), "buff retained " + cow.getPersistentData());
         check(!cow.hasEffect(MobEffects.MOVEMENT_SPEED)
                 && !cow.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300)), "seal");
+        var seal = cow.getEffect(dev.purifiedundead.content.ModEffects.IMMACULATE.get());
+        check(seal != null && seal.getDuration() == 3600, "Tetra timed status");
+        new ItemStack(net.minecraft.world.item.Items.MILK_BUCKET).finishUsingItem(level, cow);
+        check(cow.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300)), "milk cures Tetra seal");
+        System.out.println("TETRA_SEAL_MILK_OK");
         player.teleportTo(5.5, 280, 5.5);
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         level.setWeatherParameters(0, 2400, true, false);

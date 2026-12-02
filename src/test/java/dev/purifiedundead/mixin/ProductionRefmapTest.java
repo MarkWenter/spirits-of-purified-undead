@@ -17,7 +17,10 @@ class ProductionRefmapTest {
                             .getAsJsonObject();
             var mappings = root.getAsJsonObject("mappings");
             assertEquals(mappings, root.getAsJsonObject("data").getAsJsonObject("searge"));
-            assertEquals(17, mappings.size());
+            assertEquals(18, mappings.size());
+            var seal = mappings.getAsJsonObject("dev/purifiedundead/mixin/ImmaculateEffectDataMixin");
+            assertEquals("m_19555_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;", seal.get("save").getAsString());
+            assertEquals("m_19560_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/effect/MobEffectInstance;", seal.get("load").getAsString());
             for (String key : mappings.keySet()) {
                 assertTrue(key.startsWith("dev/purifiedundead/mixin/"), key);
                 assertFalse(key.contains("."), key);

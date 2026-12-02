@@ -28,12 +28,13 @@ final class ImmaculateToolChecks {
         var sword = new ItemStack(ImmaculateTools.SWORD.get());
         var target = EntityType.COW.create(level);
         var control = EntityType.COW.create(level);
+        var marker = dev.purifiedundead.content.ModEffects.IMMACULATE.get();
         var previousHand = player.getMainHandItem();
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword);
         target.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
         target.invulnerableTime = 0;
         target.hurt(level.damageSources().playerAttack(player), 0.5F);
-        check(target.hasEffect(MobEffects.POISON), "harmful effect retained");
+        check(!target.hasEffect(marker) && target.hasEffect(MobEffects.POISON), "harmful effect retained");
         var benefits =
                 java.util.List.of(
                         MobEffects.MOVEMENT_SPEED,
@@ -46,10 +47,11 @@ final class ImmaculateToolChecks {
                         MobEffects.FIRE_RESISTANCE);
         for (var effect : benefits) target.addEffect(new MobEffectInstance(effect, 200));
         for (int i = 0; i < benefits.size(); i++) {
-            int size = target.getActiveEffects().size();
+            long size = benefits.stream().filter(target::hasEffect).count();
+            if (i > 0) target.tick();
             target.invulnerableTime = 0;
             target.hurt(level.damageSources().playerAttack(player), 0.5F);
-            check(target.getActiveEffects().size() == size - 1, "exactly one seal per hit");
+            check(target.getEffect(marker).getDuration() == 3600 && benefits.stream().filter(target::hasEffect).count() == size - 1, "exactly one seal per hit");
         }
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, previousHand);
         var saved = new net.minecraft.nbt.CompoundTag();
@@ -125,6 +127,39 @@ final class ImmaculateToolChecks {
                     "L2 Hostility self-effect trait");
             com.mojang.logging.LogUtils.getLogger().info("IMMACULATE_L2_TRAIT_OK retries=128");
         }
+
+        var active = reloaded.getEffect(marker);
+        check(active != null && active.getDuration() == target.getEffect(marker).getDuration(), "saved status duration");
+        var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "SealRespawn");
+        var original = new net.minecraftforge.common.util.FakePlayer(level, profile);
+        var replacement = new net.minecraftforge.common.util.FakePlayer(level, profile);
+        original.addEffect(active);
+        check(PurifiedUndeadScripts.immaculateEffectSealed(original, "minecraft:speed"), "player status before respawn");
+        replacement.restoreFrom(original, false);
+        check(!replacement.hasEffect(marker) && replacement.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20)), "death respawn releases seals");
+        var bucket = new ItemStack(Items.MILK_BUCKET);
+        bucket.finishUsingItem(level, reloaded);
+        check(!reloaded.hasEffect(marker) && !PurifiedUndeadScripts.immaculateEffectSealed(reloaded, "minecraft:speed"), "milk releases all seals");
+        reloaded.addEffect(new MobEffectInstance(marker, 40));
+        for (var effect : benefits)
+            check(reloaded.addEffect(new MobEffectInstance(effect, 200)), "fresh status inherited a cured table");
+        var expiry = EntityType.COW.create(level);
+        var snapshot = saved.copy();
+        var effects = snapshot.getList("ActiveEffects", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int i = 0; i < effects.size(); i++) effects.getCompound(i).putInt("Duration", 1);
+        expiry.load(snapshot);
+        check(PurifiedUndeadScripts.immaculateEffectSealed(expiry, "minecraft:speed"), "seal before natural expiry");
+        expiry.tick();
+        check(!expiry.hasEffect(marker) && expiry.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20)), "natural expiry");
+        var legacyMob = EntityType.COW.create(level);
+        var legacyTag = new net.minecraft.nbt.CompoundTag();
+        legacyTag.putBoolean("minecraft:speed", true);
+        legacyMob.getPersistentData().put("purified_undead:immaculate_seals", legacyTag);
+        legacyMob.addEffect(new MobEffectInstance(marker, 20));
+        check(legacyMob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20)), "legacy permanent seals inert");
+        dev.purifiedundead.blightedarmaments.ImmaculateSeals.forgetPermanentSeals(new net.minecraftforge.event.entity.EntityJoinLevelEvent(legacyMob, level, true));
+        check(!legacyMob.getPersistentData().contains("purified_undead:immaculate_seals"), "legacy key removed");
+        System.out.println("IMMACULATE_STATUS_OK reload, refresh, milk, expiry, clean reapplication, legacy migration");
 
         for (String kind : new String[] {"sword", "shovel", "axe", "hoe", "pickaxe"}) {
             var id = ResourceLocation.parse("purified_undead:immaculate_" + kind);

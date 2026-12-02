@@ -18,6 +18,9 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> BLIGHTED_TRANSFORMATION =
             EFFECTS.register("blighted_transformation", BlightedTransformationEffect::new);
 
+    public static final RegistryObject<MobEffect> IMMACULATE =
+            EFFECTS.register("immaculate", () -> new MobEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x488AC8) {});
+
     private ModEffects() {}
 
     public static void register(IEventBus modBus) {
