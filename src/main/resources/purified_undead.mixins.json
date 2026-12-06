@@ -6,6 +6,9 @@
   "mixins": [
     "BetterCombatSocketMovesetMixin",
     "UltimateScrollLevelMixin",
+    "Iron2BookMixin",
+    "Iron2ScrollMixin",
+    "Iron2SpellLevelMixin",
     "ImmaculateEffectDataMixin",
     "MemoryDropChanceMixin",
     "MemoryDamageCriteriaMixin",

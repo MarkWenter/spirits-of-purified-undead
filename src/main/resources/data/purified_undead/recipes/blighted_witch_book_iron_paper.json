@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "item": "purified_undead:blighted_witch_book"
+  },
+  "pattern": [
+    "PXP",
+    "XBX",
+    "PNP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "X": {
+      "item": "purified_undead:blighted_spirit"
+    },
+    "B": {
+      "item": "irons_spellbooks:ruined_book"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "irons_spellbooks"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:item_exists",
+        "item": "irons_spellbooks:bloody_vellum"
+      }
+    }
+  ]
+}
