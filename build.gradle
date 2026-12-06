@@ -109,6 +109,24 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
 }
 
+// The JVM links superclass constructors by descriptor. Compile this one leaf against
+// the newer optional API while keeping the main source set on the previous ABI.
+configurations { ironPropertiesApi }
+dependencies {
+    ironPropertiesApi(providers.gradleProperty("iron_properties_api_jar").isPresent()
+            ? files(providers.gradleProperty("iron_properties_api_jar").get())
+            : "maven.modrinth:irons-spells-n-spellbooks:hZaEegS9")
+}
+def ironProperties = tasks.register('compileIronProperties', JavaCompile) {
+    source fileTree('src/ironProperties/java')
+    classpath = configurations.ironPropertiesApi + configurations.compileClasspath
+    destinationDirectory.set(layout.buildDirectory.dir('classes/java/ironProperties'))
+    options.release.set(17)
+}
+def ironPropertiesClasses = files(ironProperties.flatMap { it.destinationDirectory }).builtBy(ironProperties)
+sourceSets.main.compileClasspath += ironPropertiesClasses
+sourceSets.main.output.dir([builtBy: ironProperties], ironPropertiesClasses)
+
 tasks.named('processResources', ProcessResources).configure {
     filteringCharset = 'UTF-8'
     inputs.property 'mod_version', mod_version

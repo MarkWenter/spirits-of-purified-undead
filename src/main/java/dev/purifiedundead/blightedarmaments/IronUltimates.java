@@ -6,14 +6,12 @@ import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.*;
 import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.item.*;
-import io.redspace.ironsspellbooks.item.weapons.AttributeContainer;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -34,11 +32,15 @@ public final class IronUltimates {
 
     static void register(IEventBus bus) {
         for (var art : UltimateArt.values())
-            ENTRIES.put(art, SPELLS.register(art.id, () -> new ArtSpell(art)));
+            ENTRIES.put(
+                    art,
+                    SPELLS.register(
+                            art.id,
+                            () -> LEGACY_ITEMS ? new OldCastSpell(art) : new ArtSpell(art)));
         SPELLS.register(bus);
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(IronUltimates::level);
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
-                IronUltimates::alignCooldown);
+        if (LEGACY_ITEMS) bus.addListener(IronLegacyItems::registerBookSlot);
+        if (hasIronClass("api.events.ModifySpellLevelEvent")) LevelEvents.register();
+        if (HAS_COOLDOWN_EVENT) CooldownEvents.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 IronUltimates::finishBeamCooldown);
     }
@@ -58,22 +60,56 @@ public final class IronUltimates {
             tag.putLong(BEAM_DUE, player.level().getGameTime() + UltimateCast.BEAM_ACTIVE_TICKS);
             tag.putInt(BEAM_SOURCE, hudSource.ordinal());
         } else {
-            io.redspace.ironsspellbooks.IronsSpellbooks.MAGIC_MANAGER.addCooldown(
-                    player, ENTRIES.get(art).get(), hudSource);
+            applyCooldown(player, art, hudSource);
         }
     }
 
-    private static void alignCooldown(
-            io.redspace.ironsspellbooks.api.events.SpellCooldownAddedEvent.Pre event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)
-                || !(event.getSpell() instanceof ArtSpell spell)) return;
-        int remaining =
-                (int) Math.min(spell.art.cooldown, UltimateCast.remaining(player, spell.art));
-        if (remaining == 0) return;
-        // The native HUD must cover at least the real lock. Deduct offline time for a deferred
-        // beam.
-        int elapsed = spell.art.cooldown - remaining;
-        event.setEffectiveCooldown(Math.max(remaining, event.getEffectiveCooldown() - elapsed));
+    private static void applyCooldown(ServerPlayer player, UltimateArt art, CastSource source) {
+        var spell = ENTRIES.get(art).get();
+        if (HAS_COOLDOWN_EVENT) {
+            io.redspace.ironsspellbooks.IronsSpellbooks.MAGIC_MANAGER.addCooldown(
+                    player, spell, source);
+        } else {
+            var cooldowns = MagicData.getPlayerMagicData(player).getPlayerCooldowns();
+            cooldowns.addCooldown(spell, (int) UltimateCast.remaining(player, art));
+            cooldowns.syncToPlayer(player);
+        }
+    }
+
+    // Older releases expose the cooldown table and its native sync packet, but no Pre event.
+    private static final boolean HAS_COOLDOWN_EVENT =
+            hasIronClass("api.events.SpellCooldownAddedEvent$Pre");
+
+    static boolean hasIronClass(String name) {
+        try {
+            Class.forName(
+                    "io.redspace.ironsspellbooks." + name,
+                    false,
+                    IronUltimates.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException absent) {
+            return false;
+        }
+    }
+
+    private static final class CooldownEvents {
+        static void register() {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                    CooldownEvents::alignCooldown);
+        }
+
+        private static void alignCooldown(
+                io.redspace.ironsspellbooks.api.events.SpellCooldownAddedEvent.Pre event) {
+            if (!(event.getEntity() instanceof ServerPlayer player)
+                    || !(event.getSpell() instanceof ArtSpell spell)) return;
+            int remaining =
+                    (int) Math.min(spell.art.cooldown, UltimateCast.remaining(player, spell.art));
+            if (remaining == 0) return;
+            // The native HUD must cover at least the real lock. Deduct offline time for a deferred
+            // beam.
+            int elapsed = spell.art.cooldown - remaining;
+            event.setEffectiveCooldown(Math.max(remaining, event.getEffectiveCooldown() - elapsed));
+        }
     }
 
     private static void finishBeamCooldown(
@@ -89,91 +125,75 @@ public final class IronUltimates {
         if (source < 0 || source >= sources.length) return;
         if (UltimateCast.remaining(player, UltimateArt.BLASPHEMOUS_LANCE) > 0) {
             var sourceType = sources[source];
-            io.redspace.ironsspellbooks.IronsSpellbooks.MAGIC_MANAGER.addCooldown(
+            applyCooldown(
                     player,
-                    ENTRIES.get(UltimateArt.BLASPHEMOUS_LANCE).get(),
+                    UltimateArt.BLASPHEMOUS_LANCE,
                     sourceType == CastSource.SCROLL ? CastSource.SPELLBOOK : sourceType);
         }
     }
 
-    private static void level(ModifySpellLevelEvent event) {
-        if (event.getSpell() instanceof ArtSpell
-                && event.getEntity() != null
-                && CuriosApi.getCuriosInventory(event.getEntity())
-                        .map(
-                                h ->
-                                        h.findFirstCurio(UltimateContent.BOOK.get())
-                                                .filter(
-                                                        s ->
-                                                                s.slotContext()
-                                                                        .identifier()
-                                                                        .equals("spellbook"))
-                                                .isPresent())
-                        .orElse(false)) event.addLevels(BONUS);
+    private static final class LevelEvents {
+        static void register() {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(LevelEvents::level);
+        }
+
+        private static void level(ModifySpellLevelEvent event) {
+            if (event.getSpell() instanceof ArtSpell) event.addLevels(bookBonus(event.getEntity()));
+        }
     }
 
-    static boolean summonedBy(ServerPlayer player, LivingEntity entity) {
-        return entity instanceof io.redspace.ironsspellbooks.entity.mobs.IMagicSummon summon
-                && summon.getSummoner() == player;
+    public static int bookBonus(LivingEntity entity) {
+        return entity != null
+                        && CuriosApi.getCuriosInventory(entity)
+                                .map(
+                                        h ->
+                                                h.findFirstCurio(
+                                                                s ->
+                                                                        s.is(
+                                                                                UltimateContent.BOOK
+                                                                                        .get()))
+                                                        .filter(
+                                                                s ->
+                                                                        s.slotContext()
+                                                                                .identifier()
+                                                                                .equals(
+                                                                                        "spellbook"))
+                                                        .isPresent())
+                                .orElse(false)
+                ? BONUS
+                : 0;
+    }
+
+    private static final boolean LEGACY_ITEMS = !hasIronClass("api.spells.ISpellContainer");
+
+    static ArtSpell spell(UltimateArt art) {
+        return ENTRIES.get(art).get();
     }
 
     static Item book() {
-        var book =
-                new SpellBook(10, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)) {
-                    @Override
-                    public void initializeSpellContainer(ItemStack stack) {
-                        if (stack == null || ISpellContainer.isSpellContainer(stack)) return;
-                        var slots = ISpellContainer.create(10, true, true).mutableCopy();
-                        for (var art : UltimateArt.values())
-                            slots.addSpell(ENTRIES.get(art).get(), UltimateArt.BASE_LEVEL, false);
-                        ISpellContainer.set(stack, slots.toImmutable());
-                    }
-                };
-        var cfg = UltimateContent.CONFIG;
-        return book.withSpellbookAttributes(
-                new AttributeContainer(
-                        AttributeRegistry.BLOOD_SPELL_POWER,
-                        cfg.decimal("book.bloodPower", .15F, 0, 10),
-                        Operation.MULTIPLY_BASE),
-                new AttributeContainer(
-                        AttributeRegistry.SPELL_RESIST,
-                        cfg.decimal("book.resist", .25F, 0, 10),
-                        Operation.MULTIPLY_BASE),
-                new AttributeContainer(
-                        AttributeRegistry.MAX_MANA,
-                        cfg.integer("book.mana", 300, 0, 100000),
-                        Operation.ADDITION));
-    }
-
-    static UltimateArt inscribedArt(ItemStack stack) {
-        if (!(stack.getItem() instanceof Scroll) || !ISpellContainer.isSpellContainer(stack))
-            return null;
-        var spell = ISpellContainer.get(stack).getSpellAtIndex(0).getSpell();
-        return spell instanceof ArtSpell ultimate ? ultimate.art : null;
+        return LEGACY_ITEMS ? IronLegacyItems.book() : IronContainerItems.book();
     }
 
     static Item scroll(UltimateArt art) {
-        return new ArtScroll(art);
+        return LEGACY_ITEMS ? IronLegacyItems.scroll(art) : IronContainerItems.scroll(art);
     }
 
-    private static final class ArtScroll extends Scroll implements IPresetSpellContainer {
-        private final UltimateArt art;
-
-        ArtScroll(UltimateArt art) {
-            super();
-            this.art = art;
-        }
-
-        @Override
-        public void initializeSpellContainer(ItemStack stack) {
-            if (stack != null && !ISpellContainer.isSpellContainer(stack))
-                ISpellContainer.createScrollContainer(
-                        ENTRIES.get(art).get(), UltimateArt.BASE_LEVEL, stack);
-        }
+    static UltimateArt inscribedArt(ItemStack stack) {
+        return LEGACY_ITEMS
+                ? IronLegacyItems.inscribedArt(stack)
+                : IronContainerItems.inscribedArt(stack);
     }
 
-    public static final class ArtSpell extends AbstractSpell {
-        private final UltimateArt art;
+    static boolean summonedBy(ServerPlayer player, LivingEntity entity) {
+        return hasModernSummons
+                ? IronContainerItems.summonedBy(player, entity)
+                : IronLegacyItems.summonedBy(player, entity);
+    }
+
+    private static final boolean hasModernSummons = hasIronClass("entity.mobs.IMagicSummon");
+
+    public static class ArtSpell extends AbstractSpell {
+        final UltimateArt art;
         private final ResourceLocation id;
         private final DefaultConfig config;
 
@@ -186,7 +206,6 @@ public final class IronUltimates {
                             .setMinRarity(SpellRarity.COMMON)
                             .setMaxLevel(UltimateArt.MAX_SCROLL_LEVEL)
                             .setCooldownSeconds(art.cooldown / 20.0)
-                            .setAllowCrafting(true)
                             .build();
             baseSpellPower = 1;
             spellPowerPerLevel = 0;
@@ -290,6 +309,28 @@ public final class IronUltimates {
                     && UltimateCast.cast(p, art, rank, getSpellPower(rank, p)))
                 startCooldown(p, art, source);
             super.onCast(level, rank, caster, source, data);
+        }
+    }
+
+    /** 2.x invokes onCast without a CastSource and requires both sound methods. */
+    private static final class OldCastSpell extends ArtSpell {
+        OldCastSpell(UltimateArt art) {
+            super(art);
+        }
+
+        public void onCast(Level level, int rank, LivingEntity caster, MagicData data) {
+            if (caster instanceof ServerPlayer player
+                    && UltimateCast.cast(player, art, rank, getSpellPower(rank, player))) {
+                startCooldown(player, art, CastSource.SPELLBOOK);
+            }
+        }
+
+        public Optional<net.minecraft.sounds.SoundEvent> getCastStartSound() {
+            return Optional.empty();
+        }
+
+        public Optional<net.minecraft.sounds.SoundEvent> getCastFinishSound() {
+            return Optional.empty();
         }
     }
 
