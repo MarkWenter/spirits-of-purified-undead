@@ -4,7 +4,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.level.Level;
-import net.minecraft.resources.ResourceLocation;
 
 /** Vanilla iron golem behavior with a ten-tick melee interval instead of twenty. */
 public final class BlightedGolemEntity extends IronGolem {
@@ -54,10 +53,5 @@ public final class BlightedGolemEntity extends IronGolem {
                         return 10;
                     }
                 });
-    }
-
-    @Override
-    protected ResourceLocation getDefaultLootTable() {
-        return ResourceLocation.fromNamespaceAndPath("minecraft", "entities/iron_golem");
     }
 }

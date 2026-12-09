@@ -31,6 +31,7 @@ public final class BlightedMobSmoke {
     }
 
     public static void run(net.minecraft.server.MinecraftServer server) throws Exception {
+        BlightedMaterialLootSmoke.run(server.overworld());
         RainFixSmoke.run(server);
         BlightedTraitsSmoke.run(server);
         RainPartThreeSmoke.run(server);

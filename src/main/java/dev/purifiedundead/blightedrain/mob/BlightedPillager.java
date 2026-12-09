@@ -47,10 +47,4 @@ public final class BlightedPillager extends Pillager implements BlightedVariant 
     protected boolean isSunBurnTick() {
         return false;
     }
-
-    @Override
-    protected net.minecraft.resources.ResourceLocation getDefaultLootTable() {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                "minecraft", "entities/pillager");
-    }
 }
