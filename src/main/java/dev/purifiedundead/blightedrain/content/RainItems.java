@@ -20,6 +20,18 @@ public final class RainItems {
                     () -> new BlockItem(BEACON_BLOCK.get(), new Item.Properties()));
     public static final net.minecraftforge.registries.RegistryObject<Item> EMBLEM =
             ITEMS.register("blighted_rain_emblem", RainEmblemItem::new);
+    public static final net.minecraftforge.registries.RegistryObject<Item> EXPERIMENTAL_SLUDGE =
+            ITEMS.register("experimental_sludge", () -> new Item(new Item.Properties()));
+    public static final net.minecraftforge.registries.RegistryObject<Item> CANDLE_STUB =
+            ITEMS.register("candle_stub", () -> new Item(new Item.Properties()));
+    public static final net.minecraftforge.registries.RegistryObject<Item> BROKEN_KNIGHT_SWORD =
+            ITEMS.register("broken_knight_sword", () -> new Item(new Item.Properties()));
+    public static final net.minecraftforge.registries.RegistryObject<Item> DIRTY_SNOW =
+            ITEMS.register("dirty_snow", () -> new Item(new Item.Properties()));
+    public static final net.minecraftforge.registries.RegistryObject<Item> SINNER_SHACKLES =
+            ITEMS.register("sinner_shackles", () -> new Item(new Item.Properties()));
+    public static final net.minecraftforge.registries.RegistryObject<Item> BLIGHTED_TWIG =
+            ITEMS.register("blighted_twig", () -> new Item(new Item.Properties()));
     public static final net.minecraftforge.registries.RegistryObject<Item> DUST =
             ITEMS.register("grave_mire_dust", () -> new Item(new Item.Properties()));
     public static final net.minecraftforge.registries.RegistryObject<Item> RUBY =

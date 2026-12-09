@@ -32,12 +32,6 @@ public final class BlightedZombie extends Zombie implements BlightedVariant {
     }
 
     @Override
-    protected net.minecraft.resources.ResourceLocation getDefaultLootTable() {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                "minecraft", "entities/zombie");
-    }
-
-    @Override
     protected boolean convertsInWater() {
         return false;
     }
