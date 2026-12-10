@@ -5,7 +5,7 @@ import java.util.Locale;
 
 /** Times in ticks, measured from the start of the corresponding Blockbench clip. */
 public enum KnightAction {
-    READY(0, -1), SWEEP(25, 11), THRUST(22, 9), CLEAVE(34, 18),
+    READY(0, -1), SWEEP(25, 11), THRUST(22, 9), CLEAVE(24, 12),
     GUARD(9, -1), LOWER_SHIELD(8, -1), SHIELD_BREAK(26, -1), DRAW(16, -1);
 
     static final KnightAction[] ALL = values();
