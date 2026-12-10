@@ -314,6 +314,7 @@
   "command.purified_undead.rain.reset": "Rain test state and cooldown reset.",
   "command.purified_undead.rain.weather": "Permanent rain restriction: %s.",
   "command.purified_undead.rain.status": "Blighted Rain: %s, %s seconds remaining, permanent rain restriction: %s.",
+  "entity.purified_undead.royal_knight_zombie": "Royal Knight Blighted Zombie",
   "entity.purified_undead.blighted_zombie": "Blighted Zombie",
   "entity.purified_undead.blighted_skeleton": "Blighted Skeleton",
   "entity.purified_undead.blighted_drowned": "Blighted Drowned",

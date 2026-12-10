@@ -63,6 +63,22 @@ public final class BlightedMaterialLootSmoke {
                 if (looting > 0) sword.enchant(Enchantments.MOB_LOOTING, looting);
                 attacker.setItemInHand(InteractionHand.MAIN_HAND, sword);
                 sample(level, attacker, mob, drop, looting, materials);
+                if (drop.mob().equals("zombie")) {
+                    var knight = create(level, "purified_undead:royal_knight_zombie");
+                    var table = level.getServer().getLootData().getLootTable(knight.getLootTable());
+                    boolean flesh = false, shacklesSeen = false;
+                    for (int n = 1; n <= 128; ++n) {
+                        int broken = 0;
+                        for (var stack : table.getRandomItems(context(level, attacker, knight), n * 104729L)) {
+                            if (stack.is(RainItems.BROKEN_KNIGHT_SWORD.get())) broken += stack.getCount();
+                            flesh |= stack.is(Items.ROTTEN_FLESH);
+                            shacklesSeen |= stack.is(shackles);
+                        }
+                        check(broken == 1, "knight sword count, Looting " + looting);
+                    }
+                    check(flesh && shacklesSeen, "knight inherits both zombie loot pools");
+                    System.out.println("ROYAL_KNIGHT_LOOT_OK looting=" + looting + " rolls=128");
+                }
             }
         }
         for (var id : List.of("minecraft:zombie", "minecraft:skeleton", "minecraft:drowned",
@@ -84,6 +100,7 @@ public final class BlightedMaterialLootSmoke {
                 rule.set(enabled, level.getServer());
                 actualDeath(level, "purified_undead:blighted_drowned", sludge, enabled);
                 actualDeath(level, "purified_undead:blighted_villager", candle, enabled);
+                actualDeath(level, "purified_undead:royal_knight_zombie", RainItems.BROKEN_KNIGHT_SWORD.get(), enabled);
             }
         } finally {
             rule.set(previous, level.getServer());
@@ -149,7 +166,7 @@ public final class BlightedMaterialLootSmoke {
             var items = level.getEntitiesOfClass(ItemEntity.class, area, item -> !before.contains(item));
             int quantity = items.stream().map(ItemEntity::getItem).filter(stack -> stack.is(material))
                     .mapToInt(ItemStack::getCount).sum();
-            check(enabled ? quantity >= 1 && quantity <= 3 : quantity == 0, "death drops " + id + " " + quantity);
+            check(enabled ? quantity >= 1 && quantity <= (material == RainItems.BROKEN_KNIGHT_SWORD.get() ? 1 : 3) : quantity == 0, "death drops " + id + " " + quantity);
         } finally {
             level.getEntitiesOfClass(ItemEntity.class, area, item -> !before.contains(item)).forEach(Entity::discard);
             mob.discard();

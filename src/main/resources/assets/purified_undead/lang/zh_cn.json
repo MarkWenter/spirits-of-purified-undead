@@ -314,6 +314,7 @@
   "command.purified_undead.rain.reset": "已重置污秽之雨测试状态与冷却。",
   "command.purified_undead.rain.weather": "常年降雨限制：%s。",
   "command.purified_undead.rain.status": "污秽之雨：%s，阶段剩余 %s 秒，常年降雨限制：%s。",
+  "entity.purified_undead.royal_knight_zombie": "王下骑士秽鬼僵尸",
   "entity.purified_undead.blighted_zombie": "秽鬼僵尸",
   "entity.purified_undead.blighted_skeleton": "秽鬼骷髅",
   "entity.purified_undead.blighted_drowned": "秽鬼溺尸",

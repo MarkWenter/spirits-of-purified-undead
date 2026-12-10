@@ -32,6 +32,7 @@ public final class BlightedMobSmoke {
 
     public static void run(net.minecraft.server.MinecraftServer server) throws Exception {
         BlightedMaterialLootSmoke.run(server.overworld());
+        RoyalKnightSmoke.run(server.overworld());
         RainFixSmoke.run(server);
         BlightedTraitsSmoke.run(server);
         RainPartThreeSmoke.run(server);
@@ -586,7 +587,21 @@ public final class BlightedMobSmoke {
             check(results.size() == 1, "one matching replacement " + type);
             var result = results.get(0);
             fixtures.add(result);
-            check(!useSpirit(player, result) && player.getMainHandItem().getCount() == 1, "repeat " + type);
+            if (type == EntityType.ZOMBIE) {
+                check(!useSpirit(visitor, result) && !result.isRemoved(), "second click requires contract");
+                check(useSpirit(player, result) && result.isRemoved() && player.getMainHandItem().isEmpty(), "knight upgrade");
+                var knights = level.getEntitiesOfClass(dev.purifiedundead.blightedrain.mob.RoyalKnightZombie.class, bounds);
+                check(knights.size() == 1, "one knight");
+                var knight = knights.get(0);
+                fixtures.add(knight);
+                check(knight.getMainHandItem().is(dev.purifiedundead.blightedarmaments.BreathgoldContent.SWORD.get())
+                        && knight.getHealth() == knight.getMaxHealth(), "live upgrade kit and health");
+                player.setItemInHand(hand, new ItemStack(spirit));
+                check(!useSpirit(player, knight) && player.getMainHandItem().getCount() == 1, "no third conversion");
+                knight.discard();
+            } else {
+                check(!useSpirit(player, result) && player.getMainHandItem().getCount() == 1, "repeat " + type);
+            }
             result.discard();
         }
         var rabbit = spawn(EntityType.RABBIT, level, 94);
