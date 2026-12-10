@@ -3,6 +3,7 @@ package dev.purifiedundead.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.purifiedundead.blightedarmaments.BreathgoldContent;
 import dev.purifiedundead.blightedrain.mob.RoyalKnightZombie;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -104,7 +105,8 @@ public final class RoyalKnightRenderer extends GeoEntityRenderer<RoyalKnightZomb
                     // Align the sprite with the grip: +Y to the tip, its broad face normal along X.
                     pose.mulPose(Axis.YP.rotationDegrees(90));
                     pose.mulPose(Axis.ZP.rotationDegrees(45));
-                    pose.scale(.85F, .85F, .85F);
+                    float scale = item.is(BreathgoldContent.SWORD.get()) ? 1.05F : .85F;
+                    pose.scale(scale, scale, scale);
                     pose.translate(.30, .30, 0);
                 } else {
                     pose.mulPose(Axis.YP.rotationDegrees(180));
