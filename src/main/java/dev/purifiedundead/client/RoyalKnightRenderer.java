@@ -55,8 +55,9 @@ public final class RoyalKnightRenderer extends GeoEntityRenderer<RoyalKnightZomb
             case "armor_chest", "armor_left_upper_arm", "armor_right_upper_arm",
                     "armor_left_forearm", "armor_right_forearm" -> EquipmentSlot.CHEST;
             case "armor_waist", "armor_left_thigh", "armor_right_thigh",
-                    "armor_left_shin", "armor_right_shin" -> EquipmentSlot.LEGS;
-            case "armor_left_boot_top", "armor_right_boot_top", "armor_left_boot", "armor_right_boot" -> EquipmentSlot.FEET;
+                    "armor_left_shin", "armor_right_shin", "armor_left_ankle_wrap", "armor_right_ankle_wrap" -> EquipmentSlot.LEGS;
+            case "armor_left_boot_top", "armor_right_boot_top", "armor_left_boot", "armor_right_boot",
+                    "armor_left_foot", "armor_right_foot" -> EquipmentSlot.FEET;
             default -> null;
         };
     }
@@ -100,8 +101,8 @@ public final class RoyalKnightRenderer extends GeoEntityRenderer<RoyalKnightZomb
             try {
                 RenderUtils.translateToPivotPoint(pose, bone);
                 if (sword) {
-                    pose.mulPose(Axis.XP.rotationDegrees(-90));
-                    pose.mulPose(Axis.YP.rotationDegrees(62));
+                    // Align the sprite with the grip: +Y to the tip, its broad face normal along X.
+                    pose.mulPose(Axis.YP.rotationDegrees(90));
                     pose.mulPose(Axis.ZP.rotationDegrees(45));
                     pose.scale(.85F, .85F, .85F);
                     pose.translate(.30, .30, 0);

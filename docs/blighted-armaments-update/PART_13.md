@@ -1,6 +1,6 @@
 # 秽鬼武装第十三步 · 王下骑士秽鬼僵尸
 
-开发版 `1.3.0-armaments.13`，适用于 Forge 1.20.1 与 NeoForge 1.21.1。
+开发版 `1.3.0-armaments.13.1`，适用于 Forge 1.20.1 与 NeoForge 1.21.1。
 
 ## 获取与掉落
 
@@ -16,11 +16,15 @@
 | --- | ---: | ---: | ---: |
 | 横斩 `sweep` | 1.00 | 第 11 刻 | 25 刻 |
 | 直刺 `thrust` | 0.85 | 第 9 刻 | 22 刻 |
-| 重劈 `cleave` | 1.45 | 第 18 刻 | 34 刻 |
+| 重劈 `cleave` | 1.45 | 第 12 刻 | 24 刻 |
 
 骑士随机选起手剑招，此后轮换三招。每次挥剑有一次命中机会，服务端在命中帧检查原目标的存活、距离、朝向和视线。招式结束后默认再休整 36 刻。持有完整盾牌时能格挡来自正面的可格挡攻击。格挡使用副手盾的实际耐久，盾破后会有独立的失衡动作，读档保留盾的实际状态。来自背后的打击、穿透箭及原版绕过盾牌的伤害可以命中骑士。
 
-骑士与普通秽鬼僵尸共用 `purified_undead:textures/entity/blighted/zombie/zombie.png`。模型在僵尸轮廓上增加了肘、腕、膝以及剑盾挂点，盔甲按实际槽位显示。Blockbench 工程里有持械待战、行走、整备、横斩、直刺、重劈、举盾、收盾和碎盾九段动作。[打开可编辑模型](royal_knight_zombie.bbmodel)
+骑士与普通秽鬼僵尸共用 `purified_undead:textures/entity/blighted/zombie/zombie.png`。肘、腕、膝和踝分别驱动四肢，盔甲随实际装备显示。Blockbench 工程包含闲置、巡行、持剑待战、接敌行走、整备、横斩、直刺、重劈、举盾、收盾和碎盾十一段动作。[打开可编辑模型](royal_knight_zombie.bbmodel)
+
+没有攻击目标时，骑士的右手自然垂在体侧，剑尖略朝前下方，巡行时随手臂前后摆动。取得目标后才抬手向前持剑，剑尖指向敌人。失去目标后，右臂会自然放下。两种握姿都让剑身宽面朝左右，双刃沿上下方向排列。
+
+重劈先迈右脚举剑，前脚落稳后压髋、俯身，将剑劈向前下方，再撤步复位。`.13.1` 将这招的命中时间从起手后 0.9 秒提前到 0.6 秒，整段从 1.7 秒缩短到 1.2 秒。
 
 ## 配置与 KubeJS
 
@@ -48,4 +52,4 @@ EntityEvents.spawned('purified_undead:royal_knight_zombie', event => {
 })
 ```
 
-`royalKnightAction` 可返回 `ready`、`draw`、`sweep`、`thrust`、`cleave`、`guard`、`lower_shield` 或 `shield_break`。行走使用待战状态下的移动动画。对其他实体，动作查询返回空字符串。无效的招式倍率查询返回 `-1`，写入失败返回 `false`。
+`royalKnightAction` 可返回 `ready`、`draw`、`sweep`、`thrust`、`cleave`、`guard`、`lower_shield` 或 `shield_break`。在 `ready` 状态下，客户端根据攻击目标和移动状态选用对应姿势。对其他实体，动作查询返回空字符串。无效的招式倍率查询返回 `-1`，写入失败返回 `false`。

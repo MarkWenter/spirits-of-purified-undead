@@ -31,6 +31,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public final class RoyalKnightZombie extends BlightedZombie implements GeoEntity {
     private static final EntityDataAccessor<Long> MOTION =
             SynchedEntityData.defineId(RoyalKnightZombie.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> COMBAT_STANCE =
+            SynchedEntityData.defineId(RoyalKnightZombie.class, EntityDataSerializers.BOOLEAN);
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final String OVERRIDES = "PurifiedUndeadKnightDamage";
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -48,6 +50,7 @@ public final class RoyalKnightZombie extends BlightedZombie implements GeoEntity
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(MOTION, 0L);
+        entityData.define(COMBAT_STANCE, false);
     }
 
     public KnightAction action() {
@@ -55,6 +58,8 @@ public final class RoyalKnightZombie extends BlightedZombie implements GeoEntity
     }
 
     public long actionStart() { return entityData.get(MOTION) >>> 4; }
+
+    public boolean hasCombatTarget() { return entityData.get(COMBAT_STANCE); }
 
     private void pose(KnightAction action) {
         entityData.set(MOTION, (level().getGameTime() << 4) | action.ordinal());
@@ -104,6 +109,9 @@ public final class RoyalKnightZombie extends BlightedZombie implements GeoEntity
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide) return;
+        var currentTarget = getTarget();
+        boolean engaged = currentTarget != null && currentTarget.isAlive();
+        if (hasCombatTarget() != engaged) entityData.set(COMBAT_STANCE, engaged);
         var move = action();
         if (move == KnightAction.READY) return;
         long age = level().getGameTime() - actionStart();
@@ -242,18 +250,35 @@ public final class RoyalKnightZombie extends BlightedZombie implements GeoEntity
                     .toArray(RawAnimation[]::new);
     private static final RawAnimation WALK =
             RawAnimation.begin().thenLoop("animation.royal_knight.walk");
+    private static final RawAnimation RELAXED =
+            RawAnimation.begin().thenLoop("animation.royal_knight.relaxed");
+    private static final RawAnimation PATROL =
+            RawAnimation.begin().thenLoop("animation.royal_knight.patrol");
+    private RawAnimation lastClip;
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<RoyalKnightZombie>(
                 this, "knight", 0, state -> {
                     long motion = entityData.get(MOTION);
+                    var move = action();
+                    RawAnimation clip = CLIPS[move.ordinal()];
+                    if (move == KnightAction.READY) {
+                        if (hasCombatTarget()) clip = state.isMoving() ? WALK : CLIPS[KnightAction.READY.ordinal()];
+                        else clip = state.isMoving() ? PATROL : RELAXED;
+                    }
+                    if (lastClip != clip || lastMotion != motion) {
+                        int blend = 0;
+                        if (lastClip != null && move == KnightAction.READY) blend = 5;
+                        else if (lastClip == RELAXED || lastClip == PATROL) blend = 2;
+                        state.getController().transitionLength(blend);
+                        lastClip = clip;
+                    }
                     if (lastMotion != motion) {
                         state.getController().forceAnimationReset();
                         lastMotion = motion;
                     }
-                    var move = action();
-                    return state.setAndContinue(move == KnightAction.READY && state.isMoving() ? WALK : CLIPS[move.ordinal()]);
+                    return state.setAndContinue(clip);
                 }) {
             @Override protected double adjustTick(double tick) {
                 double local = super.adjustTick(tick);
