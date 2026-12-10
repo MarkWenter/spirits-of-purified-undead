@@ -78,18 +78,32 @@ class RoyalKnightPoseTest {
         }
     }
 
-    @Test void swordPointsForwardWithVerticalEdgesInReadyWalkAndThrust() throws IOException {
-        for (var state : new String[]{"ready", "walk", "thrust"}) {
+    private static void assertRaisedGuard(Quaternionf grip, String pose) {
+        var tip = grip.transform(new Vector3f(0, 1, 0));
+        var face = grip.transform(new Vector3f(1, 0, 0));
+        assertTrue(tip.y > .66f && tip.y < .77f && tip.z < -.64f, pose + " tip = " + tip);
+        assertTrue(face.x > .99f, pose + " blade face = " + face);
+    }
+
+    @Test void knightCarriesTheBladeDiagonallyUpWhenEngaged() throws IOException {
+        for (var state : new String[]{"ready", "walk"}) {
             var bones = clip(state);
-            int duration = switch (state) { case "walk" -> 24; case "thrust" -> KnightAction.THRUST.duration; default -> 34; };
+            int duration = state.equals("walk") ? 24 : 34;
             for (int tick = 0; tick <= duration; tick++) {
-                var grip = swordGrip(bones, tick / 20f);
-                var tip = grip.transform(new Vector3f(0, 1, 0));
-                var edge = grip.transform(new Vector3f(0, 0, -1));
-                assertTrue(tip.z < -.99f, state + " tip at tick " + tick + " = " + tip);
-                assertTrue(Math.abs(edge.y) > .99f, state + " edge at tick " + tick + " = " + edge);
+                assertRaisedGuard(swordGrip(bones, tick / 20f), state + " at tick " + tick);
             }
         }
+    }
+
+    @Test void attacksJoinTheRaisedGuardAndTheThrustLevelsAtContact() throws IOException {
+        for (var action : new KnightAction[]{KnightAction.SWEEP, KnightAction.THRUST, KnightAction.CLEAVE}) {
+            var bones = clip(action.id);
+            assertRaisedGuard(swordGrip(bones, 0), action.id + " start");
+            assertRaisedGuard(swordGrip(bones, action.duration / 20f), action.id + " recovery");
+        }
+        var contact = swordGrip(clip("thrust"), KnightAction.THRUST.contact / 20f);
+        assertTrue(contact.transform(new Vector3f(0, 1, 0)).z < -.99f);
+        assertTrue(contact.transform(new Vector3f(1, 0, 0)).x > .99f);
     }
 
     @Test void cleaveTransfersWeightForwardAndCutsDownAtContact() throws IOException {
