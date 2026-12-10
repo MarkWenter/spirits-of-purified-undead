@@ -48,6 +48,8 @@ public final class BlightedMobRules {
     public static float attackDamage(
             net.minecraft.world.damagesource.DamageSource source, float amount) {
         var attacker = source.getEntity();
+        if (attacker instanceof RoyalKnightZombie knight && source.getDirectEntity() == knight)
+            return knight.strikeDamage(amount);
         if (!(attacker instanceof net.minecraft.world.entity.LivingEntity e)
                 || !adjusted(e)
                 || e instanceof BlightedVillager) return amount;

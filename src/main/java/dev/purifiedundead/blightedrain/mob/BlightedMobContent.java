@@ -19,6 +19,15 @@ public final class BlightedMobContent {
                                             .sized(0.6F, 1.95F)
                                             .clientTrackingRange(8)
                                             .build("purified_undead:blighted_zombie"));
+    public static final net.minecraftforge.registries.RegistryObject<EntityType<RoyalKnightZombie>>
+            ROYAL_KNIGHT =
+                    TYPES.register(
+                            "royal_knight_zombie",
+                            () ->
+                                    EntityType.Builder.of(RoyalKnightZombie::new, MobCategory.MONSTER)
+                                            .sized(0.6F, 1.95F)
+                                            .clientTrackingRange(8)
+                                            .build("purified_undead:royal_knight_zombie"));
     public static final net.minecraftforge.registries.RegistryObject<EntityType<BlightedSkeleton>>
             SKELETON =
                     TYPES.register(
@@ -165,6 +174,13 @@ public final class BlightedMobContent {
     }
 
     private static void attributes(net.minecraftforge.event.entity.EntityAttributeCreationEvent e) {
+        e.put(ROYAL_KNIGHT.get(), Zombie.createAttributes()
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                        dev.purifiedundead.blightedarmaments.RoyalKnightSettings.HEALTH)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,
+                        dev.purifiedundead.blightedarmaments.RoyalKnightSettings.DAMAGE)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, .161)
+                .build());
         e.put(
                 ZOMBIE.get(),
                 Zombie.createAttributes()

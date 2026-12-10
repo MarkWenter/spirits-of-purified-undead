@@ -35,7 +35,9 @@ public final class BlightedConversions {
         if (target.level().isClientSide()) return true;
         if (!(player instanceof ServerPlayer serverPlayer)) return false;
 
-        LivingEntity converted = convert(target, serverPlayer.serverLevel());
+        LivingEntity converted = target.getType() == dev.purifiedundead.blightedrain.mob.BlightedMobContent.ZOMBIE.get()
+                ? BlightedMobConversions.upgradeKnight(target, serverPlayer.serverLevel())
+                : convert(target, serverPlayer.serverLevel());
         if (converted == null) return false;
         if (!player.getAbilities().instabuild) stack.shrink(1);
         if (converted instanceof BlightedGolemEntity) {
@@ -57,7 +59,8 @@ public final class BlightedConversions {
                     && (client || (PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.juliusAcquisitionEnabled)
                             && !evoker.getPersistentData().getBoolean(JuliusAcquisitionEvents.BLIGHTED_KING_KEY)));
         }
-        if (!BlightedMobConversions.clickable(mob)) return false;
+        if (mob.getType() != dev.purifiedundead.blightedrain.mob.BlightedMobContent.ZOMBIE.get()
+                && !BlightedMobConversions.clickable(mob)) return false;
         if (client) {
             // Entity type tags and tame flags are synchronized. Server config and owner adapters are not.
             return !mob.getType().is(RainEffects.IMMUNE) && !(mob instanceof AbstractHorse horse && horse.isTamed());

@@ -73,6 +73,8 @@ public final class ClientModEvents {
         event.registerEntityRenderer(
                 dev.purifiedundead.blightedrain.content.RainItems.YOUTH_PROJECTILE.get(),
                 CliffYouthRenderer::new);
+        event.registerEntityRenderer(dev.purifiedundead.blightedrain.mob.BlightedMobContent.ROYAL_KNIGHT.get(),
+                RoyalKnightRenderer::new);
         event.registerEntityRenderer(
                 dev.purifiedundead.blightedrain.mob.BlightedMobContent.ZOMBIE.get(),
                 net.minecraft.client.renderer.entity.ZombieRenderer::new);

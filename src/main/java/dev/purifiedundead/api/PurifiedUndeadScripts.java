@@ -32,6 +32,28 @@ public final class PurifiedUndeadScripts {
         return id != null && dev.purifiedundead.blightedarmaments.ImmaculateSeals.isSealed(entity, id);
     }
 
+    /** Stable ids for the synchronised knight poses, or an empty string for another entity type. */
+    public static String royalKnightAction(net.minecraft.world.entity.LivingEntity entity) {
+        if (!(entity instanceof dev.purifiedundead.blightedrain.mob.RoyalKnightZombie knight)
+                || !(entity.level() instanceof ServerLevel level)) return "";
+        requireServerThread(level);
+        return knight.action().id;
+    }
+
+    public static double royalKnightAttackMultiplier(net.minecraft.world.entity.LivingEntity entity, String attack) {
+        var move = dev.purifiedundead.blightedrain.mob.KnightAction.attack(attack);
+        if (move == null || !(entity instanceof dev.purifiedundead.blightedrain.mob.RoyalKnightZombie knight)
+                || !(entity.level() instanceof ServerLevel level)) return -1;
+        requireServerThread(level);
+        return knight.damageMultiplier(move);
+    }
+
+    /** Edits only this entity. Finite values in [0,16] persist in the entity save. */
+    public static boolean setRoyalKnightAttackMultiplier(net.minecraft.world.entity.LivingEntity entity, String attack, double value) {
+        return entity instanceof dev.purifiedundead.blightedrain.mob.RoyalKnightZombie knight
+                && knight.setDamageMultiplier(dev.purifiedundead.blightedrain.mob.KnightAction.attack(attack), value);
+    }
+
     private static void requireServerThread(ServerLevel level) {
         if (!level.getServer().isSameThread())
             throw new IllegalStateException("Expected server thread");
