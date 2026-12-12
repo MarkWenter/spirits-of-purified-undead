@@ -85,7 +85,7 @@ public final class ContractWispRenderer extends EntityRenderer<ContractWispEntit
 
     private static void vertex(
             VertexConsumer out, Matrix4f m, float x, float y, int r, int g, int b, int a) {
-        out.vertex(m, x, y, 0)
+        EffectVertex.write(out, m, x, y, 0)
                 .color(r, g, b, a)
                 .uv(.5F, .5F)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)

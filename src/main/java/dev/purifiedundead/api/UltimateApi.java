@@ -40,12 +40,13 @@ public final class UltimateApi {
 
     public static long remainingTicks(ServerPlayer p, String id) {
         var a = UltimateArt.byId(id);
-        return a == null ? -1 : UltimateCast.remaining(p, a);
+        return a == null || p == null || !p.serverLevel().getServer().isSameThread()
+                ? -1 : UltimateCast.remaining(p, a);
     }
 
     public static boolean cast(ServerPlayer p, String id) {
         var a = UltimateArt.byId(id);
-        return a != null && UltimateCast.cast(p, a);
+        return p != null && a != null && UltimateCast.cast(p, a);
     }
 
     private UltimateApi() {}

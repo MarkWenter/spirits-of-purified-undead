@@ -1,10 +1,12 @@
 package dev.purifiedundead.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.*;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+
 import net.minecraft.client.renderer.LevelRenderer;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /** Preserve vanilla rain/snow geometry and every other wrapper, tinting only weather vertices. */
 @Mixin(LevelRenderer.class)
@@ -19,7 +21,8 @@ public abstract class BlightedRainVisualMixin {
             double y,
             double z,
             org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
-        purifiedUndead$weatherTint = dev.purifiedundead.client.BlightedRainClient.intensity();
+        float f = dev.purifiedundead.client.BlightedRainClient.intensity();
+        purifiedUndead$weatherTint = 1 - f + .62F * f;
     }
 
     @WrapOperation(
@@ -36,26 +39,41 @@ public abstract class BlightedRainVisualMixin {
         original.call(dev.purifiedundead.client.BlightedRainShaders.weather(vanilla));
     }
 
-    @WrapOperation(
+    // Primitive argument modifiers keep the original call (and other mods' wrappers)
+    // without allocating an Operation varargs array and four boxed floats for every vertex.
+    @ModifyArg(
             method = "renderSnowAndRain",
             at =
                     @At(
                             value = "INVOKE",
                             target =
-                                    "Lcom/mojang/blaze3d/vertex/VertexConsumer;color(FFFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
-    private VertexConsumer purifiedUndead$rainColor(
-            VertexConsumer vertex,
-            float red,
-            float green,
-            float blue,
-            float alpha,
-            Operation<VertexConsumer> original) {
-        float f = purifiedUndead$weatherTint;
-        return original.call(
-                vertex,
-                red * (1 - f + .62F * f),
-                green * (1 - f + .62F * f),
-                blue * (1 - f + .62F * f),
-                alpha);
+                                    "Lcom/mojang/blaze3d/vertex/VertexConsumer;color(FFFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;"),
+            index = 0)
+    private float purifiedUndead$rainRed(float component) {
+        return component * purifiedUndead$weatherTint;
+    }
+
+    @ModifyArg(
+            method = "renderSnowAndRain",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lcom/mojang/blaze3d/vertex/VertexConsumer;color(FFFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;"),
+            index = 1)
+    private float purifiedUndead$rainGreen(float component) {
+        return component * purifiedUndead$weatherTint;
+    }
+
+    @ModifyArg(
+            method = "renderSnowAndRain",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lcom/mojang/blaze3d/vertex/VertexConsumer;color(FFFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;"),
+            index = 2)
+    private float purifiedUndead$rainBlue(float component) {
+        return component * purifiedUndead$weatherTint;
     }
 }

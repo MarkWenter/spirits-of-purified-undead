@@ -53,7 +53,9 @@ public final class BlightedMobRules {
         if (!(attacker instanceof net.minecraft.world.entity.LivingEntity e)
                 || !adjusted(e)
                 || e instanceof BlightedVillager) return amount;
-        return amount * 1.2F + (e instanceof BlightedHusk ? 1F : 0F);
+        if (!Float.isFinite(amount)) return 0;
+        float scaled = amount * 1.2F + (e instanceof BlightedHusk ? 1F : 0F);
+        return Float.isFinite(scaled) ? scaled : amount;
     }
 
     public static void afterDamage(

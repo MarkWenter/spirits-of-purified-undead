@@ -98,7 +98,11 @@ public final class SpiritSummons {
                 raven(player, bell);
             } else if (raven.distanceToSqr(player) > 16 * 16) raven.anchor(player);
         }
-        if (pending != null && (!pending.tick(player))) pending = null;
+        // An expired effect can otherwise retain an old dimension via another active pet.
+        if (!alive(cloud)) cloud = null;
+        if (!alive(hound)) hound = null;
+        if (!alive(raven)) raven = null;
+        if (pending != null && !pending.tick(player)) pending = null;
         return pending != null || alive(raven) || alive(hound) || alive(cloud);
     }
 

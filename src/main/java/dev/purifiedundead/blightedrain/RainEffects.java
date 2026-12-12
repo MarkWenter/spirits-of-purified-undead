@@ -78,7 +78,8 @@ public final class RainEffects {
                     && player.tickCount % 20 == 0
                     && RainExposure.exposed(player)) {
                 if (player.tickCount % 100 == 0 && net.minecraftforge.fml.ModList.get().isLoaded("tetra"))
-                    dev.purifiedundead.compat.TetraMaterialTraits.repairEquipment(player);
+                    dev.purifiedundead.util.FailureIsolation.run("Tetra rain hook",
+                    () -> dev.purifiedundead.compat.TetraMaterialTraits.repairEquipment(player));
                 player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 200, 0));
                 player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 0));
                 player.addEffect(
@@ -86,6 +87,9 @@ public final class RainEffects {
             }
             return;
         }
+        // In dry weather only outstanding exposure needs decay. Villagers and players
+        // were processed above; avoid tag lookups and mod predicates for every other mob.
+        if (!active && mob.getPersistentData().getInt(PROGRESS) == 0) return;
         boolean convertible =
                 (mob instanceof IronGolem && !(mob instanceof BlightedGolemEntity))
                         || (mob instanceof Evoker && !(mob instanceof BlightedKingEntity));

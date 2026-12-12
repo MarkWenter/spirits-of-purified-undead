@@ -1,5 +1,6 @@
 package dev.purifiedundead.compat;
 
+import dev.purifiedundead.util.FailureIsolation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import se.mickelus.tetra.effect.ItemEffect;
@@ -18,10 +19,14 @@ public final class TetraMaterialTraits {
 
     public static void repairEquipment(ServerPlayer player) {
         for (ItemStack stack : player.getAllSlots()) {
-            if (stack.isDamaged() && stack.getItem() instanceof IModularItem item
-                    && hasTrait(item, stack, BREATH)) {
+            if (!(stack.getItem() instanceof IModularItem item)) continue;
+            try {
+                if (!stack.isDamaged() || !hasTrait(item, stack, BREATH)) continue;
                 int repair = Math.max(1, stack.getMaxDamage() / 100);
                 stack.setDamageValue(Math.max(0, stack.getDamageValue() - repair));
+            } catch (RuntimeException | LinkageError failure) {
+                // A broken module must not block other slots or the native rain effects.
+                FailureIsolation.report("Tetra breath repair", failure);
             }
         }
     }

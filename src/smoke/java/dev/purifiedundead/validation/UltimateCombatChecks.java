@@ -226,6 +226,38 @@ public final class UltimateCombatChecks {
         return casts;
     }
 
+    // Record the spell's input to hurt separately from random damage modifiers of other mods.
+    private static class HitProbe extends Cow {
+        float incoming;
+
+        HitProbe(ServerPlayer p) {
+            super(EntityType.COW, p.level());
+            moveTo(p.getX(), p.getY(), p.getZ() + 5);
+            setNoAi(true);
+            setNoGravity(true);
+        }
+
+        @Override
+        public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+            incoming = amount;
+            return super.hurt(source, amount);
+        }
+    }
+
+    private static final class BrokenPet extends HitProbe implements OwnableEntity {
+        int reads;
+
+        BrokenPet(ServerPlayer p) {
+            super(p);
+        }
+
+        @Override
+        public java.util.UUID getOwnerUUID() {
+            reads++;
+            throw new NoSuchMethodError("injected owner lookup failure in smoke test");
+        }
+    }
+
     private static void verifyUpgrades(ServerPlayer p) throws Exception {
         for (int rank : new int[] {5, 6, 10, 12}) {
             for (var art :
@@ -240,16 +272,28 @@ public final class UltimateCombatChecks {
                         "ranked cooldown " + art + " " + rank);
             }
         }
-        var victim = cow(p, 0, 5);
-        ranked(p, UltimateArt.WOLF_SLAM, 5, Items.AIR);
-        float fifth = 200 - victim.getHealth();
-        victim.setHealth(200);
-        ranked(p, UltimateArt.WOLF_SLAM, 6, Items.AIR);
-        float sixth = 200 - victim.getHealth();
-        check(
-                fifth > 0 && Math.abs(sixth / fifth - 1.1F) < .0002,
-                "adjacent levels scale damage on hit: " + fifth + " -> " + sixth);
-        victim.discard();
+        var pet = new BrokenPet(p);
+        var victim = new HitProbe(p);
+        p.level().addFreshEntity(pet);
+        p.level().addFreshEntity(victim);
+        try {
+            ranked(p, UltimateArt.WOLF_SLAM, 5, Items.AIR);
+            float fifth = victim.incoming;
+            check(victim.getHealth() < victim.getMaxHealth(), "rank five hit landed");
+            victim.setHealth(victim.getMaxHealth());
+            victim.incoming = 0;
+            ranked(p, UltimateArt.WOLF_SLAM, 6, Items.AIR);
+            float sixth = victim.incoming;
+            check(victim.getHealth() < victim.getMaxHealth(), "rank six hit landed");
+            check(
+                    fifth > 0 && Math.abs(sixth / fifth - 1.1F) < .0002,
+                    "adjacent levels scale damage on hit: " + fifth + " -> " + sixth);
+            check(pet.reads >= 2 && pet.incoming == 0, "unknown pet protected on repeated hits");
+            System.out.println("ULTIMATE_ISOLATION_OK " + fifth + " -> " + sixth);
+        } finally {
+            pet.discard();
+            victim.discard();
+        }
         var target = cow(p, 0, 9.8);
         var casts = ranked(p, UltimateArt.LIONS_BLOOD_ROAR, 8, Items.AIR);
         at(p, casts, 6);

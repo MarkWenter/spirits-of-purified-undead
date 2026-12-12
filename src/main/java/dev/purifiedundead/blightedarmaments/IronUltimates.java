@@ -1,5 +1,7 @@
 package dev.purifiedundead.blightedarmaments;
 
+import dev.purifiedundead.util.FailureIsolation;
+
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.events.ModifySpellLevelEvent;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
@@ -65,6 +67,12 @@ public final class IronUltimates {
     }
 
     private static void applyCooldown(ServerPlayer player, UltimateArt art, CastSource source) {
+        // The local cooldown is authoritative and already committed. Do not replay a
+        // failed external event or undo the cast if the optional HUD cannot synchronise.
+        FailureIsolation.run("Iron ultimate cooldown", () -> syncCooldown(player, art, source));
+    }
+
+    private static void syncCooldown(ServerPlayer player, UltimateArt art, CastSource source) {
         var spell = ENTRIES.get(art).get();
         if (HAS_COOLDOWN_EVENT) {
             io.redspace.ironsspellbooks.IronsSpellbooks.MAGIC_MANAGER.addCooldown(
@@ -87,6 +95,9 @@ public final class IronUltimates {
                     false,
                     IronUltimates.class.getClassLoader());
             return true;
+        } catch (LinkageError incompatible) {
+            FailureIsolation.report("Iron optional API lookup", incompatible);
+            return false;
         } catch (ClassNotFoundException absent) {
             return false;
         }
@@ -143,6 +154,15 @@ public final class IronUltimates {
     }
 
     public static int bookBonus(LivingEntity entity) {
+        try {
+            return equippedBonus(entity);
+        } catch (RuntimeException | LinkageError failure) {
+            FailureIsolation.report("Iron book slot", failure);
+            return 0;
+        }
+    }
+
+    private static int equippedBonus(LivingEntity entity) {
         return entity != null
                         && CuriosApi.getCuriosInventory(entity)
                                 .map(
@@ -302,11 +322,21 @@ public final class IronUltimates {
             super.castSpell(level, rank, player, source, false);
         }
 
+        protected final float checkedPower(int rank, ServerPlayer player) {
+            try {
+                return getSpellPower(rank, player);
+            } catch (RuntimeException | LinkageError failure) {
+                FailureIsolation.report("Iron ultimate power", failure);
+                return Float
+                        .NaN; // cast() rejects this before placing entities or writing cooldowns.
+            }
+        }
+
         @Override
         public void onCast(
                 Level level, int rank, LivingEntity caster, CastSource source, MagicData data) {
             if (caster instanceof ServerPlayer p
-                    && UltimateCast.cast(p, art, rank, getSpellPower(rank, p)))
+                    && UltimateCast.cast(p, art, rank, checkedPower(rank, p)))
                 startCooldown(p, art, source);
             super.onCast(level, rank, caster, source, data);
         }
@@ -320,7 +350,7 @@ public final class IronUltimates {
 
         public void onCast(Level level, int rank, LivingEntity caster, MagicData data) {
             if (caster instanceof ServerPlayer player
-                    && UltimateCast.cast(player, art, rank, getSpellPower(rank, player))) {
+                    && UltimateCast.cast(player, art, rank, checkedPower(rank, player))) {
                 startCooldown(player, art, CastSource.SPELLBOOK);
             }
         }
