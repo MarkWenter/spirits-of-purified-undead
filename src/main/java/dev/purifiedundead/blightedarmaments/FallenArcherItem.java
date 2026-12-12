@@ -27,9 +27,11 @@ final class FallenArcherItem extends BowItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         var stack = p.getItemInHand(hand);
-        return SpiritWeapons.charges(stack) == 0
-                ? InteractionResultHolder.fail(stack)
-                : super.use(level, p, hand);
+        if (SpiritWeapons.charges(stack) == 0) return InteractionResultHolder.fail(stack);
+        var result = super.use(level, p, hand);
+        if (!level.isClientSide() && result.getResult().consumesAction() && p.isUsingItem())
+            SpiritSounds.draw(p);
+        return result;
     }
 
     @Override
@@ -58,6 +60,7 @@ final class FallenArcherItem extends BowItem {
             int punch = enchantment(bow, level, Enchantments.PUNCH_ARROWS);
             int flame = enchantment(bow, level, Enchantments.FLAMING_ARROWS);
             int count = pull == 1 ? BOW_ARROWS : 1;
+            FallenVolley volley = count > 1 ? new FallenVolley() : null;
             boolean fired = false;
             for (int i = 0; i < count; i++) {
                 AbstractArrow arrow = customArrow(item.createArrow(level, ammo, p));
@@ -66,6 +69,7 @@ final class FallenArcherItem extends BowItem {
                 if (punch > 0) arrow.setKnockback(punch);
                 if (flame > 0) arrow.setSecondsOnFire(100);
                 if (infinite || i > 0) arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+                if (volley != null) volley.attach(arrow);
                 launch(p, arrow, i, count, pull * 3);
                 fired |= level.addFreshEntity(arrow);
             }

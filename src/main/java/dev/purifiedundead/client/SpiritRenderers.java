@@ -2,7 +2,6 @@ package dev.purifiedundead.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 
 import dev.purifiedundead.blightedarmaments.*;
 
@@ -35,9 +34,9 @@ final class SpiritRenderers {
                 SpiritWeapons.RAVEN.get(), ctx -> new Pet<MerchantRaven>(ctx, "merchant_raven", 0));
         e.registerEntityRenderer(SpiritWeapons.FLAIL.get(), SiegridSwingRenderer::new);
         e.registerEntityRenderer(
-                SpiritWeapons.CLOUD.get(), ctx -> new Sprite<SporeCloud>(ctx, true));
-        e.registerEntityRenderer(
-                SpiritWeapons.SHELL.get(), ctx -> new Sprite<CryptShell>(ctx, false));
+                SpiritWeapons.CLOUD.get(),
+                ctx -> new net.minecraft.client.renderer.entity.NoopRenderer<>(ctx));
+        e.registerEntityRenderer(SpiritWeapons.SHELL.get(), ctx -> new ShellRenderer(ctx));
     }
 
     static void bow() {
@@ -82,67 +81,40 @@ final class SpiritRenderers {
                     });
             shadowRadius = radius;
         }
+
+        @Override
+        protected void applyRotations(T pet, PoseStack pose, float age, float yaw, float partial) {
+            // GeckoLib derives body yaw from living entities only.
+            if (pet instanceof MerchantRaven raven) yaw = raven.renderHeading(partial);
+            super.applyRotations(pet, pose, age, yaw, partial);
+        }
     }
 
-    private static final class Sprite<T extends Entity> extends EntityRenderer<T> {
-        private final ResourceLocation texture;
-        private final RenderType material;
-        private final boolean mist;
+    private static final class ShellRenderer extends EntityRenderer<CryptShell> {
+        private final ResourceLocation texture = id("textures/effect/crypt_shell.png");
+        private final RenderType material = RenderType.entityTranslucent(texture);
 
-        Sprite(EntityRendererProvider.Context ctx, boolean mist) {
+        ShellRenderer(EntityRendererProvider.Context ctx) {
             super(ctx);
-            this.mist = mist;
-            texture = id("textures/effect/" + (mist ? "spore_cloud" : "crypt_shell") + ".png");
-            material = RenderType.entityTranslucent(texture);
         }
 
         @Override
-        public ResourceLocation getTextureLocation(T entity) {
+        public ResourceLocation getTextureLocation(CryptShell entity) {
             return texture;
         }
 
         @Override
         public void render(
-                T e,
+                CryptShell e,
                 float yaw,
                 float partial,
                 PoseStack pose,
                 MultiBufferSource buffers,
                 int light) {
-            var vertices = buffers.getBuffer(material);
-            if (mist) {
-                float side = SpiritConfig.CLOUD_SIDE;
-                for (int i = -1; i <= 1; i++) {
-                    pose.pushPose();
-                    pose.translate(0, .97, i * side * .28);
-                    quad(
-                            vertices,
-                            pose.last(),
-                            side,
-                            side * .7F,
-                            Math.floorMod(e.tickCount / 3 + i * 5, 20),
-                            20,
-                            185);
-                    pose.popPose();
-                    pose.pushPose();
-                    pose.translate(i * side * .28, .97, 0);
-                    pose.mulPose(Axis.YP.rotationDegrees(90));
-                    quad(
-                            vertices,
-                            pose.last(),
-                            side,
-                            side * .7F,
-                            Math.floorMod(e.tickCount / 3 + i * 4, 20),
-                            20,
-                            165);
-                    pose.popPose();
-                }
-            } else {
-                pose.pushPose();
-                pose.mulPose(entityRenderDispatcher.cameraOrientation());
-                quad(vertices, pose.last(), .79F, .79F, e.tickCount % 12, 12, 255);
-                pose.popPose();
-            }
+            pose.pushPose();
+            pose.mulPose(entityRenderDispatcher.cameraOrientation());
+            quad(buffers.getBuffer(material), pose.last(), .79F, .79F, e.tickCount % 12, 12, 255);
+            pose.popPose();
         }
 
         private static void quad(

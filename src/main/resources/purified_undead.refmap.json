@@ -33,6 +33,10 @@
     "dev/purifiedundead/mixin/BlightedRainParticleMixin": {
       "tick": "m_5989_()V"
     },
+    "dev/purifiedundead/mixin/FallenVolleyMixin": {
+      "onHitEntity": "m_5790_(Lnet/minecraft/world/phys/EntityHitResult;)V",
+      "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z": "Lnet/minecraft/world/entity/Entity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z"
+    },
     "dev/purifiedundead/mixin/RainPlayerDamageMixin": {
       "hurt": "m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
       "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/world/damagesource/DamageSource;F)V": "Lnet/minecraft/world/entity/LivingEntity;m_6475_(Lnet/minecraft/world/damagesource/DamageSource;F)V"
@@ -108,6 +112,10 @@
       },
       "dev/purifiedundead/mixin/BlightedRainParticleMixin": {
         "tick": "m_5989_()V"
+      },
+      "dev/purifiedundead/mixin/FallenVolleyMixin": {
+        "onHitEntity": "m_5790_(Lnet/minecraft/world/phys/EntityHitResult;)V",
+        "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z": "Lnet/minecraft/world/entity/Entity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z"
       },
       "dev/purifiedundead/mixin/RainPlayerDamageMixin": {
         "hurt": "m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",

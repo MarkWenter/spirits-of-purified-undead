@@ -104,7 +104,10 @@ public final class GuardianWaveCombat {
                             FerinCombatEvents.rollStageCritical(p).multiplier()),
                     p.getMainHandItem().copy(),
                     shot);
-            p.serverLevel().addFreshEntity(wave);
+            if (p.serverLevel().addFreshEntity(wave)
+                    && p.getMainHandItem().is(dev.purifiedundead.content.ModItems.BLIGHTED_GUARDIAN.get())) {
+                dev.purifiedundead.blightedarmaments.SpiritSounds.wave(p);
+            }
         }
     }
 

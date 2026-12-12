@@ -17,7 +17,15 @@ class ProductionRefmapTest {
                             .getAsJsonObject();
             var mappings = root.getAsJsonObject("mappings");
             assertEquals(mappings, root.getAsJsonObject("data").getAsJsonObject("searge"));
-            assertEquals(18, mappings.size());
+            assertEquals(19, mappings.size());
+            var volley = mappings.getAsJsonObject("dev/purifiedundead/mixin/FallenVolleyMixin");
+            assertEquals(
+                    "m_5790_(Lnet/minecraft/world/phys/EntityHitResult;)V",
+                    volley.get("onHitEntity").getAsString());
+            String signature = "(Lnet/minecraft/world/damagesource/DamageSource;F)Z";
+            assertEquals(
+                    "Lnet/minecraft/world/entity/Entity;m_6469_" + signature,
+                    volley.get("Lnet/minecraft/world/entity/Entity;hurt" + signature).getAsString());
             var seal = mappings.getAsJsonObject("dev/purifiedundead/mixin/ImmaculateEffectDataMixin");
             assertEquals("m_19555_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;", seal.get("save").getAsString());
             assertEquals("m_19560_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/effect/MobEffectInstance;", seal.get("load").getAsString());
