@@ -21,6 +21,37 @@ import top.theillusivec4.curios.api.CuriosApi;
 public final class PurifiedUndeadScripts {
     private PurifiedUndeadScripts() {}
 
+    /** Remaining regenerating uses, or -1 for items without spirit charges. */
+    public static int spiritCharges(ItemStack stack) {
+        return dev.purifiedundead.blightedarmaments.SpiritWeapons.charges(stack);
+    }
+
+    public static boolean setSpiritCharges(ServerPlayer player, ItemStack stack, int count) {
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.blightedarmaments.SpiritWeapons.setCharges(stack, count);
+    }
+
+    public static boolean spiritActive(ServerPlayer player, String name) {
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.blightedarmaments.SpiritSummons.active(player, name);
+    }
+
+    public static boolean dismissSpirit(ServerPlayer player, String name) {
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.blightedarmaments.SpiritSummons.dismiss(player, name);
+    }
+
+    public static boolean useSpirit(ServerPlayer player, boolean offHand) {
+        requireServerThread(player.serverLevel());
+        var hand = offHand ? net.minecraft.world.InteractionHand.OFF_HAND
+                : net.minecraft.world.InteractionHand.MAIN_HAND;
+        var stack = player.getItemInHand(hand);
+        if (!(stack.getItem() instanceof dev.purifiedundead.blightedarmaments.SpiritItem)
+                || player.isSpectator() || !player.isAlive()
+                || player.getCooldowns().isOnCooldown(stack.getItem())) return false;
+        return stack.use(player.level(), player, hand).getResult().consumesAction();
+    }
+
     public static int breathgoldConversionTicks() {
         return BreathgoldSettings.CONVERSION_TICKS;
     }

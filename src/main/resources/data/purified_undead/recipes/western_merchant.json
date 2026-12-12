@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "MBM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "purified_undead:blighted_meat"
+    },
+    "C": {
+      "item": "purified_undead:candle_stub"
+    },
+    "B": {
+      "item": "minecraft:cocoa_beans"
+    }
+  },
+  "result": {
+    "item": "purified_undead:western_merchant",
+    "count": 1
+  }
+}

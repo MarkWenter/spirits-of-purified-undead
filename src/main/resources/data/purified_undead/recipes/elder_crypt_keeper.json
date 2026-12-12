@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DSD",
+    "SES",
+    "DSD"
+  ],
+  "key": {
+    "D": {
+      "item": "purified_undead:grave_mire_dust"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "E": {
+      "item": "minecraft:spider_eye"
+    }
+  },
+  "result": {
+    "item": "purified_undead:elder_crypt_keeper",
+    "count": 1
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SCS",
+    "BML",
+    " P "
+  ],
+  "key": {
+    "S": {
+      "item": "purified_undead:dirty_snow"
+    },
+    "C": {
+      "item": "purified_undead:candle_stub"
+    },
+    "B": {
+      "item": "minecraft:beef"
+    },
+    "M": {
+      "item": "purified_undead:blighted_meat"
+    },
+    "L": {
+      "item": "minecraft:mutton"
+    },
+    "P": {
+      "item": "minecraft:porkchop"
+    }
+  },
+  "result": {
+    "item": "purified_undead:castle_town_maiden",
+    "count": 1
+  }
+}

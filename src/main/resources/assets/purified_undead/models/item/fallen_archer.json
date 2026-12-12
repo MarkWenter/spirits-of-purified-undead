@@ -1,0 +1,67 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "purified_undead:item/fallen_archer_0"
+  },
+  "perspectives": {
+    "gui": {
+      "gui_light": "front",
+      "textures": {
+        "icon": "purified_undead:item/fallen_archer"
+      },
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            8
+          ],
+          "to": [
+            16,
+            16,
+            8
+          ],
+          "faces": {
+            "south": {
+              "texture": "#icon",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "shade": false
+        }
+      ]
+    }
+  },
+  "textures": {
+    "particle": "purified_undead:item/fallen_archer"
+  },
+  "gui_light": "front",
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0
+      },
+      "model": "purified_undead:item/fallen_archer_draw_1"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.65
+      },
+      "model": "purified_undead:item/fallen_archer_draw_2"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.9
+      },
+      "model": "purified_undead:item/fallen_archer_draw_3"
+    }
+  ]
+}
