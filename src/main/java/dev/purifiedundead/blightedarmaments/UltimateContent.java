@@ -1,5 +1,7 @@
 package dev.purifiedundead.blightedarmaments;
 
+import dev.purifiedundead.util.FailureIsolation;
+
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.*;
@@ -84,7 +86,13 @@ public final class UltimateContent {
     public static UltimateArt art(ItemStack stack) {
         for (var entry : SCROLLS.entrySet())
             if (stack.is(entry.getValue().get())) return entry.getKey();
-        return IRON ? IronUltimates.inscribedArt(stack) : null;
+        if (!IRON || stack.isEmpty()) return null;
+        try {
+            return IronUltimates.inscribedArt(stack);
+        } catch (RuntimeException | LinkageError failure) {
+            FailureIsolation.report("Iron scroll contents", failure);
+            return null;
+        }
     }
 
     public static void creative(Consumer<Item> out) {

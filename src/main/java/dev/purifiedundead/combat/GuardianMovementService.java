@@ -103,7 +103,7 @@ public final class GuardianMovementService {
             if (!state.hasLivePending(gameTime)) {
                 STATES.remove(player.getUUID());
             }
-        } else {
+        } else if (state.hasLivePending(gameTime)) {
             for (GuardianActionPacket.Action action : state.takePending(gameTime)) {
                 performAirborne(player, state, action);
             }

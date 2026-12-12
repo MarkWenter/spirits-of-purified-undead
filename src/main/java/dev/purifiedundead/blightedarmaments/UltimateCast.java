@@ -6,6 +6,7 @@ import dev.purifiedundead.content.ModItems;
 import dev.purifiedundead.progress.ContractProgressService;
 import dev.purifiedundead.slate.MemoryEffects;
 import dev.purifiedundead.slate.SlateConfig;
+import dev.purifiedundead.util.FailureIsolation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -75,11 +76,12 @@ public final class UltimateCast extends Entity {
     }
 
     public UltimateArt art() {
-        return ARTS[entityData.get(KIND)];
+        int index = entityData.get(KIND);
+        return ARTS[index >= 0 && index < ARTS.length ? index : 0];
     }
 
     public int rank() {
-        return entityData.get(RANK);
+        return UltimateArt.castLevel(entityData.get(RANK));
     }
 
     public int lifetime() {
@@ -88,11 +90,14 @@ public final class UltimateCast extends Entity {
     }
 
     public int index() {
-        return entityData.get(INDEX);
+        return net.minecraft.util.Mth.clamp(entityData.get(INDEX), 0, 9);
     }
 
     public int age() {
-        return (int) Math.max(0, level().getGameTime() - entityData.get(START));
+        return (int)
+                Math.min(
+                        Integer.MAX_VALUE,
+                        Math.max(0L, level().getGameTime() - entityData.get(START)));
     }
 
     public static long remaining(ServerPlayer player, UltimateArt art) {
@@ -116,7 +121,7 @@ public final class UltimateCast extends Entity {
     }
 
     static boolean cast(ServerPlayer p, UltimateArt art, int effectiveLevel, float spellPower) {
-        if (!ready(p, art)) return false;
+        if (!Float.isFinite(spellPower) || spellPower < 0 || !ready(p, art)) return false;
         ServerLevel level = p.serverLevel();
         Item warrior =
                 switch (art) {
@@ -228,20 +233,37 @@ public final class UltimateCast extends Entity {
         }
     }
 
-    private boolean friend(ServerPlayer p, LivingEntity v) {
-        return v == p
-                || p.isAlliedTo(v)
-                || v.isAlliedTo(p)
-                || (UltimateContent.IRON && IronUltimates.summonedBy(p, v))
-                || (v instanceof OwnableEntity pet && p.getUUID().equals(pet.getOwnerUUID()));
+    private enum Relation {
+        FRIEND,
+        OTHER,
+        UNKNOWN
     }
 
-    private boolean enemy(ServerPlayer p, LivingEntity v) {
+    private static Relation relation(ServerPlayer p, LivingEntity v) {
+        if (v == p) return Relation.FRIEND;
+        try {
+            if (p.isAlliedTo(v)
+                    || v.isAlliedTo(p)
+                    || (v instanceof OwnableEntity pet && p.getUUID().equals(pet.getOwnerUUID()))
+                    || (UltimateContent.IRON && IronUltimates.summonedBy(p, v)))
+                return Relation.FRIEND;
+        } catch (RuntimeException | LinkageError failure) {
+            // Ownership may come from other mods. Do not assume friend or foe on failure.
+            FailureIsolation.report("Ultimate target ownership", failure);
+            return Relation.UNKNOWN;
+        }
+        return Relation.OTHER;
+    }
+
+    private static boolean attackable(ServerPlayer p, LivingEntity v) {
         return v.isAlive()
                 && v.isAttackable()
                 && !v.isSpectator()
-                && !friend(p, v)
                 && (!(v instanceof Player other) || p.canHarmPlayer(other));
+    }
+
+    private boolean enemy(ServerPlayer p, LivingEntity v) {
+        return attackable(p, v) && relation(p, v) == Relation.OTHER;
     }
 
     private Vec3 flat() {
@@ -293,9 +315,13 @@ public final class UltimateCast extends Entity {
                 continue;
             }
             if (box.minY > pos.y + 2.6 || box.maxY < pos.y - .3) continue;
-            boolean hostile = enemy(p, v);
+            Relation side = relation(p, v);
+            if (side == Relation.UNKNOWN) continue;
+            boolean hostile = side == Relation.OTHER && attackable(p, v);
             float pulse = v.getMaxHealth() * healFraction;
-            if (enhanced && (friend(p, v) || v instanceof Player && (rank() < 9 || !hostile))) {
+            if (enhanced
+                    && (side == Relation.FRIEND
+                            || v instanceof Player && (rank() < 9 || !hostile))) {
                 if (Float.isFinite(pulse)) v.heal(pulse);
                 v.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 1000, 3));
                 continue;
@@ -538,8 +564,15 @@ public final class UltimateCast extends Entity {
                         .withOptionalParameter(LootContextParams.LAST_DAMAGE_PLAYER, p)
                         .withLuck(p.getLuck())
                         .create(LootContextParamSets.ENTITY);
-        var table = world.getServer().getLootData().getLootTable(mob.getLootTable());
-        table.getRandomItems(params).forEach(mob::spawnAtLocation);
+        java.util.List<net.minecraft.world.item.ItemStack> drops;
+        try {
+            var table = world.getServer().getLootData().getLootTable(mob.getLootTable());
+            drops = table.getRandomItems(params);
+        } catch (RuntimeException | LinkageError failure) {
+            FailureIsolation.report("Ultimate extra mob loot", failure);
+            return;
+        }
+        drops.forEach(mob::spawnAtLocation);
     }
 
     @Override

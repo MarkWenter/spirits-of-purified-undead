@@ -1,5 +1,6 @@
 package dev.purifiedundead.blightedarmaments;
 
+import dev.purifiedundead.util.FailureIsolation;
 import net.minecraft.core.registries.BuiltInRegistries;
 import dev.purifiedundead.content.ModEffects;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -28,13 +29,21 @@ public final class ImmaculateSeals {
                 || !(event.getAmount() > 0)
                 || !(source.getDirectEntity() instanceof LivingEntity attacker)
                 || attacker != source.getEntity()
-                || !(attacker.getMainHandItem().is(ImmaculateTools.SWORD.get())
-                        || (net.minecraftforge.fml.ModList.get().isLoaded("tetra")
-                                && dev.purifiedundead.compat.TetraMaterialTraits.immaculate(
-                                        attacker.getMainHandItem())))) return;
-        if (source.is(DamageTypes.PLAYER_ATTACK)
-                || source.is(DamageTypes.MOB_ATTACK)
-                || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)) strike(target);
+                || !(source.is(DamageTypes.PLAYER_ATTACK)
+                    || source.is(DamageTypes.MOB_ATTACK)
+                    || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO))) return;
+        var stack = attacker.getMainHandItem();
+        if (stack.is(ImmaculateTools.SWORD.get()) || tetraSeal(stack)) strike(target);
+    }
+
+    private static boolean tetraSeal(net.minecraft.world.item.ItemStack stack) {
+        if (stack.isEmpty() || !net.minecraftforge.fml.ModList.get().isLoaded("tetra")) return false;
+        try {
+            return dev.purifiedundead.compat.TetraMaterialTraits.immaculate(stack);
+        } catch (RuntimeException | LinkageError failure) {
+            FailureIsolation.report("Tetra immaculate trait", failure);
+            return false;
+        }
     }
 
     private static void strike(LivingEntity target) {
@@ -78,7 +87,7 @@ public final class ImmaculateSeals {
         var target = event.getEntity();
         if (target.level().isClientSide) return false;
         var active = target.getEffect(ModEffects.IMMACULATE.get());
-        if (active == null) return false;
+        if (active == null || event.getEffectInstance() == null) return false;
         var effect = event.getEffectInstance().getEffect();
         var id = BuiltInRegistries.MOB_EFFECT.getKey(effect);
         return id != null && ((ImmaculateSealData) active).immaculate$contains(id);
@@ -118,7 +127,7 @@ public final class ImmaculateSeals {
                         if (denies(event))
                             event.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
                     });
-        } catch (ClassNotFoundException | ClassCastException incompatible) {
+        } catch (ClassNotFoundException | RuntimeException | LinkageError incompatible) {
             com.mojang.logging.LogUtils.getLogger()
                     .warn("L2 forced effect hook unavailable", incompatible);
         }

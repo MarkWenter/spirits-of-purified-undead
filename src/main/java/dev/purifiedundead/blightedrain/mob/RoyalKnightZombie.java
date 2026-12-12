@@ -181,7 +181,11 @@ public final class RoyalKnightZombie extends BlightedZombie implements GeoEntity
                 && applyMultiplier(move, value);
     }
 
-    float strikeDamage(float amount) { return (float)(amount * damageMultiplier(dealingDamage)); }
+    float strikeDamage(float amount) {
+        if (!Float.isFinite(amount)) return 0;
+        float scaled = (float) (amount * damageMultiplier(dealingDamage));
+        return Float.isFinite(scaled) ? scaled : amount;
+    }
 
     void equipKnight() {
         setLeftHanded(false);

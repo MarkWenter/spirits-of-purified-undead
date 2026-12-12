@@ -4,12 +4,14 @@ import dev.purifiedundead.PurifiedUndead;
 import dev.purifiedundead.content.ModItems;
 import dev.purifiedundead.network.GuardianActionPacket;
 import dev.purifiedundead.network.ModNetwork;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
 import top.theillusivec4.curios.api.CuriosApi;
 
 @Mod.EventBusSubscriber(modid = PurifiedUndead.MOD_ID, value = Dist.CLIENT)
@@ -95,27 +97,32 @@ public final class GuardianInputEvents {
             jumpedThisAir = false;
             dashedThisAir = false;
             jumpReleasedThisAir = false;
-        } else if (!wallJump && AbilityKeys.movementEnabled && hasGuardians(player)) {
-            if (!jumpDown) {
-                jumpReleasedThisAir = true;
-            }
-            if (GuardianInputModel.shouldDoubleJump(
-                    jumpDown, jumpWasDown, jumpReleasedThisAir, jumpedThisAir)) {
-                ModNetwork.CHANNEL.sendToServer(
-                        new GuardianActionPacket(GuardianActionPacket.Action.DOUBLE_JUMP));
-                player.setDeltaMovement(
-                        dev.purifiedundead.combat.GuardianMotion.jump(
-                                player.getDeltaMovement(), jumpVelocity));
-                player.fallDistance = 0.0F;
-                jumpedThisAir = true;
-            }
-            if (sprintDown && !sprintWasDown && !dashedThisAir) {
-                ModNetwork.CHANNEL.sendToServer(
-                        new GuardianActionPacket(GuardianActionPacket.Action.AIR_DASH));
-                player.setDeltaMovement(
-                        dev.purifiedundead.combat.GuardianMotion.dash(
-                                player.getDeltaMovement(), player.getYRot(), dashSpeed));
-                dashedThisAir = true;
+        } else if (!wallJump && AbilityKeys.movementEnabled) {
+            // Curios may visit every slot. Query live equipment on actionable edges only.
+            boolean release = !jumpDown && !jumpReleasedThisAir;
+            boolean jump =
+                    GuardianInputModel.shouldDoubleJump(
+                            jumpDown, jumpWasDown, jumpReleasedThisAir, jumpedThisAir);
+            boolean dash = sprintDown && !sprintWasDown && !dashedThisAir;
+            if ((release || jump || dash) && hasGuardians(player)) {
+                if (release) jumpReleasedThisAir = true;
+                if (jump) {
+                    ModNetwork.CHANNEL.sendToServer(
+                            new GuardianActionPacket(GuardianActionPacket.Action.DOUBLE_JUMP));
+                    player.setDeltaMovement(
+                            dev.purifiedundead.combat.GuardianMotion.jump(
+                                    player.getDeltaMovement(), jumpVelocity));
+                    player.fallDistance = 0.0F;
+                    jumpedThisAir = true;
+                }
+                if (dash) {
+                    ModNetwork.CHANNEL.sendToServer(
+                            new GuardianActionPacket(GuardianActionPacket.Action.AIR_DASH));
+                    player.setDeltaMovement(
+                            dev.purifiedundead.combat.GuardianMotion.dash(
+                                    player.getDeltaMovement(), player.getYRot(), dashSpeed));
+                    dashedThisAir = true;
+                }
             }
         }
         jumpWasDown = jumpDown;

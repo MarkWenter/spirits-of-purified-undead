@@ -27,6 +27,7 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
     private final EnumMap<UltimateArt, Mesh> meshes = new EnumMap<>(UltimateArt.class);
     private final Map<String, RenderType> sprites = new HashMap<>();
     private final Matrix4f transform = new Matrix4f();
+    private final Matrix4f composed = new Matrix4f();
 
     private static ResourceLocation resource(String path) {
         return ResourceLocation.fromNamespaceAndPath("purified_undead", path);
@@ -46,6 +47,12 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
         return n;
     }
 
+    private static float finite(DataInputStream in) throws IOException {
+        float value = in.readFloat();
+        if (!Float.isFinite(value)) throw new IOException("Non-finite ultimate geometry");
+        return value;
+    }
+
     private static Mesh load(UltimateArt art) {
         var id = resource("ultimates/" + art.id + ".gz");
         try (var stream = Minecraft.getInstance().getResourceManager().open(id);
@@ -61,7 +68,7 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
                 if ((budget -= verts * 5 + indices + frames * 16) < 0 || indices % 3 != 0)
                     throw new IOException("Invalid geometry");
                 float[] data = new float[verts * 5];
-                for (int i = 0; i < data.length; i++) data[i] = in.readFloat();
+                for (int i = 0; i < data.length; i++) data[i] = finite(in);
                 int[] triangles = new int[indices];
                 for (int i = 0; i < indices; i++) {
                     triangles[i] = in.readUnsignedShort();
@@ -83,7 +90,7 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
                 Matrix4f[] poses = new Matrix4f[frames];
                 float[] matrix = new float[16];
                 for (int f = 0; f < frames; f++) {
-                    for (int k = 0; k < 16; k++) matrix[k] = in.readFloat();
+                    for (int k = 0; k < 16; k++) matrix[k] = finite(in);
                     poses[f] = new Matrix4f().set(matrix);
                 }
                 parts.add(new Part(surface, data, Arrays.copyOf(corners, used), poses));
@@ -123,54 +130,55 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
         float frame = Math.min(mesh.frames - 1, seconds * 30);
         int f = (int) frame, next = Math.min(f + 1, mesh.frames - 1);
         p.pushPose();
-        p.mulPose(Axis.YP.rotationDegrees(-90 - e.getYRot()));
-        float scale =
-                art == UltimateArt.LIONS_BLOOD_ROAR
-                        ? UltimateArt.roarRadius(e.rank()) / 23.1F
-                        : SCALE[art.ordinal()];
-        if (art == UltimateArt.BLASPHEMOUS_LANCE || art == UltimateArt.CLEANSING_NEEDLE_RAIN) {
-            p.mulPose(Axis.ZP.rotationDegrees(-e.getXRot()));
-            p.scale(scale, scale, scale);
-            p.translate(
-                    art == UltimateArt.BLASPHEMOUS_LANCE ? -5 : -9,
-                    art == UltimateArt.BLASPHEMOUS_LANCE ? -12 : -11,
-                    0);
-        } else p.scale(scale, scale, scale);
-        if (art == UltimateArt.BLIGHTED_ORBS) {
-            float growth = Math.min(1, (age + 1) / 5);
-            p.scale(growth, growth, growth);
-            p.mulPose(Axis.YP.rotationDegrees(age * 8 + e.index() * 36));
-        }
-        for (Part part : mesh.parts) {
-            var pose = part.frames[f];
-            if (Math.abs(pose.determinant3x3()) < .000001F
-                    && Math.abs(part.frames[next].determinant3x3()) < .000001F) continue;
-            transform.set(pose).lerp(part.frames[next], frame - f);
-            p.pushPose();
-            p.last().pose().mul(transform);
-            var out =
-                    buffers.getBuffer(
-                            part.surface == 0
-                                    ? RenderType.entityCutoutNoCull(SURFACE)
-                                    : RenderType.entityTranslucent(
-                                            part.surface == 1 ? WAVE : SURFACE));
-            int alpha =
-                    switch (part.surface) {
-                        case 1 -> 94;
-                        case 2 -> 180;
-                        case 3 -> 138;
-                        default -> 255;
-                    };
-            float[] v = part.vertices;
-            var mat = p.last().pose();
-            for (int k : part.corners) {
-                int j = k * 5;
-                vertex(out, mat, v[j], v[j + 1], v[j + 2], v[j + 3], v[j + 4], alpha);
+        try {
+            p.mulPose(Axis.YP.rotationDegrees(-90 - e.getYRot()));
+            float scale =
+                    art == UltimateArt.LIONS_BLOOD_ROAR
+                            ? UltimateArt.roarRadius(e.rank()) / 23.1F
+                            : SCALE[art.ordinal()];
+            if (art == UltimateArt.BLASPHEMOUS_LANCE || art == UltimateArt.CLEANSING_NEEDLE_RAIN) {
+                p.mulPose(Axis.ZP.rotationDegrees(-e.getXRot()));
+                p.scale(scale, scale, scale);
+                p.translate(
+                        art == UltimateArt.BLASPHEMOUS_LANCE ? -5 : -9,
+                        art == UltimateArt.BLASPHEMOUS_LANCE ? -12 : -11,
+                        0);
+            } else p.scale(scale, scale, scale);
+            if (art == UltimateArt.BLIGHTED_ORBS) {
+                float growth = Math.min(1, (age + 1) / 5);
+                p.scale(growth, growth, growth);
+                p.mulPose(Axis.YP.rotationDegrees(age * 8 + e.index() * 36));
             }
+            for (Part part : mesh.parts) {
+                var pose = part.frames[f];
+                if (Math.abs(pose.determinant3x3()) < .000001F
+                        && Math.abs(part.frames[next].determinant3x3()) < .000001F) continue;
+                transform.set(pose).lerp(part.frames[next], frame - f);
+                p.last().pose().mul(transform, composed);
+                var out =
+                        buffers.getBuffer(
+                                part.surface == 0
+                                        ? RenderType.entityCutoutNoCull(SURFACE)
+                                        : RenderType.entityTranslucent(
+                                                part.surface == 1 ? WAVE : SURFACE));
+                int alpha =
+                        switch (part.surface) {
+                            case 1 -> 94;
+                            case 2 -> 180;
+                            case 3 -> 138;
+                            default -> 255;
+                        };
+                float[] v = part.vertices;
+                var mat = composed;
+                for (int k : part.corners) {
+                    int j = k * 5;
+                    vertex(out, mat, v[j], v[j + 1], v[j + 2], v[j + 3], v[j + 4], alpha);
+                }
+            }
+            layers(art, seconds, p, buffers, e.index());
+        } finally {
             p.popPose();
         }
-        layers(art, seconds, p, buffers, e.index());
-        p.popPose();
     }
 
     private void layers(UltimateArt art, float t, PoseStack p, MultiBufferSource b, int index) {
@@ -271,25 +279,28 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
         int tile = Math.min(15, (int) (16 * t / duration));
         float u = (tile % 4) * .25F, v = (tile / 4) * .25F;
         p.pushPose();
-        p.translate(x, y, z);
-        if (axis == 0) p.mulPose(Axis.XP.rotationDegrees(-90));
-        if (axis == 1) p.mulPose(Axis.YP.rotationDegrees(90));
-        if (axis == 3) p.mulPose(Axis.YP.rotationDegrees(angle));
-        else p.mulPose(Axis.ZP.rotationDegrees(angle));
-        var out =
-                b.getBuffer(
-                        sprites.computeIfAbsent(
-                                name,
-                                n ->
-                                        RenderType.entityTranslucent(
-                                                resource("textures/ultimate/" + n + ".png"))));
-        Matrix4f m = p.last().pose();
-        int alpha = (int) (245 * Math.min(1, (1 - t / duration) * 6));
-        vertex(out, m, -w / 2, -h / 2, 0, u, v + .25F, alpha);
-        vertex(out, m, w / 2, -h / 2, 0, u + .25F, v + .25F, alpha);
-        vertex(out, m, w / 2, h / 2, 0, u + .25F, v, alpha);
-        vertex(out, m, -w / 2, h / 2, 0, u, v, alpha);
-        p.popPose();
+        try {
+            p.translate(x, y, z);
+            if (axis == 0) p.mulPose(Axis.XP.rotationDegrees(-90));
+            if (axis == 1) p.mulPose(Axis.YP.rotationDegrees(90));
+            if (axis == 3) p.mulPose(Axis.YP.rotationDegrees(angle));
+            else p.mulPose(Axis.ZP.rotationDegrees(angle));
+            var out =
+                    b.getBuffer(
+                            sprites.computeIfAbsent(
+                                    name,
+                                    n ->
+                                            RenderType.entityTranslucent(
+                                                    resource("textures/ultimate/" + n + ".png"))));
+            Matrix4f m = p.last().pose();
+            int alpha = (int) (245 * Math.min(1, (1 - t / duration) * 6));
+            vertex(out, m, -w / 2, -h / 2, 0, u, v + .25F, alpha);
+            vertex(out, m, w / 2, -h / 2, 0, u + .25F, v + .25F, alpha);
+            vertex(out, m, w / 2, h / 2, 0, u + .25F, v, alpha);
+            vertex(out, m, -w / 2, h / 2, 0, u, v, alpha);
+        } finally {
+            p.popPose();
+        }
     }
 
     private static void vertex(
@@ -301,7 +312,7 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
             float u,
             float v,
             int alpha) {
-        out.vertex(m, x, y, z)
+        EffectVertex.write(out, m, x, y, z)
                 .color(255, 255, 255, alpha)
                 .uv(u, v)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
