@@ -80,6 +80,7 @@ public final class RainItems {
     public static void creative(
             java.util.function.Consumer<net.minecraft.world.level.ItemLike> out) {
         for (var item : ITEMS.getEntries()) out.accept(item.get());
+        dev.purifiedundead.blightedarmaments.SpiritWeapons.creative(out);
     }
 
     private RainItems() {}

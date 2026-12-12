@@ -437,5 +437,16 @@
   "tooltip.purified_undead.ultimate.rank_damage": "Level damage multiplier ×%s",
   "tooltip.purified_undead.ultimate.rank_cooldown": "Cooldown at this level: %s s",
   "tooltip.purified_undead.ultimate.radius": "Shockwave radius: %s blocks",
-  "tooltip.purified_undead.ultimate.strikes": "Claw strikes: %s"
+  "tooltip.purified_undead.ultimate.strikes": "Claw strikes: %s",
+  "item.purified_undead.guardian_siegrid": "Guardian Siegrid",
+  "item.purified_undead.western_merchant": "Western Merchant",
+  "item.purified_undead.castle_town_maiden": "Castle Town Maiden",
+  "item.purified_undead.fungal_sorcerer": "Fungal Sorcerer",
+  "item.purified_undead.elder_crypt_keeper": "Elder Crypt Keeper",
+  "item.purified_undead.fallen_archer": "Fallen Archer",
+  "entity.purified_undead.merchant_raven": "Merchant's Raven",
+  "entity.purified_undead.castle_hound": "Castle Hound",
+  "entity.purified_undead.siegrid_flail": "Siegrid's Flail",
+  "entity.purified_undead.spore_cloud": "Spore Cloud",
+  "entity.purified_undead.crypt_shell": "Crypt Keeper's Shell"
 }

@@ -437,5 +437,16 @@
   "tooltip.purified_undead.ultimate.rank_damage": "等级伤害倍率 ×%s",
   "tooltip.purified_undead.ultimate.rank_cooldown": "本级奥义冷却 %s 秒",
   "tooltip.purified_undead.ultimate.radius": "冲击波半径 %s 格",
-  "tooltip.purified_undead.ultimate.strikes": "爪击次数 %s"
+  "tooltip.purified_undead.ultimate.strikes": "爪击次数 %s",
+  "item.purified_undead.guardian_siegrid": "守护者西丽德",
+  "item.purified_undead.western_merchant": "西方商人",
+  "item.purified_undead.castle_town_maiden": "城下的少女",
+  "item.purified_undead.fungal_sorcerer": "菌之魔术师",
+  "item.purified_undead.elder_crypt_keeper": "古老的墓穴守卫",
+  "item.purified_undead.fallen_archer": "堕落的弓手",
+  "entity.purified_undead.merchant_raven": "商人的渡鸦",
+  "entity.purified_undead.castle_hound": "城下的魔犬",
+  "entity.purified_undead.siegrid_flail": "西丽德的流星锤",
+  "entity.purified_undead.spore_cloud": "孢子云",
+  "entity.purified_undead.crypt_shell": "墓守魔炮弹"
 }

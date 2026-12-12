@@ -12,5 +12,6 @@ public final class BlightedArmamentsContent {
         BreathgoldContent.register(modBus);
         ImmaculateTools.register(modBus);
         UltimateContent.register(modBus);
+        SpiritWeapons.register(modBus);
     }
 }

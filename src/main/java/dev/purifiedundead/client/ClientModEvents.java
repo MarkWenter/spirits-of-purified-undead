@@ -19,6 +19,7 @@ public final class ClientModEvents {
     public static void clientSetup(
             net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
         event.enqueueWork(WispDynamicLights::install);
+        event.enqueueWork(SpiritRenderers::bow);
         if (net.minecraftforge.fml.ModList.get().isLoaded("tetra"))
             event.enqueueWork(() -> TetraGuardianStats.register());
         if (net.minecraftforge.fml.ModList.get().isLoaded("bettercombat"))
@@ -70,6 +71,7 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        SpiritRenderers.register(event);
         event.registerEntityRenderer(
                 dev.purifiedundead.blightedrain.content.RainItems.YOUTH_PROJECTILE.get(),
                 CliffYouthRenderer::new);
