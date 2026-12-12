@@ -86,6 +86,10 @@ class SpiritWeaponAssetsTest {
             for (String state : expected) {
                 var clip = clips.getAsJsonObject("animation." + name + "." + state);
                 assertNotNull(clip, state);
+                boolean attack = state.equals("bite") || state.equals("attack");
+                var loop = clip.getAsJsonPrimitive("loop");
+                assertTrue(loop.isBoolean(), state);
+                assertEquals(!attack, loop.getAsBoolean(), state);
                 var tracks = clip.getAsJsonObject("bones").keySet();
                 assertTrue(bones.containsAll(tracks));
                 active.addAll(tracks);

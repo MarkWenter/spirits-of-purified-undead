@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
@@ -40,7 +41,7 @@ public final class CastleHound extends Wolf implements GeoEntity {
     private static final RawAnimation RUN =
             RawAnimation.begin().thenLoop("animation.castle_hound.run");
     private static final RawAnimation BITE =
-            RawAnimation.begin().thenPlay("animation.castle_hound.bite");
+            RawAnimation.begin().then("animation.castle_hound.bite", Animation.LoopType.PLAY_ONCE);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 

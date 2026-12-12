@@ -3677,7 +3677,7 @@
       }
     },
     "animation.castle_hound.bite": {
-      "loop": "hold_on_last_frame",
+      "loop": false,
       "animation_length": 0.5,
       "bones": {
         "body": {

@@ -2,13 +2,13 @@ package dev.purifiedundead.blightedarmaments;
 
 import static dev.purifiedundead.blightedarmaments.SpiritConfig.*;
 
-import dev.purifiedundead.combat.FerinWispMotion;
 import dev.purifiedundead.content.ModEntities;
 
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
@@ -31,7 +32,8 @@ public final class MerchantRaven extends SpiritEntity implements GeoEntity {
     private static final RawAnimation FLY =
             RawAnimation.begin().thenLoop("animation.merchant_raven.flight");
     private static final RawAnimation FIRE =
-            RawAnimation.begin().thenPlay("animation.merchant_raven.attack");
+            RawAnimation.begin()
+                    .then("animation.merchant_raven.attack", Animation.LoopType.PLAY_ONCE);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -41,6 +43,14 @@ public final class MerchantRaven extends SpiritEntity implements GeoEntity {
     }
 
     private Vec3 previous;
+    private Vec3 velocity = Vec3.ZERO;
+    private int lookTicks;
+    private float attackYaw;
+    private int lerpSteps;
+    private Vec3 packetPosition = Vec3.ZERO;
+    private float previousHeading;
+    private float heading;
+    private boolean headingReady;
     ItemStack bell = ItemStack.EMPTY;
     private int cooldown;
     private LivingEntity aim;
@@ -67,30 +77,86 @@ public final class MerchantRaven extends SpiritEntity implements GeoEntity {
         anchor(p);
     }
 
+    private Vec3 perch(Vec3 owner, float yaw) {
+        double phase = level().getGameTime() * .085 + getId();
+        return owner.add(Vec3.directionFromRotation(0, yaw).scale(1.06))
+                .add(
+                        Vec3.directionFromRotation(0, yaw - 90)
+                                .scale(.8 + .10 * Math.sin(phase * .65)))
+                .add(0, .12 * Math.sin(phase), 0);
+    }
+
     void anchor(Player p) {
         previous = above(p);
-        setPos(FerinWispMotion.idleAnchor(previous, p.getYRot(), level().getGameTime(), getId()));
+        velocity = Vec3.ZERO;
+        lookTicks = 0;
+        setPos(perch(previous, p.getYRot()));
         setYRot(p.getYRot());
+    }
+
+    // Raven-only damped pursuit. Retain momentum through short stops and changes of heading.
+    private void follow() {
+        Vec3 here = above(caster);
+        Vec3 travel = here.subtract(previous);
+        if (travel.lengthSqr() > 64 || distanceToSqr(here) > 144) {
+            anchor(caster);
+            return;
+        }
+        Vec3 offset = perch(here, caster.getYRot()).subtract(position());
+        Vec3 wanted = offset.scale(.31).add(travel.scale(.72));
+        velocity = velocity.lerp(wanted, .38);
+        double limit = Math.max(.68, travel.length() + .2);
+        if (velocity.lengthSqr() > limit * limit) velocity = velocity.normalize().scale(limit);
+        setPos(position().add(velocity));
+        boolean flying = entityData.get(FLYING);
+        boolean moving = velocity.lengthSqr() > (flying ? .0016 : .0064);
+        if (moving != flying) entityData.set(FLYING, moving);
+        previous = here;
+    }
+
+    // Base Entity applies remote updates immediately. Interpolate the latest packet instead.
+    @Override
+    public void lerpTo(
+            double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
+        if (!level().isClientSide() || distanceToSqr(x, y, z) > 64 || teleport) {
+            lerpSteps = 0;
+            headingReady = false;
+            super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
+            return;
+        }
+        // Position-only packets reuse the entity yaw. Keep that value authoritative
+        // and ease only the rendered heading, or the next packet cuts a turn short.
+        setYRot(yaw);
+        if (x != getX() || y != getY() || z != getZ()) {
+            packetPosition = new Vec3(x, y, z);
+            lerpSteps = Mth.clamp(steps, 1, 3);
+        }
+    }
+
+    private void interpolate() {
+        if (lerpSteps > 0) setPos(position().lerp(packetPosition, 1D / lerpSteps--));
+        previousHeading = headingReady ? heading : getYRot();
+        heading = Mth.rotLerp(.55F, previousHeading, getYRot());
+        headingReady = true;
+    }
+
+    public float renderHeading(float partial) {
+        return headingReady ? Mth.rotLerp(partial, previousHeading, heading) : getYRot();
+    }
+
+    private void face(float heading) {
+        setYRot(getYRot() + Mth.clamp(Mth.wrapDegrees(heading - getYRot()), -45F, 45F));
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (isRemoved() || level().isClientSide()) return;
-        Vec3 here = above(caster);
-        setPos(
-                FerinWispMotion.step(
-                        position(),
-                        here,
-                        here.subtract(previous),
-                        caster.getYRot(),
-                        level().getGameTime(),
-                        getId()));
-        boolean flying = entityData.get(FLYING);
-        double travel = here.distanceToSqr(previous);
-        boolean shouldFly = travel > (flying ? .001 : .005);
-        if (shouldFly != flying) entityData.set(FLYING, shouldFly);
-        previous = here;
+        if (isRemoved()) return;
+        if (level().isClientSide()) {
+            interpolate();
+            return;
+        }
+        follow();
         if (--cooldown <= 0 && aim == null) {
             aim =
                     level()
@@ -111,11 +177,16 @@ public final class MerchantRaven extends SpiritEntity implements GeoEntity {
             }
         }
         if (aim == null) {
-            setYRot(caster.getYRot());
+            if (lookTicks > 0) {
+                lookTicks--;
+                face(attackYaw);
+            } else face(caster.getYRot());
             return;
         }
         Vec3 delta = aim.getEyePosition().subtract(getEyePosition());
-        setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
+        attackYaw = (float) Math.toDegrees(Math.atan2(-delta.x, delta.z));
+        lookTicks = 8;
+        face(attackYaw);
         if (--windup == 0) {
             if (SpiritCombat.hostile(caster, aim)
                     && aim.level() == level()

@@ -2264,7 +2264,7 @@
       }
     },
     "animation.merchant_raven.attack": {
-      "loop": "hold_on_last_frame",
+      "loop": false,
       "animation_length": 0.6,
       "bones": {
         "body": {

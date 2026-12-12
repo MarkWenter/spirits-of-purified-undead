@@ -19,13 +19,12 @@ import org.joml.Vector3f;
 
 public final class SporeCloud extends SpiritEntity {
     private static final DustParticleOptions SPORE =
-            new DustParticleOptions(new Vector3f(.61F, .70F, .23F), 1.9F);
+            new DustParticleOptions(new Vector3f(.61F, .70F, .23F), 1.15F);
     private static final DustParticleOptions DUSK =
-            new DustParticleOptions(new Vector3f(.41F, .25F, .52F), 1.6F);
+            new DustParticleOptions(new Vector3f(.41F, .25F, .52F), .95F);
 
     public SporeCloud(EntityType<? extends SporeCloud> type, Level level) {
         super(type, level);
-        noCulling = true;
     }
 
     @Override
@@ -43,19 +42,32 @@ public final class SporeCloud extends SpiritEntity {
         super.tick();
         if (isRemoved()) return;
         if (level().isClientSide()) {
-            for (int i = 0; i < Math.min(18, CLOUD_SIDE * 2); i++) {
+            // Independent camera-facing vanilla particles leave no intersecting planes.
+            int count = Math.min(15, CLOUD_SIDE * 2);
+            for (int i = 0; i < count; i++) {
                 double x = getX() + (random.nextDouble() - .5) * CLOUD_SIDE;
                 double z = getZ() + (random.nextDouble() - .5) * CLOUD_SIDE;
-                level().addParticle(
-                                i % 4 == 0
-                                        ? DUSK
-                                        : i % 4 == 1 ? ParticleTypes.SPORE_BLOSSOM_AIR : SPORE,
-                                x,
-                                getY() + random.nextDouble() * 1.8,
-                                z,
-                                0,
-                                .015,
-                                0);
+                if (i % 3 == 0) {
+                    level().addParticle(
+                                    i % 6 == 0 ? ParticleTypes.SNEEZE : ParticleTypes.CLOUD,
+                                    x,
+                                    getY() + .1 + random.nextDouble() * .7,
+                                    z,
+                                    (random.nextDouble() - .5) * .018,
+                                    .012,
+                                    (random.nextDouble() - .5) * .018);
+                } else {
+                    level().addParticle(
+                                    i % 5 == 0
+                                            ? DUSK
+                                            : i % 4 == 0 ? ParticleTypes.SPORE_BLOSSOM_AIR : SPORE,
+                                    x,
+                                    getY() + random.nextDouble() * 1.8,
+                                    z,
+                                    0,
+                                    .014,
+                                    0);
+                }
             }
             return;
         }

@@ -69,6 +69,12 @@ public final class SpiritItem extends Item {
         if (SpiritWeapons.charges(stack) == 0 || p.getCooldowns().isOnCooldown(this))
             return InteractionResultHolder.fail(stack);
         if (p instanceof ServerPlayer sp) {
+            boolean returning =
+                    switch (kind) {
+                        case RAVEN -> SpiritSummons.active(sp, "raven");
+                        case HOUND -> SpiritSummons.active(sp, "hound");
+                        default -> false;
+                    };
             boolean created =
                     switch (kind) {
                         case FLAIL -> SiegridFlail.cast(sp, stack);
@@ -78,6 +84,7 @@ public final class SpiritItem extends Item {
                         case SHELL -> SpiritSummons.volley(sp, stack);
                     };
             if (!created) return InteractionResultHolder.fail(stack);
+            SpiritSounds.cast(sp, kind, returning);
             spend(stack);
             p.getCooldowns().addCooldown(this, kind == Kind.SHELL ? VOLLEY_TICKS : 4);
             p.awardStat(Stats.ITEM_USED.get(this));
