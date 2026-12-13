@@ -236,4 +236,95 @@ class SpiritWeaponAssetsTest {
             assertTrue(samples.size() > 10);
         }
     }
+
+    @Test
+    void companionTracksEndOnTimeAndLoopsJoin() throws IOException {
+        for (String name : List.of("castle_hound", "merchant_raven")) {
+            var clips =
+                    json(ASSETS.resolve("animations/" + name + ".animation.json"))
+                            .getAsJsonObject("animations");
+            for (String id : clips.keySet()) {
+                var clip = clips.getAsJsonObject(id);
+                double end = clip.get("animation_length").getAsDouble();
+                var bones = clip.getAsJsonObject("bones");
+                for (String bone : bones.keySet()) {
+                    var tracks = bones.getAsJsonObject(bone);
+                    for (String channel : tracks.keySet()) {
+                        String label = id + "/" + bone + "/" + channel;
+                        var track = tracks.getAsJsonObject(channel);
+                        var times =
+                                track.keySet().stream()
+                                        .sorted(
+                                                java.util.Comparator.comparingDouble(
+                                                        Double::parseDouble))
+                                        .toList();
+                        int last = times.size() - 1;
+                        assertTrue(last > 0, label);
+                        assertEquals(0, Double.parseDouble(times.get(0)), 1e-5, label);
+                        assertEquals(end, Double.parseDouble(times.get(last)), 1e-5, label);
+                        for (String time : times) {
+                            var point = track.getAsJsonArray(time);
+                            for (int i = 0; i < 3; i++) {
+                                double value = point.get(i).getAsDouble();
+                                assertTrue(Double.isFinite(value), label);
+                                if ("maiden".equals(bone)) {
+                                    // Keep the face anchored in the chest mane throughout every
+                                    // clip.
+                                    assertEquals("rotation", channel);
+                                    assertTrue(Math.abs(value) <= 1, label);
+                                }
+                            }
+                        }
+                        if (clip.get("loop").getAsBoolean()) {
+                            assertEquals(
+                                    track.get(times.get(0)), track.get(times.get(last)), label);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void drawnBowStringMeetsTheNock() throws IOException {
+        double previous = 0;
+        for (int stage = 1; stage <= 3; stage++) {
+            var elements =
+                    json(ASSETS.resolve("models/item/fallen_archer_" + stage + ".json"))
+                            .getAsJsonArray("elements");
+            var parts = new java.util.ArrayList<JsonObject>();
+            for (var element : elements) parts.add(element.getAsJsonObject());
+            var nock = parts.stream().filter(p -> named(p, "Nock")).findFirst().orElseThrow();
+            double centerX = (coordinate(nock, "from", 0) + coordinate(nock, "to", 0)) / 2;
+            double centerY = (coordinate(nock, "from", 1) + coordinate(nock, "to", 1)) / 2;
+            assertTrue(centerX > previous);
+            previous = centerX;
+            var strings = parts.stream().filter(p -> named(p, "String")).toList();
+            assertEquals(2, strings.size());
+            var halves = new HashSet<Boolean>();
+            for (var string : strings) {
+                var rotation = string.getAsJsonObject("rotation");
+                assertEquals("z", rotation.get("axis").getAsString());
+                double angle = Math.toRadians(rotation.get("angle").getAsDouble());
+                double x = coordinate(rotation, "origin", 0);
+                double y = coordinate(rotation, "origin", 1);
+                double z = coordinate(rotation, "origin", 2);
+                halves.add(y > centerY);
+                // Intersect the rotated string with the horizontal plane through the arrow.
+                assertEquals(centerX, x + (y - centerY) * Math.tan(angle), .002);
+                double length = (coordinate(string, "to", 1) - coordinate(string, "from", 1)) / 2;
+                assertTrue(length * Math.cos(angle) >= Math.abs(y - centerY));
+                assertTrue(z >= coordinate(nock, "from", 2) && z <= coordinate(nock, "to", 2));
+            }
+            assertEquals(2, halves.size());
+        }
+    }
+
+    private static boolean named(JsonObject element, String name) {
+        return element.has("name") && name.equals(element.get("name").getAsString());
+    }
+
+    private static double coordinate(JsonObject part, String field, int axis) {
+        return part.getAsJsonArray(field).get(axis).getAsDouble();
+    }
 }
