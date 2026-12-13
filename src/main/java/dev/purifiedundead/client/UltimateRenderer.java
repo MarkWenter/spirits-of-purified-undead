@@ -20,11 +20,7 @@ import java.util.zip.GZIPInputStream;
 
 /** The client samples cached Blockbench poses. The server never loads this geometry. */
 public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
-    private record Part(int surface, float[] vertices, int[] corners, Matrix4f[] frames) {}
-
-    private record Mesh(int frames, List<Part> parts) {}
-
-    private final EnumMap<UltimateArt, Mesh> meshes = new EnumMap<>(UltimateArt.class);
+    private final EnumMap<UltimateArt, UltimateMesh> meshes = new EnumMap<>(UltimateArt.class);
     private final Map<String, RenderType> sprites = new HashMap<>();
     private final Matrix4f transform = new Matrix4f();
     private final Matrix4f composed = new Matrix4f();
@@ -35,71 +31,31 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
 
     private static final ResourceLocation SURFACE = resource("textures/ultimate/surface.png");
     private static final ResourceLocation WAVE = resource("textures/ultimate/wave_membrane.png");
-    private static final float[] SCALE = {.18F, 1F, .355F, .195F, .36F, .083F, .125F, .205F};
+    private static final float[] SCALE = {
+        .18F,
+        1F,
+        UltimatePlayback.LANCE_SCALE,
+        .195F,
+        .36F,
+        .083F,
+        .125F,
+        UltimatePlayback.TALON_SCALE
+    };
 
     public UltimateRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
-    private static int bounded(DataInputStream in, int max) throws IOException {
-        int n = in.readInt();
-        if (n < 1 || n > max) throw new IOException("Invalid ultimate mesh count: " + n);
-        return n;
-    }
-
-    private static float finite(DataInputStream in) throws IOException {
-        float value = in.readFloat();
-        if (!Float.isFinite(value)) throw new IOException("Non-finite ultimate geometry");
-        return value;
-    }
-
-    private static Mesh load(UltimateArt art) {
+    private static UltimateMesh load(UltimateArt art) {
         var id = resource("ultimates/" + art.id + ".gz");
         try (var stream = Minecraft.getInstance().getResourceManager().open(id);
                 var in =
                         new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)))) {
-            int count = bounded(in, 128), frames = bounded(in, 256);
-            List<Part> parts = new ArrayList<>(count);
-            int budget = 1500000;
-            for (int j = 0; j < count; j++) {
-                int surface = in.readUnsignedByte(),
-                        verts = bounded(in, 65535),
-                        indices = bounded(in, 100000);
-                if ((budget -= verts * 5 + indices + frames * 16) < 0 || indices % 3 != 0)
-                    throw new IOException("Invalid geometry");
-                float[] data = new float[verts * 5];
-                for (int i = 0; i < data.length; i++) data[i] = finite(in);
-                int[] triangles = new int[indices];
-                for (int i = 0; i < indices; i++) {
-                    triangles[i] = in.readUnsignedShort();
-                    if (triangles[i] >= verts) throw new IOException("Invalid vertex");
-                }
-                int[] corners = new int[indices / 3 * 4];
-                int used = 0;
-                for (int i = 0; i < indices; i += 3) {
-                    corners[used++] = triangles[i];
-                    corners[used++] = triangles[i + 1];
-                    corners[used++] = triangles[i + 2];
-                    if (i + 5 < indices
-                            && triangles[i] == triangles[i + 3]
-                            && triangles[i + 2] == triangles[i + 4]) {
-                        corners[used++] = triangles[i + 5];
-                        i += 3;
-                    } else corners[used++] = triangles[i + 2];
-                }
-                Matrix4f[] poses = new Matrix4f[frames];
-                float[] matrix = new float[16];
-                for (int f = 0; f < frames; f++) {
-                    for (int k = 0; k < 16; k++) matrix[k] = finite(in);
-                    poses[f] = new Matrix4f().set(matrix);
-                }
-                parts.add(new Part(surface, data, Arrays.copyOf(corners, used), poses));
-            }
-            return new Mesh(frames, parts);
+            return UltimateMesh.read(in);
         } catch (IOException problem) {
             com.mojang.logging.LogUtils.getLogger()
                     .error("Cannot load ultimate effect {}", id, problem);
-            return new Mesh(1, List.of());
+            return new UltimateMesh(1, List.of());
         }
     }
 
@@ -115,26 +71,18 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
         float age = e.age() + partial;
         var mesh = meshes.computeIfAbsent(art, UltimateRenderer::load);
         float seconds =
-                switch (art) {
-                    case BLASPHEMOUS_LANCE ->
-                            age < 30
-                                    ? age * .015F
-                                    : age < 110
-                                            ? .45F + (age - 30) * .009F
-                                            : 1.17F + (age - 110) * .075F;
-                    case WOLF_SLAM -> age * 24F / (20F * e.lifetime());
-                    case WRAITH_TALONS -> age < 8 ? age * .03625F : .29F + (age - 8) * .059F;
-                    case LIONS_BLOOD_ROAR -> Math.max(0, (age - 6) * .052F + .12F);
-                    default -> age / 20F;
-                };
-        float frame = Math.min(mesh.frames - 1, seconds * 30);
-        int f = (int) frame, next = Math.min(f + 1, mesh.frames - 1);
+                art == UltimateArt.WOLF_SLAM
+                        ? UltimatePlayback.wolfSeconds(age, e.rank())
+                        : age / 20F;
+        float frame = Math.min(mesh.frames() - 1, seconds * 30);
+        int f = (int) frame, next = Math.min(f + 1, mesh.frames() - 1);
         p.pushPose();
         try {
+            if (art == UltimateArt.BLIGHTED_ORBS) orbWake(e, p.last().pose(), buffers);
             p.mulPose(Axis.YP.rotationDegrees(-90 - e.getYRot()));
             float scale =
                     art == UltimateArt.LIONS_BLOOD_ROAR
-                            ? UltimateArt.roarRadius(e.rank()) / 23.1F
+                            ? UltimateArt.roarRadius(e.rank()) / UltimatePlayback.ROAR_RADIUS
                             : SCALE[art.ordinal()];
             if (art == UltimateArt.BLASPHEMOUS_LANCE || art == UltimateArt.CLEANSING_NEEDLE_RAIN) {
                 p.mulPose(Axis.ZP.rotationDegrees(-e.getXRot()));
@@ -149,115 +97,231 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
                 p.scale(growth, growth, growth);
                 p.mulPose(Axis.YP.rotationDegrees(age * 8 + e.index() * 36));
             }
-            for (Part part : mesh.parts) {
-                var pose = part.frames[f];
+            boolean nearCast =
+                    (art == UltimateArt.BLASPHEMOUS_LANCE
+                                    || art == UltimateArt.CLEANSING_NEEDLE_RAIN)
+                            && Minecraft.getInstance()
+                                            .gameRenderer
+                                            .getMainCamera()
+                                            .getPosition()
+                                            .distanceToSqr(e.getX(), e.getY(), e.getZ())
+                                    < 10.24;
+            for (int partIndex = 0; partIndex < mesh.parts().size(); partIndex++) {
+                var part = mesh.parts().get(partIndex);
+                // Each of the four domes owns a membrane and a rim in the baked file.
+                float opacity =
+                        art == UltimateArt.LIONS_BLOOD_ROAR && mesh.parts().size() == 8
+                                ? UltimatePlayback.roarOpacity(age, partIndex / 2)
+                                : 1;
+                if (opacity <= 0) continue;
+                var pose = part.frames()[f];
                 if (Math.abs(pose.determinant3x3()) < .000001F
-                        && Math.abs(part.frames[next].determinant3x3()) < .000001F) continue;
-                transform.set(pose).lerp(part.frames[next], frame - f);
+                        && Math.abs(part.frames()[next].determinant3x3()) < .000001F) continue;
+                transform.set(pose).lerp(part.frames()[next], frame - f);
                 p.last().pose().mul(transform, composed);
+                int alpha =
+                        (int)
+                                (opacity
+                                        * switch (part.surface()) {
+                                            case 1 -> 120;
+                                            case 2 -> 184;
+                                            case 3 -> nearCast ? 35 : 160;
+                                            default -> nearCast ? nearAlpha(art, partIndex) : 255;
+                                        });
                 var out =
                         buffers.getBuffer(
-                                part.surface == 0
+                                alpha == 255 && part.surface() == 0
                                         ? RenderType.entityCutoutNoCull(SURFACE)
                                         : RenderType.entityTranslucent(
-                                                part.surface == 1 ? WAVE : SURFACE));
-                int alpha =
-                        switch (part.surface) {
-                            case 1 -> 94;
-                            case 2 -> 180;
-                            case 3 -> 138;
-                            default -> 255;
-                        };
-                float[] v = part.vertices;
+                                                part.surface() == 1 ? WAVE : SURFACE));
+                float[] v = part.vertices();
                 var mat = composed;
-                for (int k : part.corners) {
+                for (int k : part.corners()) {
                     int j = k * 5;
                     vertex(out, mat, v[j], v[j + 1], v[j + 2], v[j + 3], v[j + 4], alpha);
                 }
             }
-            layers(art, seconds, p, buffers, e.index());
+            layers(art, seconds, age, p, buffers, e);
         } finally {
             p.popPose();
         }
     }
 
-    private void layers(UltimateArt art, float t, PoseStack p, MultiBufferSource b, int index) {
+    // Keep the sightline open through the wide rolling blade and beam. Preserve the
+    // contrast of the four launch ports and the projectiles crossing them.
+    private static int nearAlpha(UltimateArt art, int partIndex) {
+        if (art == UltimateArt.CLEANSING_NEEDLE_RAIN) return partIndex == 0 ? 48 : 255;
+        return partIndex == 11 ? 25 : 62;
+    }
+
+    // Use the last observed displacement, including turns. No prediction, extra
+    // entity, history buffer or world search is needed for these two tapering fins.
+    private static void orbWake(UltimateCast orb, Matrix4f pose, MultiBufferSource buffers) {
+        float x = (float) (orb.xo - orb.getX()),
+                y = (float) (orb.yo - orb.getY()),
+                z = (float) (orb.zo - orb.getZ());
+        float length2 = x * x + y * y + z * z;
+        if (!(length2 > .0004F && length2 < 4F)) return;
+        float length = (float) Math.sqrt(length2);
+        x /= length;
+        y /= length;
+        z /= length;
+        float horizontal = (float) Math.sqrt(x * x + z * z);
+        float nx = horizontal > .001F ? z / horizontal : 1;
+        float nz = horizontal > .001F ? -x / horizontal : 0;
+        var out = buffers.getBuffer(RenderType.entityTranslucent(SURFACE));
+        float reach = Math.min(1.15F, length * 1.75F);
+        wakeFin(out, pose, x, y, z, nx, 0, nz, reach);
+        wakeFin(out, pose, x, y, z, y * nz, z * nx - x * nz, -y * nx, reach * .83F);
+    }
+
+    private static void wakeFin(
+            VertexConsumer out,
+            Matrix4f m,
+            float x,
+            float y,
+            float z,
+            float u,
+            float v,
+            float w,
+            float reach) {
+        vertex(
+                out,
+                m,
+                x * .12F - u * .14F,
+                y * .12F - v * .14F,
+                z * .12F - w * .14F,
+                .67F,
+                .14F,
+                173);
+        vertex(
+                out,
+                m,
+                x * .12F + u * .14F,
+                y * .12F + v * .14F,
+                z * .12F + w * .14F,
+                .69F,
+                .14F,
+                173);
+        vertex(
+                out,
+                m,
+                x * reach + u * .014F,
+                y * reach + v * .014F,
+                z * reach + w * .014F,
+                .69F,
+                .19F,
+                0);
+        vertex(
+                out,
+                m,
+                x * reach - u * .014F,
+                y * reach - v * .014F,
+                z * reach - w * .014F,
+                .67F,
+                .19F,
+                0);
+    }
+
+    private void layers(
+            UltimateArt art,
+            float t,
+            float age,
+            PoseStack p,
+            MultiBufferSource b,
+            UltimateCast cast) {
         switch (art) {
             case THORN_CLEAVE -> {
-                sheet("bramble", t - .367F, .54F, p, b, 16, .2F, 0, 38, 38, 0, 0);
-                sheet("ash", t - .40F, .47F, p, b, 16, 3 * t, 0, 10, 7, 2, 0);
+                float hit = t - UltimatePlayback.THORN_CONTACT;
+                sheet("bramble", hit, .62F, p, b, 16, .18F, 0, 23, 23, 0, 0);
+                sheet("ash", hit - .03F, .57F, p, b, 16, 4 * t, 0, 12, 8, 2, 0);
             }
             case LIONS_BLOOD_ROAR -> {
                 for (int i = 0; i < 4; i++) {
-                    float u = (t - (.12F + i * .316F)) / .67F;
-                    sheet("pressure", u, 1, p, b, 0, .22F, 0, 46.2F * u, 46.2F * u, 0, i * 35);
+                    float u = (age - 6 * (i + 1)) / 12;
+                    if (u < 0 || u >= 1) continue;
+                    float size = 2 * UltimatePlayback.ROAR_RADIUS * Math.min(1, .23F + 1.50F * u);
+                    sheet("pressure", u, 1, p, b, 0, .22F, 0, size, size, 0, i * 35);
                 }
             }
             case BLASPHEMOUS_LANCE -> {
-                sheet("corona", t - .10F, 1.48F, p, b, 5, 12, 0, 15, 15, 1, 200 * t);
-                for (int i = 0; i < 3; i++) {
-                    float u = (t - .47F - i * .25F) / .3F;
-                    sheet("corona", u, 1, p, b, 6 + 33 * u, 12, 0, 8, 8, 1, i * 43);
+                sheet("corona", t - .06F, 1.44F, p, b, 5, 12, 0, 14, 14, 1, 200 * t);
+                if (age >= 30 && age < 110) {
+                    float pulse = (age - 30) % 10 / 10;
+                    sheet("corona", pulse, 1, p, b, 5, 12, 0, 13, 13, 1, 140 * t);
+                    sheet(
+                            "corona",
+                            pulse,
+                            1,
+                            p,
+                            b,
+                            5 + 16 / UltimatePlayback.LANCE_SCALE * pulse,
+                            12,
+                            0,
+                            9,
+                            9,
+                            1,
+                            180 * t);
                 }
             }
-            case CLEANSING_NEEDLE_RAIN ->
-                    sheet("wheel", t - .1F, 1.31F, p, b, 9, 11, .3F, 21, 21, 2, -540 * t);
+            case CLEANSING_NEEDLE_RAIN -> {
+                sheet("wheel", t, 1.42F, p, b, 9, 11, .3F, 18, 18, 2, -900 * t);
+                if (age < 27)
+                    sheet("wheel", age % 3 / 3, 1, p, b, 9, 11, 0, 9, 9, 1, t * 649.35217F);
+            }
             case BLIGHTED_HOWL -> {
-                sheet("pressure", t - .08F, 1.58F, p, b, 0, .24F, 0, 28, 28, 0, 0);
+                sheet("pressure", t - .04F, 1.66F, p, b, 0, .24F, 0, 26, 26, 0, 0);
+                float u = (t - .41F) / 1.32F;
+                if (u <= 0 || u >= 1) break;
                 for (int i = 0; i < 13; i++) {
                     double a = i * Math.PI * 2 / 13;
-                    float u = (t - .46F) / 1.19F;
-                    if (u <= 0 || u >= 1) continue;
-                    float h = (12 + i * 7 % 9) * Math.min(1, Math.min(u * 5, (1 - u) * 4));
+                    float h = (11 + i * 7 % 8) * Math.min(1, Math.min(u * 7, (1 - u) * 4));
                     sheet(
                             "balefire",
                             (u * 3 + i * .17F) % 1,
                             1,
                             p,
                             b,
-                            (float) Math.cos(a) * 12.9F,
+                            (float) Math.cos(a) * 12.45F,
                             h * .5F,
-                            (float) Math.sin(a) * 12.9F,
+                            (float) Math.sin(a) * 12.45F,
                             7,
                             h,
                             3,
                             90 - i * 360F / 13);
                 }
             }
-            case BLIGHTED_ORBS ->
-                    sheet(
-                            "coagulate",
-                            (t + index * .03F) % .55F,
-                            .55F,
-                            p,
-                            b,
-                            0,
-                            0,
-                            0,
-                            13,
-                            13,
-                            2,
-                            t * 90);
+            case BLIGHTED_ORBS -> {
+                float phase = (t + cast.index() * .03F) % .55F;
+                sheet("coagulate", phase, .55F, p, b, 0, 0, 0, 13, 13, 2, t * 90);
+                sheet("coagulate", phase, .55F, p, b, 0, 0, 0, 12, 12, 1, -t * 90);
+            }
             case WOLF_SLAM -> {
-                sheet("rake", t - .52F, .53F, p, b, 24, .24F, 0, 28, 16, 0, 0);
-                sheet("ash", t - .55F, .46F, p, b, 16 + 6 * t, 2 * t, 0, 9, 6, 2, 0);
+                float hit = t - UltimatePlayback.WOLF_CONTACT;
+                sheet("rake", hit, .65F, p, b, 20, .24F, 0, 20, 15, 0, 0);
+                sheet("ash", hit - .025F, .58F, p, b, 16 + 6 * t, 3 * t, 0, 10, 6, 2, 0);
+                if (age >= 3 && age < 3 * cast.rank()) {
+                    float pulse = age % 3 / 3;
+                    sheet("rake", pulse, 1, p, b, 16 + 5 * pulse, .40F, 0, 14, 12, 0, 0);
+                }
             }
             case WRAITH_TALONS -> {
-                float[] z = {-5, 2.8F, -2, 5.4F, .7F};
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < 5; i++) {
+                    float since = (age - 8 - 2 * i) / 20;
                     sheet(
                             "puncture",
-                            t - .29F - i * .037F,
-                            .5F,
+                            since,
+                            .50F,
                             p,
                             b,
-                            1 + 5 * i,
-                            .98F,
-                            z[i],
-                            15,
-                            13,
+                            UltimatePlayback.talonX(i),
+                            .49F,
+                            UltimatePlayback.talonZ(i),
+                            8,
+                            7,
                             0,
                             i * 24);
+                }
             }
         }
     }
@@ -329,6 +393,7 @@ public final class UltimateRenderer extends EntityRenderer<UltimateCast> {
                                 .inflate(
                                         switch (e.art()) {
                                             case BLASPHEMOUS_LANCE -> 18;
+                                            case CLEANSING_NEEDLE_RAIN -> 11;
                                             case LIONS_BLOOD_ROAR ->
                                                     UltimateArt.roarRadius(e.rank()) + 1;
                                             default -> 9;
