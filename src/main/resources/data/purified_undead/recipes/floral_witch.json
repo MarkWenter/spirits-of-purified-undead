@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RCR",
+    "GTG",
+    " T "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:rose_bush"
+    },
+    "G": {
+      "item": "minecraft:grass"
+    },
+    "C": {
+      "item": "purified_undead:candle_stub"
+    },
+    "T": {
+      "item": "purified_undead:blighted_twig"
+    }
+  },
+  "result": {
+    "item": "purified_undead:floral_witch",
+    "count": 1
+  }
+}

@@ -17,7 +17,7 @@ class ProductionRefmapTest {
                             .getAsJsonObject();
             var mappings = root.getAsJsonObject("mappings");
             assertEquals(mappings, root.getAsJsonObject("data").getAsJsonObject("searge"));
-            assertEquals(19, mappings.size());
+            assertEquals(20, mappings.size());
             var volley = mappings.getAsJsonObject("dev/purifiedundead/mixin/FallenVolleyMixin");
             assertEquals(
                     "m_5790_(Lnet/minecraft/world/phys/EntityHitResult;)V",
@@ -26,6 +26,10 @@ class ProductionRefmapTest {
             assertEquals(
                     "Lnet/minecraft/world/entity/Entity;m_6469_" + signature,
                     volley.get("Lnet/minecraft/world/entity/Entity;hurt" + signature).getAsString());
+            assertEquals("m_5603_(Lnet/minecraft/world/entity/Entity;)Z", volley.get("canHitEntity").getAsString());
+            var ward = mappings.getAsJsonObject("dev/purifiedundead/mixin/LongingMixin");
+            String wardSignature = "(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z";
+            assertEquals("m_147207_" + wardSignature, ward.get("addEffect" + wardSignature).getAsString());
             var seal = mappings.getAsJsonObject("dev/purifiedundead/mixin/ImmaculateEffectDataMixin");
             assertEquals("m_19555_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;", seal.get("save").getAsString());
             assertEquals("m_19560_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/effect/MobEffectInstance;", seal.get("load").getAsString());

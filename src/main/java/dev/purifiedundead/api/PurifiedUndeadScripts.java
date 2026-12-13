@@ -46,10 +46,33 @@ public final class PurifiedUndeadScripts {
         var hand = offHand ? net.minecraft.world.InteractionHand.OFF_HAND
                 : net.minecraft.world.InteractionHand.MAIN_HAND;
         var stack = player.getItemInHand(hand);
-        if (!(stack.getItem() instanceof dev.purifiedundead.blightedarmaments.SpiritItem)
+        if (!dev.purifiedundead.blightedarmaments.SpectralTools.usable(stack) || player.isUsingItem()
                 || player.isSpectator() || !player.isAlive()
                 || player.getCooldowns().isOnCooldown(stack.getItem())) return false;
         return stack.use(player.level(), player, hand).getResult().consumesAction();
+    }
+
+    public static int spiritChargeTicks(ItemStack stack) {
+        return dev.purifiedundead.blightedarmaments.SpectralTools.chargeTicks(stack);
+    }
+
+    /** Releases an already charged held item. Targeting and cost stay in the normal use path. */
+    public static boolean releaseSpirit(ServerPlayer player) {
+        requireServerThread(player.serverLevel());
+        if (!player.isUsingItem() || !player.isAlive() || player.isSpectator()) return false;
+        var stack = player.getUseItem();
+        int ticks = spiritChargeTicks(stack);
+        if (ticks < 1 || player.getTicksUsingItem() < ticks
+                || player.getItemInHand(player.getUsedItemHand()) != stack) return false;
+        player.releaseUsingItem();
+        return true;
+    }
+
+    public static int distantLongingTicks(net.minecraft.world.entity.LivingEntity entity) {
+        if (!(entity.level() instanceof net.minecraft.server.level.ServerLevel level)) return 0;
+        requireServerThread(level);
+        var ward = entity.getEffect(dev.purifiedundead.content.ModEffects.DISTANT_LONGING.get());
+        return ward == null ? 0 : ward.getDuration();
     }
 
     public static int breathgoldConversionTicks() {

@@ -41,6 +41,25 @@ public final class SpiritWeapons {
                     () -> new SpiritItem(SpiritItem.Kind.SHELL, SHELL_CHARGES));
     public static final Supplier<Item> ARCHER =
             ITEMS.register("fallen_archer", FallenArcherItem::new);
+    public static final Supplier<Item> FLOWER =
+            ITEMS.register(
+                    "floral_witch", () -> new SpiritItem(SpiritItem.Kind.FLOWER, FLOWER_CHARGES));
+    public static final Supplier<Item> GARDEN =
+            ITEMS.register(
+                    "fungi_and_flowers",
+                    () -> new SpiritItem(SpiritItem.Kind.GARDEN, GARDEN_CHARGES));
+    public static final Supplier<Item> SENTINEL =
+            ITEMS.register("fallen_sentinel", SpectralTools.Sword::new);
+    public static final Supplier<Item> SUBJECT =
+            ITEMS.register(
+                    "hidden_subject",
+                    () ->
+                            new net.minecraft.world.item.ShieldItem(
+                                    new Item.Properties().durability(SUBJECT_DURABILITY)));
+    public static final Supplier<Item> EXECUTIONER =
+            ITEMS.register("dark_executioner", SpectralTools.Axe::new);
+    public static final Supplier<EntityType<PhantomStrike>> STRIKE =
+            type("phantom_strike", PhantomStrike::new, .1F, .1F);
     public static final Supplier<EntityType<CastleHound>> HOUND =
             type("castle_hound", CastleHound::new, .75F, 1.4F);
     public static final Supplier<EntityType<MerchantRaven>> RAVEN =

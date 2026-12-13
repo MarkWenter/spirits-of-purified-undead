@@ -102,10 +102,13 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
+        if (!ravenBell.isEmpty()) {
+            return super.canHitEntity(entity) && getOwner() instanceof Player owner
+                    && entity instanceof LivingEntity target && SpiritCombat.canHit(owner, target);
+        }
         if (!super.canHitEntity(entity)
                 || !(getOwner() instanceof Player owner)
                 || !(entity instanceof LivingEntity target)
-                || (!ravenBell.isEmpty() && !SpiritCombat.hostile(owner, target))
                 || target == owner
                 || !target.isAlive()
                 || !target.isAttackable()

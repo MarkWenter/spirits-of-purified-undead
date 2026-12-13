@@ -22,6 +22,10 @@ public abstract class RainPlayerDamageMixin {
         float health = target.getHealth(), absorption = target.getAbsorptionAmount();
         original.call(target, source, amount);
         if (target.level() instanceof net.minecraft.server.level.ServerLevel
+                && target.getHealth() < health)
+            dev.purifiedundead.blightedarmaments.SporeCloud.drain(target,
+                    health - Math.max(0F, target.getHealth()));
+        if (target.level() instanceof net.minecraft.server.level.ServerLevel
                 && source.getEntity() instanceof ServerPlayer
                 && (target.getHealth() < health || target.getAbsorptionAmount() < absorption))
             target.getPersistentData()

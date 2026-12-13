@@ -19,6 +19,7 @@
     "RainFoxAccessor",
     "RainPlayerDamageMixin",
     "FallenVolleyMixin",
+    "LongingMixin",
     "BlightedMeleeGoalMixin",
     "BlightedRangedGoalMixin",
     "BlightedBowGoalMixin",

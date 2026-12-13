@@ -37,14 +37,8 @@ public final class CliffYouthProjectile extends ThrowableProjectile {
     }
 
     private boolean eligible(LivingEntity target) {
-        if (!target.isAlive() || target == getOwner() || !target.isAttackable()) return false;
-        if (getOwner() instanceof Player player) {
-            if (player.isAlliedTo(target)) return false;
-            if (target instanceof Player other && !player.canHarmPlayer(other)) return false;
-            if (target instanceof OwnableEntity owned
-                    && player.getUUID().equals(owned.getOwnerUUID())) return false;
-        }
-        return true;
+        return getOwner() instanceof Player player
+                && dev.purifiedundead.blightedarmaments.SpiritCombat.canHit(player, target);
     }
 
     @Override

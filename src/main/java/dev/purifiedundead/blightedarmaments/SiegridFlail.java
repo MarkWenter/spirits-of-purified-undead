@@ -10,8 +10,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -102,13 +100,6 @@ public final class SiegridFlail extends SpiritEntity {
     }
 
     private boolean eligible(LivingEntity v) {
-        return v != caster
-                && v.isAttackable()
-                && v.isAlive()
-                && !v.isSpectator()
-                && !caster.isAlliedTo(v)
-                && nextHit.getOrDefault(v.getId(), 0) <= tickCount
-                && !(v instanceof OwnableEntity pet && caster.getUUID().equals(pet.getOwnerUUID()))
-                && (!(v instanceof Player p) || caster.canHarmPlayer(p));
+        return nextHit.getOrDefault(v.getId(), 0) <= tickCount && SpiritCombat.canHit(caster, v);
     }
 }

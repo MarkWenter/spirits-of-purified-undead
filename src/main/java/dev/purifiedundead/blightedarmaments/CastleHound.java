@@ -177,6 +177,9 @@ public final class CastleHound extends Wolf implements GeoEntity {
 
     @Override
     public boolean doHurtTarget(Entity target) {
+        if (!(getOwner() instanceof net.minecraft.world.entity.player.Player owner)
+                || !(target instanceof net.minecraft.world.entity.LivingEntity living)
+                || !SpiritCombat.canHit(owner, living)) return false;
         triggerAnim("hound", "bite");
         return super.doHurtTarget(target);
     }
