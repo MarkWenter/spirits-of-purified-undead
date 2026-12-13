@@ -65,6 +65,111 @@ class SpiritWeaponAssetsTest {
     }
 
     @Test
+    void petalWeaponsAndSpectralTools() throws IOException {
+        var specs =
+                Map.of(
+                        "floral_witch", List.of("RCR", "GTG", " T "),
+                        "fungi_and_flowers", List.of("M", "P", "F"),
+                        "fallen_sentinel", List.of("SIS", "SIS", " T "),
+                        "hidden_subject", List.of("LIL", "LDL", " L "),
+                        "dark_executioner", List.of("IKI", "IWI", " W "));
+        for (var entry : specs.entrySet()) {
+            String id = entry.getKey();
+            var icon = ImageIO.read(ASSETS.resolve("textures/item/" + id + ".png").toFile());
+            assertEquals(
+                    Set.of("floral_witch", "fallen_sentinel", "hidden_subject").contains(id)
+                            ? 16
+                            : 32,
+                    icon.getWidth(),
+                    id);
+            assertEquals(icon.getWidth(), icon.getHeight());
+            for (int y = 0; y < icon.getHeight(); y++)
+                for (int x = 0; x < icon.getWidth(); x++) {
+                    int alpha = icon.getRGB(x, y) >>> 24;
+                    assertTrue(alpha == 0 || alpha == 255, id);
+                }
+            var recipe = json(RESOURCES.resolve("data/purified_undead/recipes/" + id + ".json"));
+            assertEquals(
+                    id.equals("fungi_and_flowers")
+                            ? "purified_undead:center_column"
+                            : "minecraft:crafting_shaped",
+                    recipe.get("type").getAsString());
+            var key = recipe.getAsJsonObject("key");
+            if (id.equals("floral_witch")) {
+                assertEquals(
+                        "minecraft:rose_bush", key.getAsJsonObject("R").get("item").getAsString());
+                assertEquals("minecraft:grass", key.getAsJsonObject("G").get("item").getAsString());
+            }
+            if (id.equals("fungi_and_flowers")) {
+                assertEquals(
+                        "purified_undead:fungal_sorcerer",
+                        key.getAsJsonObject("M").get("item").getAsString());
+                assertEquals(
+                        "purified_undead:pure_touch",
+                        key.getAsJsonObject("P").get("item").getAsString());
+                assertEquals(
+                        "purified_undead:floral_witch",
+                        key.getAsJsonObject("F").get("item").getAsString());
+            }
+            assertEquals(
+                    "purified_undead:" + id,
+                    recipe.getAsJsonObject("result").get("item").getAsString());
+            var rows = recipe.getAsJsonArray("pattern");
+            assertEquals(3, rows.size());
+            for (int r = 0; r < 3; r++)
+                assertEquals(entry.getValue().get(r), rows.get(r).getAsString());
+            for (String locale : List.of("zh_cn", "en_us"))
+                assertTrue(
+                        json(ASSETS.resolve("lang/" + locale + ".json"))
+                                .has("item.purified_undead." + id));
+        }
+    }
+
+    @Test
+    void spiritClipsAndStatusIcon() throws IOException {
+        var icon = ImageIO.read(ASSETS.resolve("textures/mob_effect/distant_longing.png").toFile());
+        assertEquals(18, icon.getWidth());
+        assertEquals(18, icon.getHeight());
+        var clips =
+                Map.of(
+                        "rose_wind",
+                        61,
+                        "fused_mist",
+                        61,
+                        "distant_garden",
+                        61,
+                        "spiral_sword",
+                        13,
+                        "shade_axe",
+                        19,
+                        "vat_wave",
+                        16);
+        for (var entry : clips.entrySet()) {
+            var clip = ASSETS.resolve("spirit_effects/" + entry.getKey() + ".gz");
+            try (var input =
+                    new java.io.DataInputStream(
+                            new java.util.zip.GZIPInputStream(Files.newInputStream(clip)))) {
+                int count = input.readInt(), frames = input.readInt();
+                assertTrue(count >= 3 && count <= 5);
+                assertEquals(entry.getValue(), frames);
+                for (int j = 0; j < count; j++) {
+                    assertEquals(0, input.readUnsignedByte());
+                    int vertices = input.readInt(), indices = input.readInt();
+                    assertTrue(
+                            vertices > 0 && vertices <= 65535 && indices > 0 && indices % 3 == 0);
+                    for (int i = 0; i < vertices * 5; i++)
+                        assertTrue(Float.isFinite(input.readFloat()));
+                    for (int i = 0; i < indices; i++)
+                        assertTrue(input.readUnsignedShort() < vertices);
+                    for (int i = 0; i < frames * 16; i++)
+                        assertTrue(Float.isFinite(input.readFloat()));
+                }
+                assertEquals(-1, input.read());
+            }
+        }
+    }
+
+    @Test
     void companionRigBindings() throws IOException {
         for (String name : List.of("castle_hound", "merchant_raven")) {
             var model =

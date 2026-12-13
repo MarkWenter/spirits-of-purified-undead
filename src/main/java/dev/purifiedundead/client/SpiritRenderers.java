@@ -35,11 +35,18 @@ final class SpiritRenderers {
         e.registerEntityRenderer(SpiritWeapons.FLAIL.get(), SiegridSwingRenderer::new);
         e.registerEntityRenderer(
                 SpiritWeapons.CLOUD.get(),
-                ctx -> new net.minecraft.client.renderer.entity.NoopRenderer<>(ctx));
+                ctx -> new SpiritEffectRenderer<>(ctx, "rose_wind", "fused_mist", "distant_garden"));
+        e.registerEntityRenderer(
+                SpiritWeapons.STRIKE.get(),
+                ctx -> new SpiritEffectRenderer<>(ctx, "spiral_sword", "shade_axe", "vat_wave"));
         e.registerEntityRenderer(SpiritWeapons.SHELL.get(), ctx -> new ShellRenderer(ctx));
     }
 
     static void bow() {
+        ItemProperties.register(
+                SpiritWeapons.SUBJECT.get(),
+                ResourceLocation.fromNamespaceAndPath("minecraft", "blocking"),
+                (s, w, e, id) -> e != null && e.isUsingItem() && e.getUseItem() == s ? 1 : 0);
         ItemProperties.register(
                 SpiritWeapons.ARCHER.get(),
                 ResourceLocation.fromNamespaceAndPath("minecraft", "pulling"),

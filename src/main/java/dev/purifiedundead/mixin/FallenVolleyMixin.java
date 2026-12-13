@@ -22,6 +22,24 @@ public abstract class FallenVolleyMixin implements FallenVolley.Carrier {
         purifiedUndead$volley = volley;
     }
 
+    @org.spongepowered.asm.mixin.injection.Inject(
+            method = "canHitEntity",
+            at = @At("HEAD"),
+            cancellable = true)
+    private void purifiedUndead$skipFriends(
+            Entity entity,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+        if (!(entity instanceof net.minecraft.world.entity.LivingEntity target)) return;
+        AbstractArrow self = (AbstractArrow) (Object) this;
+        if (self.level().isClientSide()
+                || (purifiedUndead$volley == null
+                        && !self.getPersistentData().getBoolean("purified_undead:fallen_arrow")))
+            return;
+        if (!(self.getOwner() instanceof net.minecraft.world.entity.player.Player player)
+                || !dev.purifiedundead.blightedarmaments.SpiritCombat.canHit(player, target))
+            cir.setReturnValue(false);
+    }
+
     @WrapOperation(
             method = "onHitEntity",
             at =

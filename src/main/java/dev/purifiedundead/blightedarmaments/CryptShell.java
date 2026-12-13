@@ -71,7 +71,7 @@ public final class CryptShell extends SpiritEntity {
                 level().getEntitiesOfClass(
                                 LivingEntity.class,
                                 new AABB(from, at).inflate(.125),
-                                e -> SpiritCombat.hostile(caster, e))) {
+                                e -> SpiritCombat.canHit(caster, e))) {
             var box = v.getBoundingBox().inflate(.125);
             if (box.contains(from)) {
                 at = from;
@@ -95,7 +95,7 @@ public final class CryptShell extends SpiritEntity {
                 level().getEntitiesOfClass(
                                 LivingEntity.class,
                                 getBoundingBox().inflate(SHELL_RADIUS),
-                                e -> SpiritCombat.hostile(caster, e))) {
+                                e -> SpiritCombat.canHit(caster, e))) {
             if (v.getBoundingBox().distanceToSqr(at) <= SHELL_RADIUS * SHELL_RADIUS
                     && SpiritCombat.bowHit(caster, this, v, focus, SHELL_DAMAGE))
                 v.addEffect(

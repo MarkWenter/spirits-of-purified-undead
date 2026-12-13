@@ -21,7 +21,7 @@ public final class SpiritSummons {
     private final ServerPlayer player;
     private MerchantRaven raven;
     private CastleHound hound;
-    private SporeCloud cloud;
+    private SporeCloud cloud, flower, fusion, garden;
     private Volley pending;
 
     private SpiritSummons(ServerPlayer p) {
@@ -32,6 +32,7 @@ public final class SpiritSummons {
         var bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
         bus.addListener(SpiritSummons::endTick);
         bus.addListener(SpiritSummons::stop);
+        bus.register(SpiritEvents.class);
         bus.addListener(SpiritSummons::ignoreHound);
     }
 
@@ -41,6 +42,7 @@ public final class SpiritSummons {
 
     private static void stop(ServerStoppedEvent e) {
         ACTIVE.clear();
+        SporeCloud.clearGardens();
     }
 
     private static SpiritSummons get(ServerPlayer p) {
@@ -64,6 +66,9 @@ public final class SpiritSummons {
         remove(raven);
         remove(hound);
         remove(cloud);
+        remove(flower);
+        remove(fusion);
+        remove(garden);
         pending = null;
     }
 
@@ -84,7 +89,10 @@ public final class SpiritSummons {
             dismissAll();
             return false;
         }
-        if (alive(cloud) && cloud.level() != player.level()) cloud.discard();
+        cloud = retained(cloud);
+        flower = retained(flower);
+        fusion = retained(fusion);
+        garden = retained(garden);
         if (alive(hound)) {
             if (hound.level() != player.level()) {
                 hound.discard();
@@ -99,11 +107,23 @@ public final class SpiritSummons {
             } else if (raven.distanceToSqr(player) > 16 * 16) raven.anchor(player);
         }
         // An expired effect can otherwise retain an old dimension via another active pet.
-        if (!alive(cloud)) cloud = null;
         if (!alive(hound)) hound = null;
         if (!alive(raven)) raven = null;
         if (pending != null && !pending.tick(player)) pending = null;
-        return pending != null || alive(raven) || alive(hound) || alive(cloud);
+        return pending != null
+                || alive(raven)
+                || alive(hound)
+                || alive(cloud)
+                || alive(flower)
+                || alive(fusion)
+                || alive(garden);
+    }
+
+    private SporeCloud retained(SporeCloud area) {
+        if (!alive(area)) return null;
+        if (area.level() == player.level() && !area.expired()) return area;
+        area.discard();
+        return null;
     }
 
     private Entity lookup(String name) {
@@ -111,7 +131,10 @@ public final class SpiritSummons {
         return switch (name) {
             case "raven", "western_merchant" -> raven;
             case "hound", "castle_town_maiden" -> hound;
-            case "cloud", "fungal_sorcerer" -> cloud;
+            case "cloud", "fungal_sorcerer" -> alive(cloud) ? cloud : fusion;
+            case "flower", "floral_witch" -> alive(flower) ? flower : fusion;
+            case "fusion" -> fusion;
+            case "garden", "fungi_and_flowers" -> garden;
             default -> null;
         };
     }
@@ -161,14 +184,29 @@ public final class SpiritSummons {
         return true;
     }
 
-    static boolean cloud(ServerPlayer p) {
+    static boolean cloud(ServerPlayer p, int form) {
         var s = get(p);
         var mist = SpiritWeapons.CLOUD.get().create(p.serverLevel());
         if (mist == null) return false;
-        mist.cast(p);
-        if (!p.serverLevel().addFreshEntity(mist)) return false;
-        remove(s.cloud);
-        s.cloud = mist;
+        var partner = mist.cast(p, form);
+        if (!p.serverLevel().addFreshEntity(mist) || !mist.isAlive()) return false;
+        // The last cast owns the fusion, including its damage, expiration and script controls.
+        if (form == SporeCloud.GARDEN) {
+            remove(s.garden);
+            s.garden = mist;
+            mist.trackGarden();
+        } else {
+            remove(s.fusion);
+            if (form == SporeCloud.SPORE) remove(s.cloud);
+            else remove(s.flower);
+            if (partner != null) {
+                remove(partner);
+                s.fusion = mist;
+                SpiritSounds.play(
+                        p, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, .7F, .7F);
+            } else if (form == SporeCloud.SPORE) s.cloud = mist;
+            else s.flower = mist;
+        }
         return true;
     }
 

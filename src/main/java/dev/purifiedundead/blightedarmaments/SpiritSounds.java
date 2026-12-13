@@ -20,6 +20,8 @@ public final class SpiritSounds {
                 if (player.isShiftKeyDown()) play(player, SoundEvents.WOLF_WHINE, .45F, .90F);
                 else play(player, SoundEvents.WOLF_AMBIENT, .58F, returning ? 1.16F : .76F);
             }
+            case FLOWER -> play(player, SoundEvents.AZALEA_LEAVES_BREAK, .8F, .65F);
+            case GARDEN -> play(player, SoundEvents.AMETHYST_BLOCK_CHIME, .85F, .6F);
             case CLOUD -> play(player, SoundEvents.BREWING_STAND_BREW, .76F, .72F);
             case SHELL -> play(player, SoundEvents.FIREWORK_ROCKET_LAUNCH, .68F, .66F);
         }
@@ -37,7 +39,7 @@ public final class SpiritSounds {
         play(player, SoundEvents.IRON_TRAPDOOR_CLOSE, .44F, .82F);
     }
 
-    private static void play(Player player, SoundEvent sound, float volume, float pitch) {
+    static void play(Player player, SoundEvent sound, float volume, float pitch) {
         player.level()
                 .playSound(
                         null,

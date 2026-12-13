@@ -448,5 +448,12 @@
   "entity.purified_undead.castle_hound": "Castle Hound",
   "entity.purified_undead.siegrid_flail": "Siegrid's Flail",
   "entity.purified_undead.spore_cloud": "Spore Cloud",
-  "entity.purified_undead.crypt_shell": "Crypt Keeper's Shell"
+  "entity.purified_undead.crypt_shell": "Crypt Keeper's Shell",
+  "item.purified_undead.floral_witch": "Floral Witch",
+  "item.purified_undead.fungi_and_flowers": "Fungi and Flowers",
+  "item.purified_undead.fallen_sentinel": "Mutated Sentinel",
+  "item.purified_undead.hidden_subject": "Hidden Test Subject",
+  "item.purified_undead.dark_executioner": "Dark Executioner",
+  "effect.purified_undead.distant_longing": "Distant Longing",
+  "entity.purified_undead.phantom_strike": "Spectral Strike"
 }

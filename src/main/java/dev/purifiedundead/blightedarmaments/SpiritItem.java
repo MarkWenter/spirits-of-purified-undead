@@ -22,6 +22,8 @@ public final class SpiritItem extends Item {
         RAVEN,
         HOUND,
         CLOUD,
+        FLOWER,
+        GARDEN,
         SHELL
     }
 
@@ -80,7 +82,9 @@ public final class SpiritItem extends Item {
                         case FLAIL -> SiegridFlail.cast(sp, stack);
                         case RAVEN -> SpiritSummons.raven(sp, stack);
                         case HOUND -> SpiritSummons.hound(sp);
-                        case CLOUD -> SpiritSummons.cloud(sp);
+                        case CLOUD -> SpiritSummons.cloud(sp, SporeCloud.SPORE);
+                        case FLOWER -> SpiritSummons.cloud(sp, SporeCloud.FLOWER);
+                        case GARDEN -> SpiritSummons.cloud(sp, SporeCloud.GARDEN);
                         case SHELL -> SpiritSummons.volley(sp, stack);
                     };
             if (!created) return InteractionResultHolder.fail(stack);

@@ -69,6 +69,7 @@ final class FallenArcherItem extends BowItem {
                 if (punch > 0) arrow.setKnockback(punch);
                 if (flame > 0) arrow.setSecondsOnFire(100);
                 if (infinite || i > 0) arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+                arrow.getPersistentData().putBoolean("purified_undead:fallen_arrow", true);
                 if (volley != null) volley.attach(arrow);
                 launch(p, arrow, i, count, pull * 3);
                 fired |= level.addFreshEntity(arrow);

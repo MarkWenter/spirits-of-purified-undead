@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SIS",
+    "SIS",
+    " T "
+  ],
+  "key": {
+    "T": {
+      "item": "purified_undead:blighted_twig"
+    },
+    "S": {
+      "item": "purified_undead:dirty_snow"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "purified_undead:fallen_sentinel",
+    "count": 1
+  }
+}

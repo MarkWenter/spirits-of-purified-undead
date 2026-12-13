@@ -1,0 +1,23 @@
+{
+  "type": "purified_undead:center_column",
+  "pattern": [
+    "M",
+    "P",
+    "F"
+  ],
+  "key": {
+    "M": {
+      "item": "purified_undead:fungal_sorcerer"
+    },
+    "P": {
+      "item": "purified_undead:pure_touch"
+    },
+    "F": {
+      "item": "purified_undead:floral_witch"
+    }
+  },
+  "result": {
+    "item": "purified_undead:fungi_and_flowers",
+    "count": 1
+  }
+}

@@ -35,7 +35,8 @@
     },
     "dev/purifiedundead/mixin/FallenVolleyMixin": {
       "onHitEntity": "m_5790_(Lnet/minecraft/world/phys/EntityHitResult;)V",
-      "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z": "Lnet/minecraft/world/entity/Entity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z"
+      "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z": "Lnet/minecraft/world/entity/Entity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+      "canHitEntity": "m_5603_(Lnet/minecraft/world/entity/Entity;)Z"
     },
     "dev/purifiedundead/mixin/RainPlayerDamageMixin": {
       "hurt": "m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
@@ -76,6 +77,9 @@
     "dev/purifiedundead/mixin/BlightedCrossbowReleaseMixin": {
       "releaseUsingItem": "m_21253_()V",
       "Lnet/minecraft/world/item/ItemStack;releaseUsing(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V": "Lnet/minecraft/world/item/ItemStack;m_41674_(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V"
+    },
+    "dev/purifiedundead/mixin/LongingMixin": {
+      "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z": "m_147207_(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z"
     }
   },
   "data": {
@@ -115,7 +119,8 @@
       },
       "dev/purifiedundead/mixin/FallenVolleyMixin": {
         "onHitEntity": "m_5790_(Lnet/minecraft/world/phys/EntityHitResult;)V",
-        "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z": "Lnet/minecraft/world/entity/Entity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z"
+        "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z": "Lnet/minecraft/world/entity/Entity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+        "canHitEntity": "m_5603_(Lnet/minecraft/world/entity/Entity;)Z"
       },
       "dev/purifiedundead/mixin/RainPlayerDamageMixin": {
         "hurt": "m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
@@ -156,6 +161,9 @@
       "dev/purifiedundead/mixin/BlightedCrossbowReleaseMixin": {
         "releaseUsingItem": "m_21253_()V",
         "Lnet/minecraft/world/item/ItemStack;releaseUsing(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V": "Lnet/minecraft/world/item/ItemStack;m_41674_(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V"
+      },
+      "dev/purifiedundead/mixin/LongingMixin": {
+        "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z": "m_147207_(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z"
       }
     }
   }

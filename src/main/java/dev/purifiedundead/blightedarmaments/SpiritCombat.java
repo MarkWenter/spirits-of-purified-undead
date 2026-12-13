@@ -28,13 +28,46 @@ import top.theillusivec4.curios.api.CuriosApi;
 public final class SpiritCombat {
     private SpiritCombat() {}
 
+    // Keep autonomous targeting narrow. A projectile passing a bystander is a separate rule.
     public static boolean hostile(Player p, LivingEntity e) {
-        return e instanceof Enemy
-                && e.isAlive()
+        return e instanceof Enemy && canHit(p, e);
+    }
+
+    enum Relation {
+        FRIEND,
+        OTHER,
+        UNKNOWN
+    }
+
+    static Relation relation(Player p, LivingEntity e) {
+        if (e == p) return Relation.FRIEND;
+        try {
+            if (p.isAlliedTo(e)
+                    || e.isAlliedTo(p)
+                    || (e instanceof OwnableEntity pet
+                            && (p.getUUID().equals(pet.getOwnerUUID())
+                                    || (pet.getOwner() instanceof Player other
+                                            && p.isAlliedTo(other))))
+                    || (p instanceof ServerPlayer sp
+                            && UltimateContent.IRON
+                            && IronUltimates.summonedBy(sp, e))) return Relation.FRIEND;
+        } catch (RuntimeException | LinkageError failure) {
+            dev.purifiedundead.util.FailureIsolation.report("Spirit target ownership", failure);
+            return Relation.UNKNOWN;
+        }
+        return Relation.OTHER;
+    }
+
+    static boolean attackable(Player p, LivingEntity e) {
+        return e.isAlive()
                 && e.isAttackable()
                 && !e.isSpectator()
-                && !p.isAlliedTo(e)
-                && !(e instanceof OwnableEntity owned && p.getUUID().equals(owned.getOwnerUUID()));
+                && (!(e instanceof Player other)
+                        || (!other.isCreative() && p.canHarmPlayer(other)));
+    }
+
+    public static boolean canHit(Player p, LivingEntity e) {
+        return attackable(p, e) && relation(p, e) == Relation.OTHER;
     }
 
     public static boolean bowHit(

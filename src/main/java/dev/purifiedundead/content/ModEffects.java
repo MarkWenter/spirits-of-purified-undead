@@ -21,6 +21,10 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> IMMACULATE =
             EFFECTS.register("immaculate", () -> new MobEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x488AC8) {});
 
+    public static final RegistryObject<MobEffect> DISTANT_LONGING =
+            EFFECTS.register("distant_longing", () -> new MobEffect(
+                    net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xC2774C) {});
+
     private ModEffects() {}
 
     public static void register(IEventBus modBus) {

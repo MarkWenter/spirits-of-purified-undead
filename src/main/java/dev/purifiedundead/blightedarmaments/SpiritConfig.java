@@ -43,4 +43,40 @@ public final class SpiritConfig {
     public static final int BOW_CHARGES = VALUES.integer("bowCharges", 180, 1, 4096);
     public static final int BOW_ARROWS = VALUES.integer("bowArrows", 7, 1, 16);
     public static final float BOW_SPREAD = VALUES.decimal("bowSpread", 18.0F, 0F, 90F);
+
+    // Separate defaults also reach users who already have the first six weapons configured.
+    private static final ArmamentProperties ARMORY =
+            new ArmamentProperties("purified_undead-spirit-armory.properties");
+    public static final int FLOWER_CHARGES = ARMORY.integer("flowerCharges", 9, 1, 4096);
+    public static final int FLOWER_SIDE = ARMORY.integer("flowerSide", 6, 1, 20);
+    public static final int FLOWER_TICKS = ARMORY.integer("flowerTicks", 100, 1, 7200);
+    public static final float FLOWER_WITHER = ARMORY.decimal("flowerWither", 6.0F, 0F, 1024F);
+    public static final int FUSION_SIDE = ARMORY.integer("fusionSide", 6, 1, 20);
+    public static final int FUSION_TICKS = ARMORY.integer("fusionTicks", 400, 1, 7200);
+    public static final float FUSION_POISON = ARMORY.decimal("fusionPoison", 12.0F, 0F, 1024F);
+    public static final float FUSION_WITHER = ARMORY.decimal("fusionWither", 12.0F, 0F, 1024F);
+    public static final int GARDEN_CHARGES = ARMORY.integer("gardenCharges", 9, 1, 4096);
+    public static final int GARDEN_SIDE = ARMORY.integer("gardenSide", 9, 1, 20);
+    public static final int GARDEN_TICKS = ARMORY.integer("gardenTicks", 600, 1, 7200);
+    public static final float GARDEN_POISON = ARMORY.decimal("gardenPoison", 20.0F, 0F, 1024F);
+    public static final float GARDEN_WITHER = ARMORY.decimal("gardenWither", 20.0F, 0F, 1024F);
+    public static final float GARDEN_DRAIN = ARMORY.decimal("gardenDrain", 0.5F, 0F, 1F);
+    public static final int LONGING_TICKS = ARMORY.integer("longingTicks", 100, 1, 7200);
+    public static final int PETAL_INTERVAL = ARMORY.integer("petalInterval", 20, 1, 600);
+    public static final int SENTINEL_DURABILITY =
+            ARMORY.integer("sentinelDurability", 250, 1, 1000000);
+    public static final int SENTINEL_CHARGE = ARMORY.integer("sentinelCharge", 16, 1, 1200);
+    public static final float SENTINEL_RANGE = ARMORY.decimal("sentinelRange", 10.0F, 1F, 48F);
+    public static final float SENTINEL_DAMAGE = ARMORY.decimal("sentinelDamage", 6.0F, 0F, 1024F);
+    public static final int SUBJECT_DURABILITY =
+            ARMORY.integer("subjectDurability", 336, 1, 1000000);
+    public static final float SUBJECT_RADIUS = ARMORY.decimal("subjectRadius", 5.0F, 0.5F, 16F);
+    public static final float SUBJECT_DAMAGE = ARMORY.decimal("subjectDamage", 5.0F, 0F, 1024F);
+    public static final int EXECUTIONER_DURABILITY =
+            ARMORY.integer("executionerDurability", 250, 1, 1000000);
+    public static final int EXECUTIONER_CHARGE = ARMORY.integer("executionerCharge", 16, 1, 1200);
+    public static final float EXECUTIONER_RANGE =
+            ARMORY.decimal("executionerRange", 16.0F, 1F, 48F);
+    public static final float EXECUTIONER_DAMAGE =
+            ARMORY.decimal("executionerDamage", 9.0F, 0F, 1024F);
 }
