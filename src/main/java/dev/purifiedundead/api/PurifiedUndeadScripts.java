@@ -52,6 +52,19 @@ public final class PurifiedUndeadScripts {
         return stack.use(player.level(), player, hand).getResult().consumesAction();
     }
 
+    /** Runs the same validation as the sprint/jump key. No client-supplied position or damage. */
+    public static boolean useAirSpirit(ServerPlayer player) {
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.combat.GuardianMovementService.useHeldBlade(player);
+    }
+
+    public static int corrosionLevel(net.minecraft.world.entity.LivingEntity target) {
+        if (!(target.level() instanceof ServerLevel level)) return 0;
+        requireServerThread(level);
+        var effect = target.getEffect(dev.purifiedundead.content.ModEffects.CORROSION.get());
+        return effect == null ? 0 : effect.getAmplifier() + 1;
+    }
+
     public static int spiritChargeTicks(ItemStack stack) {
         return dev.purifiedundead.blightedarmaments.SpectralTools.chargeTicks(stack);
     }

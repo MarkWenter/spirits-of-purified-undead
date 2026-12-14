@@ -23,6 +23,8 @@ public final class SpiritSummons {
     private CastleHound hound;
     private SporeCloud cloud, flower, fusion, garden;
     private Volley pending;
+    private DragonMist mist;
+    private KingDive dive;
 
     private SpiritSummons(ServerPlayer p) {
         player = p;
@@ -69,6 +71,7 @@ public final class SpiritSummons {
         remove(flower);
         remove(fusion);
         remove(garden);
+        remove(mist);
         pending = null;
     }
 
@@ -89,10 +92,15 @@ public final class SpiritSummons {
             dismissAll();
             return false;
         }
+        if (dive != null && !dive.update(player)) dive = null;
         cloud = retained(cloud);
         flower = retained(flower);
         fusion = retained(fusion);
         garden = retained(garden);
+        if (mist != null && (!alive(mist) || mist.level() != player.level() || mist.expired())) {
+            remove(mist);
+            mist = null;
+        }
         if (alive(hound)) {
             if (hound.level() != player.level()) {
                 hound.discard();
@@ -110,12 +118,14 @@ public final class SpiritSummons {
         if (!alive(hound)) hound = null;
         if (!alive(raven)) raven = null;
         if (pending != null && !pending.tick(player)) pending = null;
-        return pending != null
+        return dive != null
+                || pending != null
                 || alive(raven)
                 || alive(hound)
                 || alive(cloud)
                 || alive(flower)
                 || alive(fusion)
+                || alive(mist)
                 || alive(garden);
     }
 
@@ -134,6 +144,7 @@ public final class SpiritSummons {
             case "cloud", "fungal_sorcerer" -> alive(cloud) ? cloud : fusion;
             case "flower", "floral_witch" -> alive(flower) ? flower : fusion;
             case "fusion" -> fusion;
+            case "mist", "rot_dragon_orphan" -> mist;
             case "garden", "fungi_and_flowers" -> garden;
             default -> null;
         };
@@ -207,6 +218,30 @@ public final class SpiritSummons {
             } else if (form == SporeCloud.SPORE) s.cloud = mist;
             else s.flower = mist;
         }
+        return true;
+    }
+
+    static boolean dive(ServerPlayer p) {
+        var s = get(p);
+        if (s.dive != null) return false;
+        s.dive = new KingDive(p);
+        return true;
+    }
+
+    static boolean land(ServerPlayer p) {
+        var s = ACTIVE.get(p.getUUID());
+        if (s == null || s.player != p || s.dive == null) return false;
+        var dive = s.dive;
+        s.dive = null;
+        return dive.land(p);
+    }
+
+    static boolean dragon(ServerPlayer p) {
+        var fresh = DragonMist.create(p);
+        if (fresh == null) return false;
+        var s = get(p);
+        remove(s.mist);
+        s.mist = fresh;
         return true;
     }
 

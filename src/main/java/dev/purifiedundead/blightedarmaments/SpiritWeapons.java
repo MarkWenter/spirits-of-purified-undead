@@ -58,6 +58,32 @@ public final class SpiritWeapons {
                                     new Item.Properties().durability(SUBJECT_DURABILITY)));
     public static final Supplier<Item> EXECUTIONER =
             ITEMS.register("dark_executioner", SpectralTools.Axe::new);
+
+    public static final Supplier<Item> FIN =
+            ITEMS.register("half_blighted_criminal", () -> new AirBlade(AirBlade.Style.FIN));
+    public static final Supplier<Item> CLAW =
+            ITEMS.register("forbidden_warrior", () -> new AirBlade(AirBlade.Style.CLAW));
+    public static final Supplier<Item> CHIEF =
+            ITEMS.register(
+                    "cliff_village_chief",
+                    () -> new SpiritItem(SpiritItem.Kind.CHIEF, ArsenalConfig.CHIEF_CHARGES));
+    public static final Supplier<Item> LEADER =
+            ITEMS.register(
+                    "guardian_chief",
+                    () -> new SpiritItem(SpiritItem.Kind.LEADER, ArsenalConfig.LEADER_CHARGES));
+    public static final Supplier<Item> KING =
+            ITEMS.register("one_eyed_kings_shield", () -> new AirBlade(AirBlade.Style.KING));
+    public static final Supplier<Item> ORPHAN =
+            ITEMS.register(
+                    "rot_dragon_orphan",
+                    () -> new SpiritItem(SpiritItem.Kind.ORPHAN, ArsenalConfig.ORPHAN_CHARGES));
+    public static final Supplier<EntityType<ArsenalCast>> CAST =
+            type("arsenal_cast", ArsenalCast::new, .2F, .2F);
+    public static final Supplier<EntityType<RotDragon>> DRAGON =
+            type("rot_dragon", RotDragon::new, 2F, 2F);
+    public static final Supplier<EntityType<DragonMist>> MIST =
+            type("dragon_mist", DragonMist::new, .1F, .1F);
+
     public static final Supplier<EntityType<PhantomStrike>> STRIKE =
             type("phantom_strike", PhantomStrike::new, .1F, .1F);
     public static final Supplier<EntityType<CastleHound>> HOUND =

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "purified_undead:item/one_eyed_kings_shield"
+  }
+}

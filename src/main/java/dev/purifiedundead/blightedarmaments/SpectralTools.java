@@ -16,13 +16,13 @@ public final class SpectralTools {
     private static final int HOLD = 72000;
 
     public static boolean usable(ItemStack stack) {
-        return stack.getItem() instanceof SpiritItem
+        return stack.is(SpiritWeapons.KING.get()) || stack.getItem() instanceof SpiritItem
                 || stack.is(SpiritWeapons.SUBJECT.get())
                 || chargeTicks(stack) > 0;
     }
 
     static boolean weapon(ItemStack stack) {
-        return usable(stack)
+        return stack.getItem() instanceof AirBlade || usable(stack)
                 || stack.getItem() instanceof FallenArcherItem
                 || stack.getItem()
                         instanceof dev.purifiedundead.blightedrain.content.HeadlessKnightItem

@@ -20,6 +20,8 @@
     "RainPlayerDamageMixin",
     "FallenVolleyMixin",
     "LongingMixin",
+    "CorrosionStackMixin",
+    "CorrosionDamageMixin",
     "BlightedMeleeGoalMixin",
     "BlightedRangedGoalMixin",
     "BlightedBowGoalMixin",

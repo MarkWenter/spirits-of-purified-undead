@@ -25,6 +25,11 @@ public final class ModEffects {
             EFFECTS.register("distant_longing", () -> new MobEffect(
                     net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xC2774C) {});
 
+    public static final RegistryObject<MobEffect> BLEEDING =
+            EFFECTS.register("bleeding", dev.purifiedundead.content.effect.BleedingEffect::new);
+    public static final RegistryObject<MobEffect> CORROSION =
+            EFFECTS.register("corrosion", () -> new MobEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x86283F) {});
+
     private ModEffects() {}
 
     public static void register(IEventBus modBus) {

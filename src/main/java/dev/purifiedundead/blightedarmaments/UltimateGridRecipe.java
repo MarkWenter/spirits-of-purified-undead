@@ -30,8 +30,16 @@ public final class UltimateGridRecipe extends ShapedRecipe {
     }
 
     private static NonNullList<Ingredient> centered(ShapedRecipe source) {
+        if (source.getWidth() == 2 && source.getHeight() == 3) {
+            // A cropped 2x3 recipe occupies the left two columns, in a full workbench.
+            var left = NonNullList.withSize(9, Ingredient.EMPTY);
+            for (int row = 0; row < 3; row++)
+                for (int col = 0; col < 2; col++)
+                    left.set(3 * row + col, source.getIngredients().get(2 * row + col));
+            return left;
+        }
         if (source.getWidth() != 3 || (source.getHeight() != 1 && source.getHeight() != 3))
-            throw new IllegalArgumentException("Ultimate pattern must fill three columns");
+            throw new IllegalArgumentException("Expected a fixed 3x3, left 2x3 or middle 3x1 grid");
         var grid = NonNullList.withSize(9, Ingredient.EMPTY);
         int offset = source.getHeight() == 1 ? 3 : 0;
         for (int i = 0; i < source.getIngredients().size(); i++)

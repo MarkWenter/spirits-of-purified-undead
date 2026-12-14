@@ -1,5 +1,6 @@
 package dev.purifiedundead.client;
 
+import dev.purifiedundead.blightedarmaments.SpiritWeapons;
 import dev.purifiedundead.PurifiedUndead;
 import dev.purifiedundead.content.ModItems;
 import dev.purifiedundead.network.GuardianActionPacket;
@@ -29,7 +30,7 @@ public final class GuardianInputEvents {
     private static int lastGripTick = -100, lastWallJumpTick = -100;
     private static boolean jumpWasDown;
     private static boolean sprintWasDown;
-    private static boolean jumpedThisAir;
+    private static boolean jumpedThisAir, clawUsed;
     private static boolean dashedThisAir;
     private static boolean jumpReleasedThisAir;
 
@@ -95,33 +96,48 @@ public final class GuardianInputEvents {
         } else lastGripTick = -100;
         if (player.onGround()) {
             jumpedThisAir = false;
+            clawUsed = false;
             dashedThisAir = false;
             jumpReleasedThisAir = false;
-        } else if (!wallJump && AbilityKeys.movementEnabled) {
-            // Curios may visit every slot. Query live equipment on actionable edges only.
-            boolean release = !jumpDown && !jumpReleasedThisAir;
+        }
+        if (!wallJump
+                && AbilityKeys.movementEnabled
+                && (!player.onGround() || player.isInWater())) {
+            if (!jumpDown && !player.onGround()) jumpReleasedThisAir = true;
             boolean jump =
-                    GuardianInputModel.shouldDoubleJump(
-                            jumpDown, jumpWasDown, jumpReleasedThisAir, jumpedThisAir);
-            boolean dash = sprintDown && !sprintWasDown && !dashedThisAir;
-            if ((release || jump || dash) && hasGuardians(player)) {
-                if (release) jumpReleasedThisAir = true;
-                if (jump) {
+                    !player.onGround()
+                            && GuardianInputModel.shouldDoubleJump(
+                                    jumpDown, jumpWasDown, jumpReleasedThisAir, false);
+            boolean dash = sprintDown && !sprintWasDown;
+            if (jump || dash) {
+                boolean guardian = !player.onGround() && hasGuardians(player);
+                var held = player.getMainHandItem();
+                boolean firstJump = guardian && !jumpedThisAir;
+                if (jump
+                        && (firstJump
+                                || (!clawUsed
+                                        && !player.isInWater()
+                                        && held.is(SpiritWeapons.CLAW.get())))) {
                     ModNetwork.CHANNEL.sendToServer(
                             new GuardianActionPacket(GuardianActionPacket.Action.DOUBLE_JUMP));
                     player.setDeltaMovement(
                             dev.purifiedundead.combat.GuardianMotion.jump(
                                     player.getDeltaMovement(), jumpVelocity));
-                    player.fallDistance = 0.0F;
-                    jumpedThisAir = true;
+                    player.fallDistance = 0;
+                    if (firstJump) jumpedThisAir = true;
+                    else clawUsed = true;
                 }
-                if (dash) {
+                boolean firstDash = guardian && !player.isInWater() && !dashedThisAir;
+                if (dash
+                        && (firstDash
+                                || (held.is(SpiritWeapons.FIN.get())
+                                        && !player.getCooldowns().isOnCooldown(held.getItem())))) {
                     ModNetwork.CHANNEL.sendToServer(
                             new GuardianActionPacket(GuardianActionPacket.Action.AIR_DASH));
                     player.setDeltaMovement(
                             dev.purifiedundead.combat.GuardianMotion.dash(
                                     player.getDeltaMovement(), player.getYRot(), dashSpeed));
-                    dashedThisAir = true;
+                    if (firstDash) dashedThisAir = true;
                 }
             }
         }
@@ -142,6 +158,7 @@ public final class GuardianInputEvents {
         lastGripTick = -100;
         lastWallJumpTick = -100;
         previousPlayer = null;
+        clawUsed = false;
         jumpWasDown = false;
         sprintWasDown = false;
         jumpedThisAir = false;

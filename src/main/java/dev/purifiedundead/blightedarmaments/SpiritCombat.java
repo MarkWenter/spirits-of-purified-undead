@@ -75,7 +75,12 @@ public final class SpiritCombat {
         Level level = p.level();
         int power = enchantment(focus, level, Enchantments.POWER_ARROWS);
         if (power > 0) damage += .5F * (power + 1);
-        if (!hit(target, ModDamageTypes.eleineMagicOrb(level, direct, p), damage)) return false;
+        if (!hit(
+                target,
+                direct instanceof ArsenalCast
+                        ? p.damageSources().thrown(direct, p)
+                        : ModDamageTypes.eleineMagicOrb(level, direct, p),
+                damage)) return false;
         if (enchantment(focus, level, Enchantments.FLAMING_ARROWS) > 0) target.setSecondsOnFire(5);
         knock(target, p, enchantment(focus, level, Enchantments.PUNCH_ARROWS));
         return true;
@@ -104,7 +109,7 @@ public final class SpiritCombat {
                         ? ModDamageTypes.ferinAssist(p.level(), p)
                         : new DamageSource(
                                 p.damageSources().playerAttack(p).typeHolder(), flail, p);
-        float damage = SpiritConfig.FLAIL_DAMAGE;
+        float damage = flail.leader() ? ArsenalConfig.LEADER_DAMAGE : SpiritConfig.FLAIL_DAMAGE;
         damage += EnchantmentHelper.getDamageBonus(stack, v.getMobType());
         if (paired) {
             if (MemoryEffects.active(p, "ferin"))
@@ -114,6 +119,13 @@ public final class SpiritCombat {
             source = NocturneEffect.source(p, source);
         }
         if (hit(v, source, damage)) {
+            if (flail.leader())
+                v.addEffect(
+                        new net.minecraft.world.effect.MobEffectInstance(
+                                dev.purifiedundead.content.ModEffects.BLEEDING.get(),
+                                ArsenalConfig.BLEED_TICKS,
+                                ArsenalConfig.BLEED_LEVEL - 1),
+                        p);
             if (paired && HoenirCombatEvents.hasMark(p, v)) HoenirCombatEvents.consumeMark(p, v);
             knock(v, p, enchantment(stack, p.level(), Enchantments.KNOCKBACK));
             int fire = enchantment(stack, p.level(), Enchantments.FIRE_ASPECT);
