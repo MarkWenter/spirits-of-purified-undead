@@ -1,0 +1,26 @@
+{
+  "type": "purified_undead:ultimate_grid",
+  "pattern": [
+    "IS ",
+    "IC ",
+    " T "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "purified_undead:experimental_sludge"
+    },
+    "C": {
+      "item": "purified_undead:sinner_shackles"
+    },
+    "T": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "purified_undead:half_blighted_criminal",
+    "count": 1
+  }
+}

@@ -13,6 +13,14 @@ import net.minecraftforge.event.entity.player.AttackEntityEvent;
 public final class SpiritEvents {
     private SpiritEvents() {}
 
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void landing(net.minecraftforge.event.entity.living.LivingFallEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && SpiritSummons.land(p)) {
+            event.setDistance(0);
+            event.setCanceled(true);
+        }
+    }
+
     public static boolean spendWard(LivingEntity entity) {
         return !entity.level().isClientSide()
                 && entity.hasEffect(ModEffects.DISTANT_LONGING.get())

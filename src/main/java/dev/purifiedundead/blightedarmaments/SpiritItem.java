@@ -24,6 +24,9 @@ public final class SpiritItem extends Item {
         CLOUD,
         FLOWER,
         GARDEN,
+        CHIEF,
+        LEADER,
+        ORPHAN,
         SHELL
     }
 
@@ -36,8 +39,8 @@ public final class SpiritItem extends Item {
 
     private Item reference() {
         return switch (kind) {
-            case FLAIL -> Items.IRON_SWORD;
-            case RAVEN, SHELL -> Items.BOW;
+            case FLAIL, LEADER -> Items.IRON_SWORD;
+            case RAVEN, SHELL, CHIEF -> Items.BOW;
             default -> Items.AIR;
         };
     }
@@ -49,7 +52,7 @@ public final class SpiritItem extends Item {
 
     @Override
     public int getEnchantmentValue() {
-        return kind == Kind.FLAIL ? 14 : 1;
+        return kind == Kind.FLAIL || kind == Kind.LEADER ? 14 : 1;
     }
 
     @Override
@@ -79,6 +82,9 @@ public final class SpiritItem extends Item {
                     };
             boolean created =
                     switch (kind) {
+                        case CHIEF -> ArsenalCast.fireball(sp, stack);
+                        case LEADER -> SiegridFlail.cast(sp, stack);
+                        case ORPHAN -> SpiritSummons.dragon(sp);
                         case FLAIL -> SiegridFlail.cast(sp, stack);
                         case RAVEN -> SpiritSummons.raven(sp, stack);
                         case HOUND -> SpiritSummons.hound(sp);
@@ -90,7 +96,12 @@ public final class SpiritItem extends Item {
             if (!created) return InteractionResultHolder.fail(stack);
             SpiritSounds.cast(sp, kind, returning);
             spend(stack);
-            p.getCooldowns().addCooldown(this, kind == Kind.SHELL ? VOLLEY_TICKS : 4);
+            p.getCooldowns()
+                    .addCooldown(
+                            this,
+                            kind == Kind.CHIEF
+                                    ? ArsenalConfig.CHIEF_COOLDOWN
+                                    : kind == Kind.SHELL ? VOLLEY_TICKS : 4);
             p.awardStat(Stats.ITEM_USED.get(this));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());

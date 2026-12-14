@@ -62,7 +62,15 @@ public final class SlateJeiPlugin implements IModPlugin {
     }
 
     @Override
+    public void registerIngredients(mezz.jei.api.registration.IModIngredientRegistration registration) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("jeed"))
+            StatusIndex.register(registration);
+    }
+
+    @Override
     public void registerRecipes(IRecipeRegistration r) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("jeed"))
+            StatusIndex.descriptions(r);
         registered.clear();
         displayed = FoundryClientRecipes.all().stream().distinct().toList();
         for (var recipe : displayed) registered.put(recipe, recipe);

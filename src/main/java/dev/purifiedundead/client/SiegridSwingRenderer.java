@@ -34,6 +34,10 @@ final class SiegridSwingRenderer extends EntityRenderer<SiegridFlail> {
     private static final float[] SIN = new float[SAMPLES + 1], COS = new float[SAMPLES + 1];
     private final List<WeaponMesh.Face> mesh;
     private final boolean articulated;
+    private static final ResourceLocation LEADER_SKIN =
+            GuardianWaveWeapon.id("textures/effect/chief_flail.png");
+    private static final RenderType LEADER_SOLID = RenderType.entityCutoutNoCull(LEADER_SKIN);
+    private final List<WeaponMesh.Face> leader;
 
     static {
         for (int i = 0; i <= SAMPLES; i++) {
@@ -50,6 +54,10 @@ final class SiegridSwingRenderer extends EntityRenderer<SiegridFlail> {
                         ctx.getResourceManager(),
                         GuardianWaveWeapon.id("guardian_wave/siegrid_flail.json"));
         articulated = matchesLinks(mesh);
+        leader =
+                WeaponMesh.load(
+                        ctx.getResourceManager(),
+                        GuardianWaveWeapon.id("guardian_wave/chief_flail.json"));
     }
 
     // The stock mesh packs one complete alternating link in each run of 32 faces.
@@ -66,7 +74,7 @@ final class SiegridSwingRenderer extends EntityRenderer<SiegridFlail> {
 
     @Override
     public ResourceLocation getTextureLocation(SiegridFlail e) {
-        return SKIN;
+        return e.leader() ? LEADER_SKIN : SKIN;
     }
 
     @Override
@@ -81,6 +89,42 @@ final class SiegridSwingRenderer extends EntityRenderer<SiegridFlail> {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
         // Both frames use +Y as the collision radius and +X as the instantaneous tangent.
+        if (e.leader()) {
+            pose.mulPose(Axis.XP.rotationDegrees(SiegridFlail.LEADER_TILT));
+            pose.mulPose(Axis.YP.rotationDegrees(theta));
+            pose.mulPose(Axis.XP.rotationDegrees(90));
+            float unit = e.radius() / 88F;
+            pose.scale(unit, unit, unit);
+            var solid = buffers.getBuffer(LEADER_SOLID);
+            // Only the articulated middle sags. Both the pivot and the head stay on their orbit.
+            for (var face : leader) {
+                var n = face.normal();
+                for (var p : face.vertices()) {
+                    float offset = Math.max(0, Math.min(1, (p[1] - 11) / 70F));
+                    float bend = 4 * offset * (1 - offset);
+                    point(
+                            solid,
+                            pose.last(),
+                            p[0] - 3.35F * bend,
+                            p[1],
+                            p[2] - 2.7F * bend,
+                            p[3],
+                            p[4],
+                            255,
+                            n.x,
+                            n.y,
+                            n.z);
+                }
+            }
+            float k = 88 / LENGTH;
+            pose.scale(k, k, k);
+            var trace = buffers.getBuffer(STREAK);
+            float fade = Math.min(1, theta / 112F);
+            ribbon(pose.last(), trace, fade, false);
+            ribbon(pose.last(), trace, fade, true);
+            pose.popPose();
+            return;
+        }
         if (e.vertical()) {
             pose.mulPose(Axis.XP.rotationDegrees(90 - theta));
             pose.mulPose(Axis.YP.rotationDegrees(90));

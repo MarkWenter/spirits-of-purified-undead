@@ -1,0 +1,29 @@
+{
+  "type": "purified_undead:ultimate_grid",
+  "pattern": [
+    " H ",
+    "SBA",
+    " C "
+  ],
+  "key": {
+    "H": {
+      "item": "purified_undead:headless_knight"
+    },
+    "S": {
+      "item": "purified_undead:fallen_sentinel"
+    },
+    "B": {
+      "item": "purified_undead:broken_knight_sword"
+    },
+    "A": {
+      "item": "purified_undead:dark_executioner"
+    },
+    "C": {
+      "item": "purified_undead:forbidden_warrior"
+    }
+  },
+  "result": {
+    "item": "purified_undead:one_eyed_kings_shield",
+    "count": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "purified_undead:ultimate_grid",
+  "pattern": [
+    " CS",
+    "C  ",
+    "T  "
+  ],
+  "key": {
+    "C": {
+      "item": "purified_undead:sinner_shackles"
+    },
+    "S": {
+      "item": "purified_undead:guardian_siegrid"
+    },
+    "T": {
+      "item": "purified_undead:blighted_twig"
+    }
+  },
+  "result": {
+    "item": "purified_undead:guardian_chief",
+    "count": 1
+  }
+}

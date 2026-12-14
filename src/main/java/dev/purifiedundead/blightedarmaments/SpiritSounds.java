@@ -11,7 +11,9 @@ public final class SpiritSounds {
 
     static void cast(Player player, SpiritItem.Kind kind, boolean returning) {
         switch (kind) {
-            case FLAIL -> {
+            case CHIEF -> play(player, SoundEvents.BLAZE_SHOOT, .8F, .58F);
+            case ORPHAN -> play(player, SoundEvents.ENDER_DRAGON_GROWL, .48F, 1.28F);
+            case FLAIL, LEADER -> {
                 play(player, SoundEvents.CHAIN_PLACE, .85F, .82F);
                 play(player, SoundEvents.PLAYER_ATTACK_SWEEP, .48F, .83F);
             }

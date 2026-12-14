@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MCM",
+    "CYC",
+    "MCM"
+  ],
+  "key": {
+    "M": {
+      "item": "purified_undead:blighted_meat"
+    },
+    "C": {
+      "item": "purified_undead:candle_stub"
+    },
+    "Y": {
+      "item": "purified_undead:cliff_village_youth"
+    }
+  },
+  "result": {
+    "item": "purified_undead:cliff_village_chief",
+    "count": 1
+  }
+}
