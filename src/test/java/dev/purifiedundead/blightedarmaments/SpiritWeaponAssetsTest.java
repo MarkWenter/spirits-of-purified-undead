@@ -327,4 +327,43 @@ class SpiritWeaponAssetsTest {
     private static double coordinate(JsonObject part, String field, int axis) {
         return part.getAsJsonArray(field).get(axis).getAsDouble();
     }
+
+    @Test
+    void chiefPounceAndLandingUseTheSameSkeleton() throws IOException {
+        var skeleton =
+                json(ASSETS.resolve("geo/cliff_chief.geo.json"))
+                        .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+        var names = new HashSet<String>();
+        for (var bone : skeleton.getAsJsonArray("bones"))
+            assertTrue(names.add(bone.getAsJsonObject().get("name").getAsString()));
+        var clips =
+                json(ASSETS.resolve("animations/cliff_chief.animation.json"))
+                        .getAsJsonObject("animations");
+        for (var action : List.of("leap", "slam")) {
+            var clip = clips.getAsJsonObject("animation.cliff_chief." + action);
+            assertTrue(clip.get("animation_length").getAsDouble() > 0);
+            var animated = clip.getAsJsonObject("bones").keySet();
+            assertTrue(names.containsAll(animated));
+            assertTrue(animated.containsAll(List.of("head", "chest", "left_hand", "right_hand")));
+        }
+        assertTrue(clips.getAsJsonObject("animation.cliff_chief.slam")
+                .get("animation_length").getAsDouble() <= 0.5);
+    }
+
+    @Test
+    void fogPetalsAndEruptionHaveCompleteHorizontalFrames() throws IOException {
+        for (var strip : Map.of("wither_petals", 9, "spore_veil", 3, "chief_eruption", 2).entrySet()) {
+            var image = ImageIO.read(ASSETS.resolve("textures/effect/" + strip.getKey() + ".png").toFile());
+            int count = strip.getValue();
+            assertEquals(0, image.getWidth() % count);
+            int w = image.getWidth() / count;
+            for (int frame = 0; frame < count; frame++) {
+                int visible = 0;
+                for (int x = frame * w; x < (frame + 1) * w; x++)
+                    for (int y = 0; y < image.getHeight(); y++)
+                        if ((image.getRGB(x, y) >>> 24) > 32) visible++;
+                assertTrue(visible > 0 && visible < w * image.getHeight(), strip.getKey());
+            }
+        }
+    }
 }

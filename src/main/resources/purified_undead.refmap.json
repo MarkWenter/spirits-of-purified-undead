@@ -71,6 +71,9 @@
       "getRenderType": "m_7225_(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;",
       "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;": "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;m_5478_(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;"
     },
+    "dev/purifiedundead/mixin/FinSurgePoseMixin": {
+      "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V": "m_7523_(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V"
+    },
     "dev/purifiedundead/mixin/BlightedLayerSkinMixin": {
       "coloredCutoutModelCopyLayerRender": "m_117359_(Lnet/minecraft/client/model/EntityModel;Lnet/minecraft/client/model/EntityModel;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFFFFF)V"
     },
@@ -161,6 +164,9 @@
       "dev/purifiedundead/mixin/BlightedSkinMixin": {
         "getRenderType": "m_7225_(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;",
         "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;": "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;m_5478_(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;"
+      },
+      "dev/purifiedundead/mixin/FinSurgePoseMixin": {
+        "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V": "m_7523_(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V"
       },
       "dev/purifiedundead/mixin/BlightedLayerSkinMixin": {
         "coloredCutoutModelCopyLayerRender": "m_117359_(Lnet/minecraft/client/model/EntityModel;Lnet/minecraft/client/model/EntityModel;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFFFFF)V"

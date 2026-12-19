@@ -125,7 +125,7 @@ public final class PhantomStrike extends SpiritEntity {
     private void hit(LivingEntity target, float base) {
         if (base <= 0) return;
         float damage = base + EnchantmentHelper.getDamageBonus(focus, target.getMobType());
-        SpiritCombat.hit(target, source, damage);
+        SpiritCombat.meleeHit(target, source, damage);
     }
 
     private void sweep() {
@@ -144,7 +144,7 @@ public final class PhantomStrike extends SpiritEntity {
         for (var v :
                 level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(size()))) {
             if (v.getBoundingBox().distanceToSqr(position()) <= size() * size()
-                    && SpiritCombat.canHit(caster, v)) SpiritCombat.hit(v, source, SUBJECT_DAMAGE);
+                    && SpiritCombat.canHit(caster, v)) SpiritCombat.meleeHit(v, source, SUBJECT_DAMAGE);
         }
     }
 

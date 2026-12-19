@@ -32,6 +32,7 @@ public final class ArsenalConfig {
     public static final int KING_DAMAGE = V.integer("kingDamage", 14, 5, 256);
     public static final float KING_SPEED = V.decimal("kingSpeed", 1.1F, 0.1F, 16F);
     public static final int KING_DURABILITY = V.integer("kingDurability", 2031, 1, 1000000);
+    public static final int KING_WINDUP = V.integer("kingWindup", 4, 0, 10);
     public static final float KING_DESCENT = V.decimal("kingDescent", 1.9F, 0.1F, 3.8F);
     public static final float KING_RADIUS = V.decimal("kingRadius", 3.0F, 3F, 16F);
     public static final float KING_MAX_RADIUS = V.decimal("kingMaxRadius", 14.0F, 3F, 32F);

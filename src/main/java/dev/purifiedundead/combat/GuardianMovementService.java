@@ -114,16 +114,16 @@ public final class GuardianMovementService {
                                     PurifiedUndeadConfig.VALUES.guardianDoubleJumpVelocity)));
             player.fallDistance = 0;
         } else if (action == GuardianActionPacket.Action.AIR_DASH) {
-            if (equipped && !player.isInWater() && !state.dashed) state.dashed = true;
+            boolean firstDash = equipped && !player.isInWater() && !state.dashed;
+            if (firstDash) state.dashed = true;
             else if (!(blade(player, action)
                     && (air || player.isInWater())
                     && ArsenalCast.trail(player, true))) return false;
+            double speed = PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.guardianAirDashSpeed);
             player.setDeltaMovement(
-                    GuardianMotion.dash(
-                            player.getDeltaMovement(),
-                            player.getYRot(),
-                            PurifiedUndeadConfig.get(
-                                    PurifiedUndeadConfig.VALUES.guardianAirDashSpeed)));
+                    firstDash
+                            ? GuardianMotion.dash(player.getDeltaMovement(), player.getYRot(), speed)
+                            : GuardianMotion.surge(player.getXRot(), player.getYRot(), speed));
         } else return false;
         // Normal keyboard input is already predicted by the client.
         player.hasImpulse = true;

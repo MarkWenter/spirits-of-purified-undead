@@ -65,7 +65,7 @@ public final class SpiritConfig {
     public static final int PETAL_INTERVAL = ARMORY.integer("petalInterval", 20, 1, 600);
     public static final int SENTINEL_DURABILITY =
             ARMORY.integer("sentinelDurability", 250, 1, 1000000);
-    public static final int SENTINEL_CHARGE = ARMORY.integer("sentinelCharge", 16, 1, 1200);
+    public static final int SENTINEL_CHARGE = readyTicks("sentinelCharge");
     public static final float SENTINEL_RANGE = ARMORY.decimal("sentinelRange", 10.0F, 1F, 48F);
     public static final float SENTINEL_DAMAGE = ARMORY.decimal("sentinelDamage", 6.0F, 0F, 1024F);
     public static final int SUBJECT_DURABILITY =
@@ -74,9 +74,16 @@ public final class SpiritConfig {
     public static final float SUBJECT_DAMAGE = ARMORY.decimal("subjectDamage", 5.0F, 0F, 1024F);
     public static final int EXECUTIONER_DURABILITY =
             ARMORY.integer("executionerDurability", 250, 1, 1000000);
-    public static final int EXECUTIONER_CHARGE = ARMORY.integer("executionerCharge", 16, 1, 1200);
+    public static final int EXECUTIONER_CHARGE = readyTicks("executionerCharge");
     public static final float EXECUTIONER_RANGE =
             ARMORY.decimal("executionerRange", 16.0F, 1F, 48F);
     public static final float EXECUTIONER_DAMAGE =
             ARMORY.decimal("executionerDamage", 9.0F, 0F, 1024F);
+
+    // SPEAR reaches full extension in ten ticks. Migrate the old generated
+    // sixteen-tick defaults, preserving custom timings and explicit new values.
+    private static int readyTicks(String key) {
+        int ticks = ARMORY.integer(key, 9, 1, 1200);
+        return ticks == 16 && ARMORY.integer("chargeTimingVersion", 1, 1, 2) == 1 ? 9 : ticks;
+    }
 }

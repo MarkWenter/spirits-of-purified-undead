@@ -37,11 +37,7 @@ final class SpiritRenderers {
         e.registerEntityRenderer(SpiritWeapons.CAST.get(), CastRenderer::new);
         e.registerEntityRenderer(SpiritWeapons.MIST.get(), MistRenderer::new);
         e.registerEntityRenderer(SpiritWeapons.FLAIL.get(), SiegridSwingRenderer::new);
-        e.registerEntityRenderer(
-                SpiritWeapons.CLOUD.get(),
-                ctx ->
-                        new SpiritEffectRenderer<>(
-                                ctx, "rose_wind", "fused_mist", "distant_garden"));
+        e.registerEntityRenderer(SpiritWeapons.CLOUD.get(), BloomRenderer::new);
         e.registerEntityRenderer(
                 SpiritWeapons.STRIKE.get(),
                 ctx -> new SpiritEffectRenderer<>(ctx, "spiral_sword", "shade_axe", "vat_wave"));
@@ -98,8 +94,8 @@ final class SpiritRenderers {
         @Override
         protected void applyRotations(T pet, PoseStack pose, float age, float yaw, float partial) {
             // GeckoLib derives body yaw from living entities only.
-            if (pet instanceof RotDragon) yaw = pet.getYRot();
-            if (pet instanceof MerchantRaven raven) yaw = raven.renderHeading(partial);
+            if (pet instanceof RotDragon || pet instanceof ArsenalCast) yaw = pet.getYRot();
+            if (pet instanceof SpiritCompanion companion) yaw = companion.renderHeading(partial);
             super.applyRotations(pet, pose, age, yaw, partial);
         }
     }
@@ -107,15 +103,56 @@ final class SpiritRenderers {
     private static final class CastRenderer extends EntityRenderer<ArsenalCast> {
         private static final ResourceLocation RING = id("textures/effect/king_impact.png");
         private static final RenderType SEISMIC = RenderType.entityTranslucentEmissive(RING);
-        private static final ResourceLocation FIN = id("textures/effect/fin_arc.png"),
+
+        private static final ResourceLocation FIN = id("textures/entity/ferin_slash_white.png"),
                 CLAW = id("textures/effect/talon_arc.png"),
-                FIRE = id("textures/effect/chief_flame.png");
-        private static final RenderType EDGE = RenderType.entityTranslucentEmissive(FIN),
-                TALON = RenderType.entityTranslucentEmissive(CLAW),
-                FLAME = RenderType.entityTranslucentEmissive(FIRE);
+                CHIEF = id("textures/entity/cliff_chief.png");
+        private static final RenderType TALON = RenderType.entityTranslucentEmissive(CLAW),
+                ERUPTION =
+                        RenderType.entityTranslucentEmissive(
+                                id("textures/effect/chief_eruption.png"));
+        private final Pet<ArsenalCast> chief;
 
         CastRenderer(EntityRendererProvider.Context ctx) {
             super(ctx);
+            chief = new Pet<>(ctx, "cliff_chief", 0);
+        }
+
+        private void pounce(
+                ArsenalCast e,
+                float partial,
+                PoseStack pose,
+                MultiBufferSource buffers,
+                int light) {
+            boolean grounded = e.form() == ArsenalCast.LANDED;
+            pose.pushPose();
+            if (!grounded)
+                pose.translate(0, -Math.min(1.07, .28 + (e.tickCount + partial) * .2), 0);
+            pose.scale(1.12F, 1.12F, 1.12F);
+            chief.render(e, e.getYRot(), partial, pose, buffers, light);
+            pose.popPose();
+            if (!grounded) return;
+            var out = buffers.getBuffer(ERUPTION);
+            for (int i = 0; i < 15; i++) {
+                float t = (e.landedTicks() + partial - (i % 3) * .6F) / 8;
+                if (t <= 0 || t >= 1) continue;
+                float grow = Math.min(1, t * 3.5F);
+                float height = (1.48F + (i * 7 % 5) * .43F) * grow;
+                pose.pushPose();
+                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(i * 24 + 13));
+                pose.translate(0, .04, 1.1 + t * .95);
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(21 + 8 * (i % 4)));
+                pose.translate(0, height * .5, 0);
+                ShellRenderer.quad(
+                        out,
+                        pose.last(),
+                        height * .57F,
+                        height,
+                        i % 3 == 1 ? 1 : 0,
+                        2,
+                        (int) (245 * (1 - t * t)));
+                pose.popPose();
+            }
         }
 
         @Override
@@ -124,7 +161,7 @@ final class SpiritRenderers {
                     ? RING
                     : e.form() == ArsenalCast.FIN
                             ? FIN
-                            : e.form() == ArsenalCast.CLAW ? CLAW : FIRE;
+                            : e.form() == ArsenalCast.CLAW ? CLAW : CHIEF;
         }
 
         @Override
@@ -135,7 +172,7 @@ final class SpiritRenderers {
                 PoseStack pose,
                 MultiBufferSource buffers,
                 int light) {
-            var camera = entityRenderDispatcher.cameraOrientation();
+
             pose.pushPose();
             if (e.form() == ArsenalCast.IMPACT) {
                 var q = buffers.getBuffer(SEISMIC);
@@ -151,26 +188,116 @@ final class SpiritRenderers {
                     pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(k == 0 ? 0 : 24));
                     ShellRenderer.quad(q, pose.last(), d, d, 0, 1, a);
                 }
-            } else if (e.form() == ArsenalCast.FIRE) {
-                var q = buffers.getBuffer(FLAME);
-                pose.mulPose(camera);
-                float size = 2.35F + .11F * (float) Math.sin((e.tickCount + partial) * 1.6);
-                // Orient the tail against screen-space travel.
-                var v =
-                        new org.joml.Vector3f(
-                                (float) (e.getX() - e.xo),
-                                (float) (e.getY() - e.yo),
-                                (float) (e.getZ() - e.zo));
-                camera.transformInverse(v);
-                pose.mulPose(com.mojang.math.Axis.ZP.rotation((float) Math.atan2(v.y, v.x)));
-                pose.translate(-.22, 0, 0);
-                ShellRenderer.quad(q, pose.last(), size, size, 0, 1, 255);
-            } else {
-                if (e.form() == ArsenalCast.FIN || e.form() == ArsenalCast.CLAW)
-                    AirSlashRenderer.draw(
-                            e, partial, pose, buffers, e.form() == ArsenalCast.FIN ? EDGE : TALON);
+            } else if (e.form() == ArsenalCast.FIRE || e.form() == ArsenalCast.LANDED) {
+                pounce(e, partial, pose, buffers, light);
+            } else if (e.form() == ArsenalCast.FIN || e.form() == ArsenalCast.CLAW) {
+                AirSlashRenderer.draw(e, partial, pose, buffers, TALON);
             }
             pose.popPose();
+        }
+    }
+
+    private static final class BloomRenderer extends EntityRenderer<SporeCloud> {
+        private static final ResourceLocation VEIL = id("textures/effect/spore_veil.png");
+        private static final RenderType FOG = RenderType.entityTranslucentEmissive(VEIL);
+        private static final RenderType PETALS =
+                RenderType.entityTranslucentEmissive(id("textures/effect/wither_petals.png"));
+
+        BloomRenderer(EntityRendererProvider.Context context) {
+            super(context);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(SporeCloud e) {
+            return VEIL;
+        }
+
+        @Override
+        public boolean shouldRender(
+                SporeCloud e,
+                net.minecraft.client.renderer.culling.Frustum f,
+                double x,
+                double y,
+                double z) {
+            return e.distanceToSqr(x, y, z) < 64 * 64
+                    && f.isVisible(e.getBoundingBox().inflate(e.side() * .63, 3.3, e.side() * .63));
+        }
+
+        @Override
+        public void render(
+                SporeCloud e,
+                float yaw,
+                float partial,
+                PoseStack pose,
+                MultiBufferSource buffers,
+                int light) {
+            int form = e.form();
+            float t = e.elapsed(partial);
+            float fade = Math.min(1, t / 5);
+            float r = e.side() * .5F;
+            boolean garden = form == SporeCloud.GARDEN;
+            if (form != SporeCloud.FLOWER) {
+                var out = buffers.getBuffer(FOG);
+                int tint = form == SporeCloud.SPORE ? 0 : garden ? 2 : 1;
+                float facing = 180 - entityRenderDispatcher.camera.getYRot();
+                for (int i = 0; i < 24; i++) {
+                    double phase = t * .041 + i * 2.399;
+                    double x = (i % 5 - 2) * .37 + .105 * Math.cos(phase);
+                    double z = ((i / 5 + 2 * (i % 5)) % 5 - 2) * .37 + .105 * Math.sin(phase);
+                    pose.pushPose();
+                    pose.translate(x * r, .69 + .27 * (i % 3) + .21 * Math.sin(phase * .83), z * r);
+                    pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(facing));
+                    pose.mulPose(
+                            com.mojang.math.Axis.XP.rotationDegrees(
+                                    entityRenderDispatcher.camera.getXRot() * .54F));
+                    ShellRenderer.quad(
+                            out,
+                            pose.last(),
+                            r * (.94F + .16F * (i % 3)),
+                            1.74F + .34F * (i % 3),
+                            tint,
+                            3,
+                            (int) (fade * (169 + 35 * Math.cos(phase))));
+                    pose.popPose();
+                }
+            }
+            if (form == SporeCloud.SPORE) return;
+            var out = buffers.getBuffer(PETALS);
+            int count = garden ? 104 : 76;
+            if (e.distanceToSqr(entityRenderDispatcher.camera.getPosition()) > 24 * 24) count /= 2;
+            // Stagger the ascent, spin each folded petal, and leave gaps between gusts.
+            for (int i = 0; i < count; i++) {
+                int lane = i % 4;
+                double age = (t * (.017 + .002 * lane) + i * .618034) % 1;
+                double angle =
+                        lane * 1.570796 + age * 4.6 + t * .098 + .43 * Math.sin(i * 3.23 + t * .08);
+                double pulse = Math.sin(age * Math.PI);
+                double radial =
+                        (.40 + .1 * lane + .23 * age + .11 * Math.cos(3 * angle + i * 1.3)) * r;
+                pose.pushPose();
+                pose.translate(
+                        Math.cos(angle) * radial,
+                        .12 + age * (1.92 + .25 * lane) + .105 * Math.cos(angle * 2),
+                        Math.sin(angle) * radial);
+                pose.mulPose(entityRenderDispatcher.cameraOrientation());
+                pose.mulPose(com.mojang.math.Axis.ZP.rotation((float) (angle + i * 2.3)));
+                pose.mulPose(
+                        com.mojang.math.Axis.YP.rotation((float) (1.21 * Math.sin(angle * 1.6))));
+                int band =
+                        garden
+                                ? (i % 4 == 0 ? 1 : 2)
+                                : form == SporeCloud.FUSION ? (i % 4 == 0 ? 0 : 1) : 0;
+                float size = (.20F + .057F * (i % 5)) * (garden ? 1.17F : 1);
+                ShellRenderer.quad(
+                        out,
+                        pose.last(),
+                        size,
+                        size,
+                        3 * band + i % 3,
+                        9,
+                        (int) (fade * 234 * Math.min(1, pulse * 3)));
+                pose.popPose();
+            }
         }
     }
 

@@ -8,7 +8,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +25,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Comparator;
 
-public final class MerchantRaven extends SpiritEntity implements GeoEntity {
+public final class MerchantRaven extends SpiritCompanion implements GeoEntity {
     private static final RawAnimation IDLE =
             RawAnimation.begin().thenLoop("animation.merchant_raven.idle");
     private static final RawAnimation FLY =
@@ -46,11 +45,6 @@ public final class MerchantRaven extends SpiritEntity implements GeoEntity {
     private Vec3 velocity = Vec3.ZERO;
     private int lookTicks;
     private float attackYaw;
-    private int lerpSteps;
-    private Vec3 packetPosition = Vec3.ZERO;
-    private float previousHeading;
-    private float heading;
-    private boolean headingReady;
     ItemStack bell = ItemStack.EMPTY;
     private int cooldown;
     private LivingEntity aim;
@@ -112,40 +106,6 @@ public final class MerchantRaven extends SpiritEntity implements GeoEntity {
         boolean moving = velocity.lengthSqr() > (flying ? .0016 : .0064);
         if (moving != flying) entityData.set(FLYING, moving);
         previous = here;
-    }
-
-    // Base Entity applies remote updates immediately. Interpolate the latest packet instead.
-    @Override
-    public void lerpTo(
-            double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
-        if (!level().isClientSide() || distanceToSqr(x, y, z) > 64 || teleport) {
-            lerpSteps = 0;
-            headingReady = false;
-            super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
-            return;
-        }
-        // Position-only packets reuse the entity yaw. Keep that value authoritative
-        // and ease only the rendered heading, or the next packet cuts a turn short.
-        setYRot(yaw);
-        if (x != getX() || y != getY() || z != getZ()) {
-            packetPosition = new Vec3(x, y, z);
-            lerpSteps = Mth.clamp(steps, 1, 3);
-        }
-    }
-
-    private void interpolate() {
-        if (lerpSteps > 0) setPos(position().lerp(packetPosition, 1D / lerpSteps--));
-        previousHeading = headingReady ? heading : getYRot();
-        heading = Mth.rotLerp(.55F, previousHeading, getYRot());
-        headingReady = true;
-    }
-
-    public float renderHeading(float partial) {
-        return headingReady ? Mth.rotLerp(partial, previousHeading, heading) : getYRot();
-    }
-
-    private void face(float heading) {
-        setYRot(getYRot() + Mth.clamp(Mth.wrapDegrees(heading - getYRot()), -45F, 45F));
     }
 
     @Override

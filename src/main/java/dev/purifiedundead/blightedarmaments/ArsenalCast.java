@@ -22,9 +22,44 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import java.util.HashSet;
 
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.Animation;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
 /** Owner-following cut or ballistic projectile. Client poses never decide hits. */
-public final class ArsenalCast extends SpiritEntity {
-    public static final int FIN = 1, CLAW = 2, FIRE = 3, IMPACT = 4;
+public final class ArsenalCast extends SpiritEntity implements GeoEntity {
+    private static final RawAnimation LEAP =
+            RawAnimation.begin().thenPlayAndHold("animation.cliff_chief.leap");
+    private static final RawAnimation SLAM =
+            RawAnimation.begin().thenPlayAndHold("animation.cliff_chief.slam");
+    private AnimatableInstanceCache cache;
+    private int landedTicks;
+
+    public int landedTicks() {
+        return landedTicks;
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        if (cache == null) cache = GeckoLibUtil.createInstanceCache(this);
+        return cache;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(
+                new AnimationController<ArsenalCast>(
+                        this,
+                        "pounce",
+                        0,
+                        state -> state.setAndContinue(form() == LANDED ? SLAM : LEAP)));
+    }
+
+    public static final int FIN = 1, CLAW = 2, FIRE = 3, IMPACT = 4, LANDED = 5;
     private static final EntityDataAccessor<Float> RADIUS =
             SynchedEntityData.defineId(ArsenalCast.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> FORM =
@@ -64,6 +99,22 @@ public final class ArsenalCast extends SpiritEntity {
         return entityData.get(LIFE);
     }
 
+    private static final java.util.Map<Entity, java.lang.ref.WeakReference<ArsenalCast>>
+            CLIENT_SPINS = new java.util.WeakHashMap<>();
+
+    public static ArsenalCast clientSpin(Entity player) {
+        if (!player.level().isClientSide() || CLIENT_SPINS.isEmpty()) return null;
+        var ref = CLIENT_SPINS.get(player);
+        if (ref == null) return null;
+        var spin = ref.get();
+        if (spin != null
+                && !spin.isRemoved()
+                && spin.level() == player.level()
+                && spin.tickCount < spin.life()) return spin;
+        CLIENT_SPINS.remove(player);
+        return null;
+    }
+
     public Entity owner() {
         return level().getEntity(entityData.get(OWNER));
     }
@@ -74,6 +125,7 @@ public final class ArsenalCast extends SpiritEntity {
         e.caster = p;
         e.focus = stack.copy();
         e.setYRot(p.getYRot());
+        if (form == FIN) e.setXRot(p.getXRot());
         e.entityData.set(FORM, form);
         e.entityData.set(LIFE, life);
         e.entityData.set(OWNER, p.getId());
@@ -86,7 +138,8 @@ public final class ArsenalCast extends SpiritEntity {
         var e = create(p, fin ? FIN : CLAW, fin ? FIN_TRAIL : CLAW_TRAIL, stack);
         if (e == null || !p.serverLevel().addFreshEntity(e)) return false;
         if (fin) p.getCooldowns().addCooldown(stack.getItem(), FIN_COOLDOWN);
-        SpiritSounds.play(p, SoundEvents.PLAYER_ATTACK_SWEEP, .86F, fin ? 1.4F : .87F);
+        if (fin) SpiritSounds.play(p, SoundEvents.TRIDENT_RIPTIDE_3, 1, .98F);
+        else SpiritSounds.play(p, SoundEvents.PLAYER_ATTACK_SWEEP, .86F, .87F);
         p.awardStat(Stats.ITEM_USED.get(stack.getItem()));
         return true;
     }
@@ -116,21 +169,39 @@ public final class ArsenalCast extends SpiritEntity {
         var p = owner();
         if (p == null || p.distanceToSqr(this) > 144) return;
         boolean fin = form() == FIN;
+        if (fin && clientSpin(p) != this)
+            CLIENT_SPINS.put(p, new java.lang.ref.WeakReference<>(this));
         double yaw = Math.toRadians(getYRot()), c = Math.cos(yaw), s = Math.sin(yaw);
         for (int sign = -1; sign <= 1; sign += 2) {
+            if (fin) {
+                double angle = tickCount * 1.13;
+                double y = sign * Math.sin(angle);
+                double x = sign * Math.cos(angle);
+                Vec3 offset =
+                        new Vec3(x, y, .54)
+                                .xRot(-getXRot() * ((float) Math.PI / 180))
+                                .yRot((float) -yaw);
+                var location = p.position().add(0, p.getBbHeight() * .55, 0).add(offset);
+                level().addParticle(
+                                p.isInWater() ? ParticleTypes.BUBBLE : FOAM,
+                                location.x,
+                                location.y,
+                                location.z,
+                                offset.x * .11,
+                                offset.y * .11,
+                                offset.z * .11);
+                continue;
+            }
             double side = sign * (.65 + random.nextDouble() * .43);
-            double front = fin ? .47 + random.nextDouble() * .37 : random.nextDouble() - .5;
-            double dy =
-                    fin
-                            ? p.getBbHeight() * .56 + side * ((tickCount & 1) * 2 - 1) * .81
-                            : .23 + 1.37 * tickCount / life();
+            double front = random.nextDouble() - .5;
+            double dy = .23 + 1.37 * tickCount / life();
             level().addParticle(
-                            fin ? (p.isInWater() ? ParticleTypes.BUBBLE : FOAM) : CINDER,
+                            CINDER,
                             p.getX() + c * side - s * front,
                             p.getY() + dy,
                             p.getZ() + s * side + c * front,
                             c * side * .038 + s * .056,
-                            fin ? .026 : .14,
+                            .14,
                             s * side * .038 - c * .056);
         }
     }
@@ -181,6 +252,25 @@ public final class ArsenalCast extends SpiritEntity {
     public void tick() {
         super.tick();
         if (isRemoved()) return;
+        if (form() == LANDED) {
+            ++landedTicks;
+            if (!level().isClientSide() && landedTicks >= 10) discard();
+            else if (level().isClientSide() && landedTicks <= 4) {
+                for (int i = 0; i < 10; i++) {
+                    double a = i * Math.PI / 5 + landedTicks * .41;
+                    double dx = Math.cos(a), dz = Math.sin(a);
+                    level().addParticle(
+                                    i % 3 == 0 ? ParticleTypes.FLAME : CINDER,
+                                    getX() + dx * 1.25,
+                                    getY() + .12,
+                                    getZ() + dz * 1.25,
+                                    dx * .19,
+                                    .18 + random.nextDouble() * .4,
+                                    dz * .19);
+                }
+            }
+            return;
+        }
         if (level().isClientSide()) {
             if (form() == FIN || form() == CLAW) {
                 flecks();
@@ -223,7 +313,7 @@ public final class ArsenalCast extends SpiritEntity {
         setPos(end);
         boolean fin = form() == FIN;
         double width = fin ? 1.03 : 1.46;
-        if (fin) end = end.add(Vec3.directionFromRotation(0, getYRot()).scale(.82));
+        if (fin) end = end.add(Vec3.directionFromRotation(getXRot(), getYRot()).scale(.82));
         for (var target :
                 level().getEntitiesOfClass(
                                 LivingEntity.class,
@@ -268,6 +358,7 @@ public final class ArsenalCast extends SpiritEntity {
         Vec3 at = hit.getLocation();
         boolean impact = hit.getType() != HitResult.Type.MISS;
         double distance = start.distanceToSqr(at);
+        double floor = at.y;
         for (var v :
                 level().getEntitiesOfClass(
                                 LivingEntity.class,
@@ -277,6 +368,7 @@ public final class ArsenalCast extends SpiritEntity {
             var point = box.contains(start) ? start : box.clip(start, at).orElse(null);
             if (point != null && point.distanceToSqr(start) <= distance) {
                 at = point;
+                floor = Math.max(v.getY(), at.y - 1.5);
                 distance = start.distanceToSqr(at);
                 impact = true;
             }
@@ -295,16 +387,16 @@ public final class ArsenalCast extends SpiritEntity {
             SpiritCombat.bowHit(caster, this, v, focus, CHIEF_DAMAGE);
         var w = caster.serverLevel();
         w.sendParticles(
-                ParticleTypes.FLAME, getX(), getY() + .25, getZ(), 68, r * .48, .45, r * .48, .12);
+                ParticleTypes.FLAME, getX(), floor + .25, getZ(), 22, r * .4, .33, r * .4, .1);
         w.sendParticles(
                 ParticleTypes.EXPLOSION,
                 getX(),
-                getY() + .4,
+                floor + .25,
                 getZ(),
-                8,
-                r * .38,
-                .35,
-                r * .38,
+                3,
+                r * .33,
+                .28,
+                r * .33,
                 .01);
         w.playSound(
                 null,
@@ -313,7 +405,9 @@ public final class ArsenalCast extends SpiritEntity {
                 net.minecraft.sounds.SoundSource.PLAYERS,
                 1,
                 .78F);
-        discard();
+        // Contact has already dealt its one hit. The pose and spray can now finish.
+        setPos(at.x, floor, at.z);
+        entityData.set(FORM, LANDED);
     }
 
     static boolean strike(
@@ -326,7 +420,7 @@ public final class ArsenalCast extends SpiritEntity {
             DamageSource src) {
 
         amount += EnchantmentHelper.getDamageBonus(weapon, v.getMobType());
-        if (!SpiritCombat.hit(v, src, amount)) return false;
+        if (!SpiritCombat.meleeHit(v, src, amount)) return false;
         int fire =
                 weapon.getEnchantmentLevel(
                         net.minecraft.world.item.enchantment.Enchantments.FIRE_ASPECT);

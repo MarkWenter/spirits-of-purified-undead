@@ -118,7 +118,7 @@ public final class SpiritCombat {
             damage = NocturneEffect.damage(p, damage) * critical;
             source = NocturneEffect.source(p, source);
         }
-        if (hit(v, source, damage)) {
+        if (meleeHit(v, source, damage)) {
             if (flail.leader())
                 v.addEffect(
                         new net.minecraft.world.effect.MobEffectInstance(
@@ -135,6 +135,28 @@ public final class SpiritCombat {
                 v.addEffect(
                         new net.minecraft.world.effect.MobEffectInstance(
                                 net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 25, 3));
+        }
+    }
+
+    // Scope the opt-in to this exact server hit. In particular the paired flail can
+    // share a damage type with Ferin's own slashes, which must not start a combo.
+    private record Strike(LivingEntity victim, DamageSource source) {}
+
+    private static final ThreadLocal<Strike> STRIKE = new ThreadLocal<>();
+
+    public static boolean isWeaponStrike(LivingEntity victim, DamageSource source) {
+        Strike current = STRIKE.get();
+        return current != null && current.victim == victim && current.source == source;
+    }
+
+    static boolean meleeHit(LivingEntity victim, DamageSource source, float amount) {
+        Strike previous = STRIKE.get();
+        STRIKE.set(new Strike(victim, source));
+        try {
+            return hit(victim, source, amount);
+        } finally {
+            if (previous == null) STRIKE.remove();
+            else STRIKE.set(previous);
         }
     }
 

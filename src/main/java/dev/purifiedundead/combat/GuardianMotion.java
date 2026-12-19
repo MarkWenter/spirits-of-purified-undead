@@ -2,7 +2,7 @@ package dev.purifiedundead.combat;
 
 import net.minecraft.world.phys.Vec3;
 
-/** Identical prediction/server arithmetic. Looking vertically still dashes along the facing yaw. */
+/** Identical prediction/server arithmetic. Only the fin follows pitch. */
 public final class GuardianMotion {
     private GuardianMotion() {}
 
@@ -23,5 +23,9 @@ public final class GuardianMotion {
         double angle = Math.toRadians(yaw);
         return new Vec3(
                 -Math.sin(angle) * speed, Math.max(0.08D, current.y), Math.cos(angle) * speed);
+    }
+
+    public static Vec3 surge(float pitch, float yaw, double speed) {
+        return Vec3.directionFromRotation(pitch, yaw).scale(Math.min(3.0, speed * 2.0));
     }
 }

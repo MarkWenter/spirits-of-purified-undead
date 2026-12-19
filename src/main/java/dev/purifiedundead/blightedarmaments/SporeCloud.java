@@ -6,7 +6,6 @@ import dev.purifiedundead.content.ModEffects;
 import dev.purifiedundead.combat.ModDamageTypes;
 import java.util.*;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -28,13 +27,13 @@ public final class SporeCloud extends SpiritEntity {
     private static final EntityDataAccessor<Long> START =
             SynchedEntityData.defineId(SporeCloud.class, EntityDataSerializers.LONG);
     private static final DustParticleOptions GREEN =
-            new DustParticleOptions(new Vector3f(.61F, .70F, .23F), 1.15F);
+            new DustParticleOptions(new Vector3f(.61F, .70F, .23F), .67F);
     private static final DustParticleOptions DUSK =
-            new DustParticleOptions(new Vector3f(.41F, .25F, .52F), .95F);
+            new DustParticleOptions(new Vector3f(.41F, .25F, .52F), .61F);
     private static final DustParticleOptions ROSE =
-            new DustParticleOptions(new Vector3f(.71F, .13F, .25F), 1.12F);
+            new DustParticleOptions(new Vector3f(.71F, .13F, .25F), .63F);
     private static final DustParticleOptions GOLD =
-            new DustParticleOptions(new Vector3f(1F, .74F, .43F), .92F);
+            new DustParticleOptions(new Vector3f(1F, .74F, .43F), .68F);
 
     // Server thread only. No entity lookup on ordinary damage, no world scan when a garden exists.
     private static final Map<Level, Set<SporeCloud>> GARDENS = new IdentityHashMap<>();
@@ -284,37 +283,23 @@ public final class SporeCloud extends SpiritEntity {
     }
 
     private void particles(int form) {
-        int side = side();
-        for (int i = 0; i < Math.min(15, side * 2); i++) {
-            double x = getX() + (random.nextDouble() - .5) * side;
-            double z = getZ() + (random.nextDouble() - .5) * side;
-            if (i % 3 == 0 && form != FLOWER) {
-                level().addParticle(
-                                i % 6 == 0 ? ParticleTypes.SNEEZE : ParticleTypes.CLOUD,
-                                x,
-                                getY() + .1 + random.nextDouble() * .7,
-                                z,
-                                (random.nextDouble() - .5) * .018,
-                                .012,
-                                (random.nextDouble() - .5) * .018);
-            } else {
-                level().addParticle(
-                                form == GARDEN && i % 4 == 0
-                                        ? GOLD
-                                        : form != SPORE && i % 2 == 0
-                                                ? ROSE
-                                                : form == FLOWER || i % 5 == 0
-                                                        ? DUSK
-                                                        : i % 4 == 0
-                                                                ? ParticleTypes.SPORE_BLOSSOM_AIR
-                                                                : GREEN,
-                                x,
-                                getY() + random.nextDouble() * 1.8,
-                                z,
-                                0,
-                                .014,
-                                0);
-            }
+        if ((tickCount & 1) != 0) return;
+        for (int i = 0; i < 2; i++) {
+            var mote =
+                    switch (form) {
+                        case GARDEN -> GOLD;
+                        case FLOWER -> i == 0 ? DUSK : ROSE;
+                        case FUSION -> i == 0 ? GREEN : ROSE;
+                        default -> GREEN;
+                    };
+            level().addParticle(
+                            mote,
+                            getX() + (random.nextDouble() - .5) * side(),
+                            getY() + random.nextDouble() * 1.6,
+                            getZ() + (random.nextDouble() - .5) * side(),
+                            0,
+                            .018,
+                            0);
         }
     }
 }
