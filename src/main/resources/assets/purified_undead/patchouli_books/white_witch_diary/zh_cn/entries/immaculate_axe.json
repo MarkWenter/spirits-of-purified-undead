@@ -1,0 +1,28 @@
+{
+  "name": "无垢斧",
+  "icon": "purified_undead:immaculate_axe",
+  "category": "purified_undead:purified_items",
+  "sortnum": 46,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "被净化弧钢铸造的斧。$(br)无垢斧会从树木中汲取力量。$(br)砍伐原木时，每块恢复 1 点耐久。",
+      "item": "purified_undead:immaculate_axe",
+      "title": "无垢斧",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "要让斧刃重获锋芒，请砍伐原木。加工过的木板没有这样的力量。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在锻造台的左槽放入净化弧钢锻造模板，中槽放入息金斧，右槽放入净化弧钢。",
+      "title": "锻造"
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "purified_undead:immaculate_axe"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "息金靴子",
+  "icon": "purified_undead:breathgold_boots",
+  "category": "purified_undead:contract_path",
+  "sortnum": 131,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "息金制作的靴子。$(br)虽然足够坚硬，但并不喜欢脚臭。$(br)似乎还可以被净化。",
+      "item": "purified_undead:breathgold_boots",
+      "title": "息金靴子",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_boots"
+    }
+  ]
+}

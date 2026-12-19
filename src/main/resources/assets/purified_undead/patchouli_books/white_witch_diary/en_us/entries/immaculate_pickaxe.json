@@ -1,0 +1,28 @@
+{
+  "name": "Immaculate Pickaxe",
+  "icon": "purified_undead:immaculate_pickaxe",
+  "category": "purified_undead:purified_items",
+  "sortnum": 48,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "This Purified Arcsteel pickaxe purifies the ore it uncovers. Mining ore has a 30% chance to roll the drops again.",
+      "item": "purified_undead:immaculate_pickaxe",
+      "title": "Immaculate Pickaxe",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Fortune applies to both rolls. Silk Touch still yields only one ore block."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At a smithing table, place the Purified Arcsteel Upgrade template on the left, the Breathgold Pickaxe in the middle and Purified Arcsteel on the right.",
+      "title": "Smithing"
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "purified_undead:immaculate_pickaxe"
+    }
+  ]
+}

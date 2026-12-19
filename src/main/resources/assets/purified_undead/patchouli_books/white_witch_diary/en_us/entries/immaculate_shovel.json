@@ -1,0 +1,28 @@
+{
+  "name": "Immaculate Shovel",
+  "icon": "purified_undead:immaculate_shovel",
+  "category": "purified_undead:purified_items",
+  "sortnum": 45,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "This Purified Arcsteel shovel sifts blight from soil. Digging dirt or grass blocks has a 30% chance to yield 1 to 4 extra Blight Fragments.",
+      "item": "purified_undead:immaculate_shovel",
+      "title": "Immaculate Shovel",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Blight Fragments collected this way can be used to make a Blighted Spirit."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At a smithing table, place the Purified Arcsteel Upgrade template on the left, the Breathgold Shovel in the middle and Purified Arcsteel on the right.",
+      "title": "Smithing"
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "purified_undead:immaculate_shovel"
+    }
+  ]
+}

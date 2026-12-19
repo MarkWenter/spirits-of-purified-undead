@@ -1,0 +1,19 @@
+{
+  "name": "王下骑士的转化",
+  "icon": "purified_undead:broken_knight_sword",
+  "category": "purified_undead:contract_path",
+  "sortnum": 111,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "某些曾从属于王的骑士曾服下了不死灵药。污秽之雨降下后，这些不俗的战力也变成了丧失理智的秽鬼。",
+      "item": "purified_undead:broken_knight_sword",
+      "title": "王下骑士的转化",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "佩戴古老民族之契，对普通秽鬼僵尸再用一次怨念污秽，可将其转化为王下骑士。$(br2)王下骑士秽鬼僵尸会掉落破落骑士之剑，可用于净化某种秽鬼。"
+    }
+  ]
+}

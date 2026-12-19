@@ -48,6 +48,24 @@ public final class DiaryBridge {
                         ex);
     }
 
+    /** Select the same optional ingredient as the data pack, once after item registration. */
+    public static void registerRecipeFlags() {
+        var access = LazyAccess.VALUE;
+        if (access == null) return;
+        try {
+            boolean paper =
+                    dev.purifiedundead.blightedarmaments.UltimateContent.IRON
+                            && !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
+                                    ResourceLocation.fromNamespaceAndPath(
+                                            "irons_spellbooks", "bloody_vellum"));
+            Class.forName("vazkii.patchouli.api.PatchouliAPI$IPatchouliAPI")
+                    .getMethod("setConfigFlag", String.class, boolean.class)
+                    .invoke(access.api, "purified_undead:paper_grimoire", paper);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            dev.purifiedundead.util.FailureIsolation.report("Diary recipe flags", ex);
+        }
+    }
+
     public static ItemStack create() {
         var access = LazyAccess.VALUE;
         if (access == null || failed) return ItemStack.EMPTY;

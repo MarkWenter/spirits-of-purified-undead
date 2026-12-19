@@ -1,0 +1,27 @@
+{
+  "name": "Elder Crypt Keeper",
+  "icon": "purified_undead:elder_crypt_keeper",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 115,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "The old keeper spent a lifetime among the dead. His last wish was to see his son, a keeper like him, before he joined them.",
+      "item": "purified_undead:elder_crypt_keeper",
+      "title": "Elder Crypt Keeper",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The keeper hurls shells that hurt and weaken creatures near the impact. Bow enchantments apply. Each use costs one point of durability, restored over time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Eight shells burst in quick succession. Each inflicts Weakness for one minute within two blocks. Infinity cannot be applied."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:elder_crypt_keeper"
+    }
+  ]
+}

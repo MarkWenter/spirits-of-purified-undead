@@ -1,0 +1,19 @@
+{
+  "name": "The Royal Knight",
+  "icon": "purified_undead:broken_knight_sword",
+  "category": "purified_undead:contract_path",
+  "sortnum": 111,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Some of the king’s knights once drank the elixir of immortality. The rain robbed even these mighty warriors of their reason.",
+      "item": "purified_undead:broken_knight_sword",
+      "title": "The Royal Knight",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Wear the Ancient Contract and use another Blighted Spirit on an ordinary Blighted Zombie. It becomes a Royal Knight and drops a Ruined Knight’s Sword upon death."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "破落骑士之剑",
+  "icon": "purified_undead:broken_knight_sword",
+  "category": "purified_undead:contract_path",
+  "sortnum": 117,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "王城中骑士的佩剑。$(br)如今已经破落不堪。$(br)似乎可以用来净化某种秽鬼。",
+      "item": "purified_undead:broken_knight_sword",
+      "title": "破落骑士之剑",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "王下骑士秽鬼僵尸必定掉落一把。抢夺不会增加这把断剑的掉落数量。$(br2)可用于合成单眼的王之盾。",
+      "title": "获取与用途"
+    }
+  ]
+}

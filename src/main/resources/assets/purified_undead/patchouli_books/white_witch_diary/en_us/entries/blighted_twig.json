@@ -1,0 +1,20 @@
+{
+  "name": "Blighted Twig",
+  "icon": "purified_undead:blighted_twig",
+  "category": "purified_undead:contract_path",
+  "sortnum": 116,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "A twig from the Witch’s Thicket, strangely beautiful after the rain. What might its tree once have looked like? Perhaps it can purify a blighted spirit.",
+      "item": "purified_undead:blighted_twig",
+      "title": "Blighted Twig",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Blighted Pillagers and Blighted Witches drop 1 or 2. Looting can increase the yield.$(br2)Used for Orphan of the Rot Dragon, Fungal Sorcerer, Floral Witch, Fallen Archer, Guardian Siegrid, Chief Guardian, Mutated Sentinel.",
+      "title": "Sources and uses"
+    }
+  ]
+}

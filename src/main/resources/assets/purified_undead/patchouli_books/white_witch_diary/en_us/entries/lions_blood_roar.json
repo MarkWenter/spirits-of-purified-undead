@@ -1,0 +1,35 @@
+{
+  "name": "Lions Blood Roar",
+  "icon": "purified_undead:lions_blood_roar",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Gerrod’s art. A lion’s roar shakes the blight loose in four waves.$(br2)$(l)Base cooldown: 4s$()",
+      "item": "purified_undead:lions_blood_roar",
+      "title": "Lions Blood Roar",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The four waves start with an eight-block radius. Equip Gerrod to stun enemies. Every two levels above V add one block to the radius.",
+      "title": "Casting the art"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place this scroll in the witch’s grimoire and select its seal. Hold Use to cast. Iron’s Spells ’n Spellbooks adds another way to obtain and cast this art.",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You can also make a blood scroll at the Scroll Forge. Inscribe it in a spellbook and upgrade it at an Arcane Anvil up to level X. The grimoire’s two bonus levels count in combat.",
+      "flag": "mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:lions_blood_roar",
+      "title": "Lions Blood Roar"
+    }
+  ]
+}

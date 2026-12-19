@@ -1,43 +1,142 @@
-"""Validate one version independently: python scripts/validate-diary.py [project-directory]."""
-import json,sys,re,struct
+"""Check one edition with python scripts/validate-diary.py [project-directory]."""
+
+import json
+import struct
+import sys
 from pathlib import Path
-base=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]
-r=base/'src/main/resources';ns='purified_undead';book='white_witch_diary'
-def read(p):return json.loads(p.read_text(encoding='utf-8'))
-definition=read(r/f'data/{ns}/patchouli_books/{book}/book.json')
+
+base = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
+res = base / 'src/main/resources'
+ns = 'purified_undead:'
+book = 'white_witch_diary'
+assets = res / 'assets/purified_undead'
+data = res / 'data/purified_undead'
+root = assets / 'patchouli_books' / book
+neo = (res / 'META-INF/neoforge.mods.toml').exists()
+recipes = data / ('recipe' if neo else 'recipes')
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+definition = read(data / 'patchouli_books' / book / 'book.json')
 assert definition['use_resource_pack'] is True
-assert definition.get('dont_generate_book',False) is False
-assert definition['model']==f'{ns}:{book}'
-assert definition['text_overflow_mode']=='overflow', 'Pages must fit without shrinking or truncation'
-root=r/f'assets/{ns}/patchouli_books/{book}'
-for lang in ['zh_cn','en_us']:
- categories={p.stem:read(p) for p in (root/lang/'categories').glob('*.json')}
- entries={p.stem:read(p) for p in (root/lang/'entries').glob('*.json')}
- assert len(categories)==6 and len(entries)==53
- assert max(categories,key=lambda k:categories[k]['sortnum'])=='future'
- assert len({c['name'] for c in categories.values()})==len(categories)
- assert len({e['name'] for e in entries.values()})==len(entries)
- pages=0
- for key,entry in entries.items():
-  assert entry['category'].split(':')[1] in categories
-  for page in entry['pages']:
-   pages+=1;assert page['type'] in ['patchouli:text','patchouli:spotlight','patchouli:crafting','patchouli:smithing']
-   text=re.sub(r'\$\([^)]*\)','',page.get('text',''))
-   assert len(text)<=82,(key,len(text))
-   if 'recipe' in page:
-    folder='recipe' if (r/'META-INF/neoforge.mods.toml').exists() else 'recipes'
-    assert (r/f'data/{ns}/{folder}/{page["recipe"].split(":")[1]}.json').exists()
- assert pages==130,pages
-neo=(r/'META-INF/neoforge.mods.toml').exists()
-recipe=read(r/f'data/{ns}/{"recipe" if neo else "recipes"}/{book}.json')
-assert sorted(i['item'] for i in recipe['ingredients'])==['minecraft:book',f'{ns}:blight_fragment']
+assert not definition.get('dont_generate_book', False)
+assert definition['model'] == ns + book
+assert definition['text_overflow_mode'] == 'overflow'
+
+recipe = read(recipes / (book + '.json'))
+assert sorted(i['item'] for i in recipe['ingredients']) == ['minecraft:book', ns + 'blight_fragment']
 assert 'conditions' not in recipe and 'neoforge:conditions' not in recipe
 if neo:
- assert recipe['type']=='minecraft:crafting_shapeless'
- assert recipe['result']=={'id':'patchouli:guide_book','count':1,'components':{'patchouli:book':f'{ns}:{book}'}}
+    assert recipe['type'] == 'minecraft:crafting_shapeless'
+    assert recipe['result'] == {'id': 'patchouli:guide_book', 'count': 1, 'components': {'patchouli:book': ns + book}}
 else:
- assert recipe['type']=='patchouli:shapeless_book_recipe' and recipe['book']==f'{ns}:{book}'
-for path,size in [('item/lily_diary.png',(64,64)),('item/white_witch_diary.png',(64,64)),('gui/white_witch_diary.png',(512,256)),('gui/diary_question.png',(16,16))]:
- p=r/f'assets/{ns}/textures/{path}';data=p.read_bytes();assert data[:8]==b'\x89PNG\r\n\x1a\n'
- assert struct.unpack('>II',data[16:24])==size
-print(('NeoForge 1.21.1' if neo else 'Forge 1.20.1')+': diary resources OK (6 chapters, 53 entries, 130 pages, required Patchouli, textures)')
+    assert recipe['type'] == 'patchouli:shapeless_book_recipe' and recipe['book'] == ns + book
+
+for path, size in {
+    'item/lily_diary.png': (64, 64),
+    'item/white_witch_diary.png': (64, 64),
+    'gui/white_witch_diary.png': (512, 256),
+    'gui/diary_question.png': (16, 16),
+    'gui/diary_author.png': (32, 32),
+}.items():
+    image = (assets / 'textures' / path).read_bytes()
+    assert image[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', image[16:24]) == size, path
+
+tools = 'sword shovel axe hoe pickaxe'.split()
+armor = 'helmet chestplate leggings boots'.split()
+drops = set('experimental_sludge candle_stub dirty_snow sinner_shackles blighted_twig broken_knight_sword'.split())
+weapons = set("""
+    western_merchant castle_town_maiden rot_dragon_orphan fungal_sorcerer floral_witch
+    fungi_and_flowers elder_crypt_keeper fallen_archer cliff_village_chief guardian_siegrid
+    guardian_chief fallen_sentinel hidden_subject dark_executioner half_blighted_criminal
+    forbidden_warrior one_eyed_kings_shield
+""".split())
+cooldowns = {
+    'thorn_cleave': 3, 'lions_blood_roar': 4, 'blasphemous_lance': 7, 'cleansing_needle_rain': 6,
+    'blighted_howl': 6, 'blighted_orbs': 3, 'wolf_slam': 4, 'wraith_talons': 180,
+}
+grimoire = 'blighted_witch_book'
+arcsteel = {'immaculate_' + slot for slot in tools + armor}
+ore = {'breathgold', 'breathgold_ore'}
+gold = {'breathgold_' + slot for slot in tools + armor} | {'breathgold_ingot'}
+chapters = {
+    'contract_path': drops | ore | gold,
+    'purified_items': {'immaculate_' + slot for slot in tools},
+    'blighted_weapons': weapons,
+    'blighted_ultimates': set(cooldowns) | {grimoire, 'secret_fragment'},
+}
+new_items = set.union(*chapters.values())
+assert len(new_items) == 50
+defaults = (res / 'defaults/purified_undead-ultimates.properties').read_text(encoding='utf-8')
+for key, seconds in cooldowns.items():
+    assert f'{key}.cooldownTicks={20 * seconds}' in defaults.splitlines(), key
+
+# These alternate diagrams share an output. Exactly one grimoire must be visible per mod set.
+variants = {
+    grimoire: '!mod:irons_spellbooks',
+    grimoire + '_iron': '&mod:irons_spellbooks,!purified_undead:paper_grimoire',
+    grimoire + '_iron_paper': '&mod:irons_spellbooks,purified_undead:paper_grimoire',
+}
+expected = {key: key for key in (new_items - ore - drops) | arcsteel | {'blighted_guardian'}}
+expected.update({key: grimoire for key in variants})
+for kind in ('smelting', 'blasting'):
+    expected['breathgold_ingot_from_' + kind] = 'breathgold_ingot'
+assert len(expected) == 51
+
+for lang in ('zh_cn', 'en_us'):
+    categories = {p.stem: read(p) for p in (root / lang / 'categories').glob('*.json')}
+    entries = {p.stem: read(p) for p in (root / lang / 'entries').glob('*.json')}
+    assert len(categories) == 8 and len(entries) == 116, lang
+    assert max(categories, key=lambda k: categories[k]['sortnum']) == 'future'
+    assert len({c['name'] for c in categories.values()}) == len(categories)
+    assert len({e['name'] for e in entries.values()}) == len(entries)
+    assert entries['author_note']['category'] == ns + 'future'
+    assert entries['royal_knight_conversion']['category'] == ns + 'contract_path'
+    for category, keys in chapters.items():
+        for key in keys:
+            assert entries[key]['category'] == ns + category and entries[key]['icon'] == ns + key, key
+    for key, seconds in cooldowns.items():
+        text = entries[key]['pages'][0]['text']
+        phrase = f'基础冷却 {seconds} 秒' if lang == 'zh_cn' else f'Base cooldown: {seconds}s'
+        assert phrase in text, key
+
+    seen = set()
+    for key, entry in entries.items():
+        assert entry['category'].removeprefix(ns) in categories and entry['pages'], key
+        for page in entry['pages']:
+            kind = page['type']
+            if kind.startswith(ns):
+                template = root / 'en_us/templates' / (kind.removeprefix(ns) + '.json')
+                for component in read(template)['components']:
+                    for field in ('text', 'image'):
+                        value = component.get(field, '')
+                        if value.startswith('#'):
+                            assert value[1:] in page, (key, value)
+            else:
+                assert kind in {'patchouli:' + t for t in ('text', 'spotlight', 'crafting', 'smithing', 'smelting', 'blasting')}, kind
+            if 'recipe' not in page:
+                continue
+            rid = page['recipe'].removeprefix(ns)
+            raw = read(recipes / (rid + '.json'))
+            if rid not in expected:
+                continue
+            assert rid not in seen and expected[rid] == key, (key, rid)
+            seen.add(rid)
+            result = raw['result']
+            if isinstance(result, dict):
+                result = result['id' if neo else 'item']
+            assert result == ns + key, (rid, result)
+            if rid in variants:
+                assert page['flag'] == variants[rid], rid
+            if rid in arcsteel:
+                assert raw['base']['item'] == ns + rid.replace('immaculate_', 'breathgold_'), rid
+            page_type = {'minecraft:smithing_transform': 'smithing', 'minecraft:smelting': 'smelting',
+                         'minecraft:blasting': 'blasting'}.get(raw['type'], 'crafting')
+            assert kind == 'patchouli:' + page_type, rid
+    assert seen == set(expected), set(expected) - seen
+
+print(('NeoForge 1.21.1' if neo else 'Forge 1.20.1') +
+      ' diary OK: zh_cn + en_us, 8 chapters, 116 entries, 50 new items, 51 recipe IDs, 8 cooldowns')

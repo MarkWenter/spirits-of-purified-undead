@@ -6,14 +6,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "A special drop from blighted spiders. Why would a common surface-dwelling spider carry dust from a grave…?",
+      "text": "Dust from the great catacombs. Heroes and sinners alike find no peace even in death. Perhaps it can purify a blighted spirit.",
       "item": "purified_undead:grave_mire_dust",
       "title": "Grave Mire Dust",
       "link_recipe": true
     },
     {
       "type": "patchouli:text",
-      "text": "A crafting material for certain blighted weapons."
+      "text": "Dropped by Blighted Spiders. Used for the Youth of the Cliff Village, the Headless Knight, the Elder Crypt Keeper and the Orphan of the Rot Dragon."
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "name": "Fungal Sorcerer",
+  "icon": "purified_undead:fungal_sorcerer",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 112,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "The sorcerer learnt much beyond the kingdom. When he returned, it was too late to see his beloved at the Coven.",
+      "item": "purified_undead:fungal_sorcerer",
+      "title": "Fungal Sorcerer",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The spore cloud poisons and slows its victims. Mix it with the witch’s petals for a stronger cloud. Each use costs one point of durability, which recovers over time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Spores fill a 6×6 area for 20 seconds. If petals touch the spores, a new cloud of the same size forms between them for 20 seconds."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:fungal_sorcerer"
+    }
+  ]
+}

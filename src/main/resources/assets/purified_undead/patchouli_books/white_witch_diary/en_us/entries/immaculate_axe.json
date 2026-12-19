@@ -1,0 +1,28 @@
+{
+  "name": "Immaculate Axe",
+  "icon": "purified_undead:immaculate_axe",
+  "category": "purified_undead:purified_items",
+  "sortnum": 46,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "An axe forged with Purified Arcsteel. Each log you chop restores one point of durability.",
+      "item": "purified_undead:immaculate_axe",
+      "title": "Immaculate Axe",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Chop logs to restore the edge. Sawn planks will not mend it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At a smithing table, place the Purified Arcsteel Upgrade template on the left, the Breathgold Axe in the middle and Purified Arcsteel on the right.",
+      "title": "Smithing"
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "purified_undead:immaculate_axe"
+    }
+  ]
+}

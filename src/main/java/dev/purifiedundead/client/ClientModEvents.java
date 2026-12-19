@@ -19,6 +19,7 @@ public final class ClientModEvents {
     public static void clientSetup(
             net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
         event.enqueueWork(WispDynamicLights::install);
+        event.enqueueWork(dev.purifiedundead.purification.DiaryBridge::registerRecipeFlags);
         event.enqueueWork(SpiritRenderers::bow);
         if (net.minecraftforge.fml.ModList.get().isLoaded("tetra"))
             event.enqueueWork(() -> TetraGuardianStats.register());

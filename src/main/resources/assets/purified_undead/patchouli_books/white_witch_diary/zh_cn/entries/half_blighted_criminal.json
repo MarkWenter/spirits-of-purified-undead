@@ -1,0 +1,27 @@
+{
+  "name": "半秽变的罪犯",
+  "icon": "purified_undead:half_blighted_criminal",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 123,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "被关在地下研究所一个房间里的罪犯。他原本是冒险家，对什么都充满好奇。偷偷地离开自己的国家后，他踏入了不该踏足的污秽之地。",
+      "item": "purified_undead:half_blighted_criminal",
+      "title": "半秽变的罪犯",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "被堡垒骑士发现时他已沦为秽鬼，但依然保有自我意识，没有失去理性。$(br2)属性与铁剑相似的弯刀。$(br)主手持有时，可以在空中或水中冲刺。$(br)可以尝试为其打上剑类武器的附魔。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "冲刺时斩击沿途目标，冷却 10 秒。切换物品后仍会计时。$(br2)佩戴西丽亚与西丽德时，空中优先使用她们的冲刺。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:half_blighted_criminal"
+    }
+  ]
+}

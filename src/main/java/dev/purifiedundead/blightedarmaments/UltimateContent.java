@@ -18,6 +18,7 @@ import java.util.function.*;
 public final class UltimateContent {
     static final ArmamentProperties CONFIG =
             new ArmamentProperties("purified_undead-ultimates.properties");
+    static final boolean LEGACY_COOLDOWNS = CONFIG.integer("cooldownVersion", 1, 1, 2) == 1;
     public static final boolean IRON = ModList.get().isLoaded("irons_spellbooks");
     private static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(Registries.ITEM, "purified_undead");

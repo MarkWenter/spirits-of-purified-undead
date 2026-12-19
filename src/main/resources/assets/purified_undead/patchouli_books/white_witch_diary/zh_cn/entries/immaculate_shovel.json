@@ -1,0 +1,28 @@
+{
+  "name": "无垢锹",
+  "icon": "purified_undead:immaculate_shovel",
+  "category": "purified_undead:purified_items",
+  "sortnum": 45,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "被净化弧钢铸造的锹。$(br)无垢锹会分离泥土中的污秽。$(br)挖掘泥土或草方块时，有 30% 概率额外获得 1 至 4 个污秽碎片。",
+      "item": "purified_undead:immaculate_shovel",
+      "title": "无垢锹",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无垢锹分离出的污秽碎片，还可用来合成怨念污秽。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在锻造台的左槽放入净化弧钢锻造模板，中槽放入息金锹，右槽放入净化弧钢。",
+      "title": "锻造"
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "purified_undead:immaculate_shovel"
+    }
+  ]
+}

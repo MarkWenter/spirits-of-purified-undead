@@ -1,0 +1,19 @@
+{
+  "name": "Breathgold",
+  "icon": "purified_undead:breathgold",
+  "category": "purified_undead:contract_path",
+  "sortnum": 121,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "This precious metal, mined from Breathgold Ore, harbours a dark promise that pure gold never had.",
+      "item": "purified_undead:breathgold",
+      "title": "Breathgold",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Fortune can increase the yield. Use Silk Touch to collect the intact block. Under Mining Fatigue the ore drops nothing."
+    }
+  ]
+}

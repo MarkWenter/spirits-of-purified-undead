@@ -1,0 +1,20 @@
+{
+  "name": "实验污泥",
+  "icon": "purified_undead:experimental_sludge",
+  "category": "purified_undead:contract_path",
+  "sortnum": 112,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "散落在禁区中的污泥，散发着点点荧光。$(br)似乎可以用来净化某种秽鬼。",
+      "item": "purified_undead:experimental_sludge",
+      "title": "实验污泥",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "秽鬼溺尸每次掉落 1 至 3 个。抢夺可增加数量。$(br2)可用于合成隐藏的实验体、半秽变的罪犯。",
+      "title": "获取与用途"
+    }
+  ]
+}

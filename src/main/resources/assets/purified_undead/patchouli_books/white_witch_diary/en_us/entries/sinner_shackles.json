@@ -1,0 +1,20 @@
+{
+  "name": "Sinner's Shackles",
+  "icon": "purified_undead:sinner_shackles",
+  "category": "purified_undead:contract_path",
+  "sortnum": 115,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "The Dark Executioners once kept prisoners in these irons. In the king’s greed even the innocent were chained and sacrificed to his experiments. Perhaps it can purify a blighted spirit.",
+      "item": "purified_undead:sinner_shackles",
+      "title": "Sinner's Shackles",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ordinary Blighted Skeletons, Blighted Zombies and Royal Knight Blighted Zombies have a 40% chance to drop 1 or 2. Looting can increase the yield.$(br2)Used for Guardian Siegrid, Chief Guardian, Dark Executioner, Half-Blighted Criminal, Warrior of the Forbidden Land.",
+      "title": "Sources and uses"
+    }
+  ]
+}

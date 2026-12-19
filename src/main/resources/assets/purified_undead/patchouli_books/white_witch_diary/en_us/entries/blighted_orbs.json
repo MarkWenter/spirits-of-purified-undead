@@ -1,0 +1,35 @@
+{
+  "name": "Blighted Orbs",
+  "icon": "purified_undead:blighted_orbs",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Eleine’s art. Ten dark orbs seek their targets and strike one after another.$(br2)$(l)Base cooldown: 3s$()",
+      "item": "purified_undead:blighted_orbs",
+      "title": "Blighted Orbs",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Equip Eleine to apply one stack of vulnerability per hit. The effect lasts 20 seconds and stacks up to 50 times.",
+      "title": "Casting the art"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place this scroll in the witch’s grimoire and select its seal. Hold Use to cast. Iron’s Spells ’n Spellbooks adds another way to obtain and cast this art.",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You can also make a blood scroll at the Scroll Forge. Inscribe it in a spellbook and upgrade it at an Arcane Anvil up to level X. The grimoire’s two bonus levels count in combat.",
+      "flag": "mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:blighted_orbs",
+      "title": "Blighted Orbs"
+    }
+  ]
+}

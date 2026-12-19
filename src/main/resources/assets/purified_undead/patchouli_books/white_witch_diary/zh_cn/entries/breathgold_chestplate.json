@@ -1,0 +1,19 @@
+{
+  "name": "息金胸甲",
+  "icon": "purified_undead:breathgold_chestplate",
+  "category": "purified_undead:contract_path",
+  "sortnum": 129,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "息金制作的胸甲。$(br)你能感觉到胸甲似乎会随着你的呼吸而震颤。$(br)似乎还可以被净化。",
+      "item": "purified_undead:breathgold_chestplate",
+      "title": "息金胸甲",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_chestplate"
+    }
+  ]
+}

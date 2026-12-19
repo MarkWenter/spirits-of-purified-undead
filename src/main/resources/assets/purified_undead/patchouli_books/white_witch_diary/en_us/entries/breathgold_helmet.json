@@ -1,0 +1,19 @@
+{
+  "name": "Breathgold Helmet",
+  "icon": "purified_undead:breathgold_helmet",
+  "category": "purified_undead:contract_path",
+  "sortnum": 128,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "The gold has hardened without losing its affinity for magic. Perhaps it can still be purified.",
+      "item": "purified_undead:breathgold_helmet",
+      "title": "Breathgold Helmet",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_helmet"
+    }
+  ]
+}

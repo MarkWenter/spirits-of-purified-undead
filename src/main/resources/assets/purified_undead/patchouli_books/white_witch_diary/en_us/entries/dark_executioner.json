@@ -1,0 +1,27 @@
+{
+  "name": "Dark Executioner",
+  "icon": "purified_undead:dark_executioner",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 122,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "He trained beside Julius from childhood. The blood of a criminal ran in his veins, and so he could never become a knight.",
+      "item": "purified_undead:dark_executioner",
+      "title": "Dark Executioner",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Hold Use to charge this axe. Release to strike behind the nearest visible foe in front of you. Axe enchantments apply."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Charge for 9 ticks (0.45 seconds). Keep holding to aim. You need a clear line of sight when you release."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:dark_executioner"
+    }
+  ]
+}

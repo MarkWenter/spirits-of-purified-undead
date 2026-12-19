@@ -1,0 +1,20 @@
+{
+  "name": "脏雪",
+  "icon": "purified_undead:dirty_snow",
+  "category": "purified_undead:contract_path",
+  "sortnum": 114,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "双生堡垒上飘落的雪。$(br)本应是洁白的雪，却染上了污秽的颜色。$(br)似乎可以用来净化某种秽鬼。",
+      "item": "purified_undead:dirty_snow",
+      "title": "脏雪",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "秽鬼流浪者每次掉落 1 至 3 个。抢夺可增加数量。$(br2)可用于合成城下的少女、腐龙的孤儿、异变的守卫。",
+      "title": "获取与用途"
+    }
+  ]
+}

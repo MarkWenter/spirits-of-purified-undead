@@ -1,0 +1,19 @@
+{
+  "name": "息金剑",
+  "icon": "purified_undead:breathgold_sword",
+  "category": "purified_undead:contract_path",
+  "sortnum": 123,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "息金制作的剑。$(br)硬度和铁相当，但附魔能力却远强于铁。$(br)似乎还可以被净化。",
+      "item": "purified_undead:breathgold_sword",
+      "title": "息金剑",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_sword"
+    }
+  ]
+}

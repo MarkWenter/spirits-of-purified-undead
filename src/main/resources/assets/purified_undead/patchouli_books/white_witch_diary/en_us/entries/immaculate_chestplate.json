@@ -1,27 +1,28 @@
 {
-  "name": "无垢胸甲",
+  "name": "Immaculate Cuirass",
   "icon": "purified_undead:immaculate_chestplate",
   "category": "purified_undead:purified_items",
   "sortnum": 38,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "将息金胸甲、净化弧钢锻造模板、净化弧钢锻造获得。",
+      "text": "Place a Purified Arcsteel Upgrade template, Breathgold Chestplate and Purified Arcsteel into the smithing table, from left to right.",
       "item": "purified_undead:immaculate_chestplate",
-      "title": "无垢胸甲",
+      "title": "Immaculate Cuirass",
       "link_recipe": false
     },
     {
       "type": "patchouli:text",
-      "text": "装备时，你对魔法的抵抗力增强。"
+      "text": "This chestplate increases your resistance to magic."
     },
     {
       "type": "patchouli:text",
-      "text": "灌注了净化的力量后，原本的甲胄产生了变化……"
+      "text": "Infused with the power of purification, the armour has changed…"
     },
     {
       "type": "patchouli:smithing",
-      "recipe": "purified_undead:immaculate_chestplate"
+      "recipe": "purified_undead:immaculate_chestplate",
+      "title": "Immaculate Cuirass"
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "name": "Mutated Sentinel",
+  "icon": "purified_undead:fallen_sentinel",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 120,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "The soldiers at the Twin Spires drank an elixir for strength. When the rain fell, wings sprouted from their twisted bodies.",
+      "item": "purified_undead:fallen_sentinel",
+      "title": "Mutated Sentinel",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Hold Use to charge this iron-like sword. Release it to send a spinning blade through walls. It takes sword enchantments."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Charge for 9 ticks (0.45 seconds). Keep holding to aim, then release. The blade travels up to 10 blocks through walls."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:fallen_sentinel"
+    }
+  ]
+}

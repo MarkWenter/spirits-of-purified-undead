@@ -1,0 +1,34 @@
+{
+  "name": "秽鬼嚎叫",
+  "icon": "purified_undead:blighted_howl",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "西丽亚的奥义技能。$(br)变作恐怖的巨大秽鬼，发出令人肝胆俱裂的嚎叫。$(br)不过对被保护者而言，嚎叫声反而使人感到安心。$(br2)$(l)基础冷却 6 秒$()",
+      "item": "purified_undead:blighted_howl",
+      "title": "秽鬼嚎叫",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "血炎沿圆环升起，灼伤边缘的目标。佩戴西丽亚与西丽德时，圈内友方会受到治疗并获得力量。$(br2)此时若实战达到九级，圈内的敌人也会被灼伤。",
+      "title": "施放与共鸣"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "如果加载铁之咒语与法术书模组，本物品的获取途径和使用方式都会产生区别。$(br2)将这张卷轴放入污秽侵蚀的魔女之书，选中后长按使用键施放。",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "也可在铁之咒语的卷轴撰写台制成猩红卷轴，装入法术书施放。可在奥术铁砧逐级升至十级。$(br2)佩戴魔女之书带来的等级也会计入实战等级。",
+      "flag": "mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:blighted_howl"
+    }
+  ]
+}

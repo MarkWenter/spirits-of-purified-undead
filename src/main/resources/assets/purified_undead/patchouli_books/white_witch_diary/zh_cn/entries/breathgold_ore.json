@@ -1,0 +1,19 @@
+{
+  "name": "息金矿",
+  "icon": "purified_undead:breathgold_ore",
+  "category": "purified_undead:contract_path",
+  "sortnum": 120,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "被污秽之雨污染的金矿，似乎比原本的金属更加坚硬。$(br)在主世界露天放置普通金矿石，让它连续淋上污秽之雨，即可转化。",
+      "item": "purified_undead:breathgold_ore",
+      "title": "息金矿",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "普通金矿石须由你亲手放下，连续淋过约 10 秒污秽之雨或污秽之雪。中途遮蔽或区块卸载，便要重新计时。$(br2)天然矿脉和深层金矿石不会转化。"
+    }
+  ]
+}

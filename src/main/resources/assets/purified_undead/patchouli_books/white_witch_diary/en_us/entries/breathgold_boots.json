@@ -1,0 +1,19 @@
+{
+  "name": "Breathgold Boots",
+  "icon": "purified_undead:breathgold_boots",
+  "category": "purified_undead:contract_path",
+  "sortnum": 131,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Hardy boots, though not fond of the smell of feet. Perhaps they can still be purified.",
+      "item": "purified_undead:breathgold_boots",
+      "title": "Breathgold Boots",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_boots"
+    }
+  ]
+}

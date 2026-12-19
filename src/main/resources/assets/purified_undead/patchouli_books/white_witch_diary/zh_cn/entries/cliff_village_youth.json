@@ -6,14 +6,18 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "投掷类武器，会在落点处造成7点，范围半径2格的范围伤害，并造成3s眩晕。初始拥有10点耐久，在耐久耗尽后不会损坏，也会随时间逐渐恢复耐久。",
+      "text": "在因雨而起的混乱中，少年与母亲失散了。他为了寻求帮助而向白教区前进，但是最终还是没能到达目的地。",
       "item": "purified_undead:cliff_village_youth",
       "title": "悬崖村的少年",
-      "link_recipe": true
+      "link_recipe": false
     },
     {
       "type": "patchouli:text",
-      "text": "可以尝试为其打上弓箭类的附魔。"
+      "text": "投掷出一颗顽石坠向地面，造成伤害的同时还会造成眩晕。可以尝试为其打上弓箭类附魔。使用时会消耗一点耐久，耐久会随时间逐渐恢复。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "还可用于合成悬崖村的村长。"
     },
     {
       "type": "patchouli:crafting",

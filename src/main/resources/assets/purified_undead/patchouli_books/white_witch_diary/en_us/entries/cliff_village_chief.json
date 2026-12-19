@@ -1,0 +1,27 @@
+{
+  "name": "Cliff Village Chief",
+  "icon": "purified_undead:cliff_village_chief",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 117,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "As the rain ate away at his body, the chief of the Cliff Village and his livestock began to merge.",
+      "item": "purified_undead:cliff_village_chief",
+      "title": "Cliff Village Chief",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The chief leaps forward and smashes into the ground. Bow enchantments apply. Each use costs one point of durability, restored over time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The impact covers 7×7 blocks. Wait 30 seconds before calling the chief again. Infinity cannot be applied."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:cliff_village_chief"
+    }
+  ]
+}

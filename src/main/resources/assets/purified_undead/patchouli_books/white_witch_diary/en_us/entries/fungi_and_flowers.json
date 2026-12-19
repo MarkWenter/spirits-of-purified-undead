@@ -1,0 +1,27 @@
+{
+  "name": "Fungi and Flowers",
+  "icon": "purified_undead:fungi_and_flowers",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 114,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Melville gave the girl a blue flower. Had he returned before the rain, they might have found some comfort in each other’s arms.",
+      "item": "purified_undead:fungi_and_flowers",
+      "title": "Fungi and Flowers",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Reunite the lovers to call a great cloud of flowers and spores. It harms enemies and shields your friends. Each use costs one point of durability, restored over time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "For 30 seconds the 9×9 cloud heals you for half the damage foes take inside. You and your allies gain a ward that stops one hit or harmful effect."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:fungi_and_flowers"
+    }
+  ]
+}

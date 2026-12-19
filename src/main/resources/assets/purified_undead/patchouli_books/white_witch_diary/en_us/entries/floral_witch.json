@@ -1,0 +1,27 @@
+{
+  "name": "Floral Witch",
+  "icon": "purified_undead:floral_witch",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 113,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "He left in search of a cure. Surrounded by flowers, the ailing witch only wished for one more day together.",
+      "item": "purified_undead:floral_witch",
+      "title": "Floral Witch",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Withering petals hold creatures in place. Combine them with the sorcerer’s spores to form a stronger cloud. Each use costs one point of durability, restored over time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The petals swirl over 6×6 blocks for 5 seconds. Cast spores before the last petals fall to hold creatures in the mixed cloud for 20 seconds."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:floral_witch"
+    }
+  ]
+}

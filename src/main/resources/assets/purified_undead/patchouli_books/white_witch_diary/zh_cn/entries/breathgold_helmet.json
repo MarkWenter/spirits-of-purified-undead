@@ -1,0 +1,19 @@
+{
+  "name": "息金头盔",
+  "icon": "purified_undead:breathgold_helmet",
+  "category": "purified_undead:contract_path",
+  "sortnum": 128,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "息金制作的头盔。$(br)污秽将金的结构加固了，却没有影响魔力的亲和。$(br)似乎还可以被净化。",
+      "item": "purified_undead:breathgold_helmet",
+      "title": "息金头盔",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_helmet"
+    }
+  ]
+}

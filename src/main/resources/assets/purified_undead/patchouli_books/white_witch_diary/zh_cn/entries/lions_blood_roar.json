@@ -1,0 +1,34 @@
+{
+  "name": "狮血吼",
+  "icon": "purified_undead:lions_blood_roar",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "格洛特的奥义技能。$(br)如狮子般的咆哮，将秽物震荡。$(br2)$(l)基础冷却 4 秒$()",
+      "item": "purified_undead:lions_blood_roar",
+      "title": "狮血吼",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "四道冲击波从你身边向外扩散，初始半径 8 格。佩戴格洛特时，命中还会使敌人眩晕。$(br2)超过五级后，每两级半径增加 1 格。",
+      "title": "施放与共鸣"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "如果加载铁之咒语与法术书模组，本物品的获取途径和使用方式都会产生区别。$(br2)将这张卷轴放入污秽侵蚀的魔女之书，选中后长按使用键施放。",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "也可在铁之咒语的卷轴撰写台制成猩红卷轴，装入法术书施放。可在奥术铁砧逐级升至十级。$(br2)佩戴魔女之书带来的等级也会计入实战等级。",
+      "flag": "mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:lions_blood_roar"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Half-Blighted Rogue",
+  "icon": "purified_undead:half_blighted_criminal",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 123,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "A curious adventurer slipped out of his country and into the blighted lands. By the time the knights found him, only his mind remained his own.",
+      "item": "purified_undead:half_blighted_criminal",
+      "title": "Half-Blighted Rogue",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Carry the curved blade in your main hand to dash through the air or water. It takes sword enchantments."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Dash to cut through creatures in your path. The 10-second cooldown continues after switching items. In mid-air the sisters’ dash takes priority."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:half_blighted_criminal",
+      "title": "Half-Blighted Rogue"
+    }
+  ]
+}

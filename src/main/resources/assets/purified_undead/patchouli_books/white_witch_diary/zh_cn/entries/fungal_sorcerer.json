@@ -1,0 +1,27 @@
+{
+  "name": "菌之魔术师",
+  "icon": "purified_undead:fungal_sorcerer",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 112,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "魔术师离开边陲之国学到了很多东西。可惜归来时无缘相见守在魔术协会的恋人。",
+      "item": "purified_undead:fungal_sorcerer",
+      "title": "菌之魔术师",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "召唤菌之魔术师，在你的身前释放毒雾。$(br)毒雾会造成中毒伤害，还会施加缓慢效果。$(br)如果与花之魔女共同释放，还会形成更加强力的花风毒雾。$(br)使用时会消耗一点耐久，耐久会随时间逐渐恢复。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "毒雾覆盖 6×6 格，持续 20 秒。让花瓣旋风与毒雾相遇，便能在两者之间生成同样大小的花风毒雾，持续 20 秒。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:fungal_sorcerer"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "古老的墓穴守卫",
+  "icon": "purified_undead:elder_crypt_keeper",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 115,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "长期在地下生活，守护地下墓穴的守墓人最后的愿望是同样身为守墓人的儿子能够和自己度过最后的日子，给自己送终。",
+      "item": "purified_undead:elder_crypt_keeper",
+      "title": "古老的墓穴守卫",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "召唤老守墓人向前抛射魔炮弹，落点附近的目标会受到伤害和虚弱效果。$(br)可以尝试为其打上弓箭类附魔。$(br)使用时会消耗一点耐久，耐久会随时间逐渐恢复。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "老守墓人会接连抛出八发魔炮弹。落点周围两格内的目标会陷入虚弱，持续一分钟。$(br2)无法附上无限。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:elder_crypt_keeper"
+    }
+  ]
+}

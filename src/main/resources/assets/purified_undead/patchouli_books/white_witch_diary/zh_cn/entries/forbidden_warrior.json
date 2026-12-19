@@ -1,0 +1,27 @@
+{
+  "name": "禁区的战士",
+  "icon": "purified_undead:forbidden_warrior",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 124,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "在与秽鬼的战斗中受到污秽感染的骑士，有着无论如何也得变回人类的理由。从地牢脱身的他来到了禁区，法腾的地下研究室。",
+      "item": "purified_undead:forbidden_warrior",
+      "title": "禁区的战士",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "属性与铁剑相似的利爪。$(br)主手持有时，可以在空中再次跳跃。$(br)可以尝试为其打上剑类武器的附魔。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "离地后再按跳跃键，利爪会划过身边的目标。落地后可再次使用。$(br2)佩戴西丽亚与西丽德时，先使出她们的二段跳，之后还能再跳一次。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:forbidden_warrior"
+    }
+  ]
+}
