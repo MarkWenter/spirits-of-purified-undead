@@ -55,4 +55,15 @@ class GuardianMotionTest {
         assertTrue(budget.allow(11));
         assertTrue(budget.allow(Integer.MIN_VALUE));
     }
+
+    @Test
+    void finSurgeFollowsPitchWithBoundedSpeed() {
+        for (float pitch : new float[] {-90, -45, 0, 45, 90}) {
+            var v = GuardianMotion.surge(pitch, 35, 1.15);
+            assertEquals(2.3, v.length(), 0.001);
+            assertEquals(-2.3 * Math.sin(Math.toRadians(pitch)), v.y, 0.001);
+        }
+        assertEquals(-3, GuardianMotion.surge(0, 90, 10).x, 0.001);
+        assertEquals(0, GuardianMotion.surge(0, 90, 0).length());
+    }
 }

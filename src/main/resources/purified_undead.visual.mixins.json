@@ -9,7 +9,8 @@
     "BlightedRainCloudMixin",
     "BlightedRainParticleMixin",
     "BlightedSkinMixin",
-    "BlightedLayerSkinMixin"
+    "BlightedLayerSkinMixin",
+    "FinSurgePoseMixin"
   ],
   "injectors": {
     "defaultRequire": 0

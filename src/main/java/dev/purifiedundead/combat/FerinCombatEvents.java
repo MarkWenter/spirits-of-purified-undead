@@ -1,5 +1,7 @@
 package dev.purifiedundead.combat;
 
+import dev.purifiedundead.blightedarmaments.SpiritCombat;
+
 import com.mojang.logging.LogUtils;
 import dev.purifiedundead.content.ModItems;
 import dev.purifiedundead.content.ModEntities;
@@ -161,7 +163,8 @@ public final class FerinCombatEvents {
     public void onLivingHurt(LivingHurtEvent event) {
         DamageSource source = event.getSource();
         if (source.getEntity() instanceof ServerPlayer player
-                && isDirectPlayerMelee(source, player)
+                && (isDirectPlayerMelee(source, player)
+                        || SpiritCombat.isWeaponStrike(event.getEntity(), source))
                 && Float.isFinite(event.getAmount())
                 && event.getAmount() > 0.0F) {
             pendingHits.put(
@@ -180,13 +183,11 @@ public final class FerinCombatEvents {
         if (!(source.getEntity() instanceof ServerPlayer player)) {
             return;
         }
+        boolean weapon = SpiritCombat.isWeaponStrike(event.getEntity(), source);
+        if (!weapon && !isDirectPlayerMelee(source, player)) return;
         PendingHit pending =
                 pendingHits.remove(new CombatHitKey(event.getEntity().getUUID(), player.getUUID()));
-        if (pending == null
-                || !pending.playerId.equals(player.getUUID())
-                || !isDirectPlayerMelee(source, player)) {
-            return;
-        }
+        if (pending == null || !pending.playerId.equals(player.getUUID())) return;
 
         boolean equipped =
                 CuriosApi.getCuriosInventory(player)
@@ -196,12 +197,12 @@ public final class FerinCombatEvents {
                 !player.level().isClientSide(),
                 equipped,
                 true,
-                source.is(DamageTypes.PLAYER_ATTACK),
+                weapon || source.is(DamageTypes.PLAYER_ATTACK),
                 event.getAmount())) {
             return;
         }
 
-        MeleeObservation observed = meleeObservations.remove(player.getUUID());
+        MeleeObservation observed = weapon ? null : meleeObservations.remove(player.getUUID());
         Vec3 aim =
                 observed != null && observed.victim == event.getEntity()
                         ? observed.aim

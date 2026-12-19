@@ -7,7 +7,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent.ServerTickEvent;
-import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 
 import java.util.HashMap;
@@ -35,11 +34,6 @@ public final class SpiritSummons {
         bus.addListener(SpiritSummons::endTick);
         bus.addListener(SpiritSummons::stop);
         bus.register(SpiritEvents.class);
-        bus.addListener(SpiritSummons::ignoreHound);
-    }
-
-    private static void ignoreHound(LivingChangeTargetEvent e) {
-        if (e.getNewTarget() instanceof CastleHound) e.setNewTarget(null);
     }
 
     private static void stop(ServerStoppedEvent e) {
@@ -170,7 +164,7 @@ public final class SpiritSummons {
         var bird = SpiritWeapons.RAVEN.get().create(p.serverLevel());
         if (bird == null) return false;
         bird.bind(p, stack);
-        if (!p.serverLevel().addFreshEntity(bird)) return false;
+        if (!p.serverLevel().addFreshEntity(bird) || !bird.isAlive()) return false;
         s.raven = bird;
         return true;
     }
@@ -189,7 +183,7 @@ public final class SpiritSummons {
         var dog = SpiritWeapons.HOUND.get().create(p.serverLevel());
         if (dog == null) return false;
         dog.bind(p);
-        if (!p.serverLevel().addFreshEntity(dog)) return false;
+        if (!p.serverLevel().addFreshEntity(dog) || !dog.isAlive()) return false;
         dog.maintainTicket();
         s.hound = dog;
         return true;

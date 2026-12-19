@@ -135,8 +135,11 @@ public final class GuardianInputEvents {
                     ModNetwork.CHANNEL.sendToServer(
                             new GuardianActionPacket(GuardianActionPacket.Action.AIR_DASH));
                     player.setDeltaMovement(
-                            dev.purifiedundead.combat.GuardianMotion.dash(
-                                    player.getDeltaMovement(), player.getYRot(), dashSpeed));
+                            firstDash
+                                    ? dev.purifiedundead.combat.GuardianMotion.dash(
+                                            player.getDeltaMovement(), player.getYRot(), dashSpeed)
+                                    : dev.purifiedundead.combat.GuardianMotion.surge(
+                                            player.getXRot(), player.getYRot(), dashSpeed));
                     if (firstDash) dashedThisAir = true;
                 }
             }

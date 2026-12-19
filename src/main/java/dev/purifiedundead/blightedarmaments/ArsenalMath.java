@@ -31,4 +31,11 @@ public final class ArsenalMath {
         return (x * Math.sin(mid) + z * Math.cos(mid))
                 >= Math.sqrt(d2) * Math.cos(step / 2 + Math.asin(padding / Math.sqrt(d2)));
     }
+
+    // Keep the teleport guard. A larger downward step must be supported by
+    // both the elapsed time and the server's tracked fall before contact.
+    static boolean validDescent(double drop, int elapsed, float fall) {
+        return Math.abs(drop) <= 8
+                || (drop > 8 && drop <= 4 * Math.min(5, elapsed) && fall >= drop - 4);
+    }
 }

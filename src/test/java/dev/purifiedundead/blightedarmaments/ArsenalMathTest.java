@@ -38,4 +38,14 @@ final class ArsenalMathTest {
             assertTrue(found);
         }
     }
+
+    @Test
+    void batchedLandingRequiresTimeAndRecordedFall() {
+        assertTrue(ArsenalMath.validDescent(9.92, 3, 7.8F));
+        assertTrue(ArsenalMath.validDescent(2, 1, 0));
+        assertFalse(ArsenalMath.validDescent(9.92, 1, 7.8F));
+        assertFalse(ArsenalMath.validDescent(9.92, 4, 0));
+        assertFalse(ArsenalMath.validDescent(25, 40, 24));
+        assertFalse(ArsenalMath.validDescent(-12, 4, 12));
+    }
 }

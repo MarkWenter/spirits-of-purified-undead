@@ -3,7 +3,6 @@ package dev.purifiedundead.client;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import dev.purifiedundead.blightedarmaments.PhantomStrike;
-import dev.purifiedundead.blightedarmaments.SporeCloud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -53,9 +52,6 @@ final class SpiritEffectRenderer<T extends Entity> extends EntityRenderer<T> {
     @Override
     public boolean shouldRender(T e, Frustum f, double x, double y, double z) {
         if (e.distanceToSqr(x, y, z) > 80 * 80) return false;
-        if (e instanceof SporeCloud c)
-            return c.form() != SporeCloud.SPORE
-                    && f.isVisible(c.getBoundingBox().inflate(c.side() * .55, 5, c.side() * .55));
         var strike = (PhantomStrike) e;
         return f.isVisible(e.getBoundingBox().inflate(strike.size() + 2));
     }
@@ -65,47 +61,34 @@ final class SpiritEffectRenderer<T extends Entity> extends EntityRenderer<T> {
             T e, float yaw, float partial, PoseStack p, MultiBufferSource buffers, int light) {
         p.pushPose();
         try {
-            if (e instanceof SporeCloud c) {
-                if (c.form() == SporeCloud.SPORE) return;
-                float age = c.elapsed(partial);
-                float width = c.side() / 32F;
-                p.scale(width, .202F, width);
+            var s = (PhantomStrike) e;
+            float age = s.elapsed(partial);
+            if (s.form() == PhantomStrike.SWORD) {
+                float t = Math.min(1, age / PhantomStrike.FLIGHT);
+                p.mulPose(Axis.YP.rotationDegrees(-s.getYRot()));
+                p.mulPose(Axis.XP.rotationDegrees(s.getXRot()));
+                p.translate(0, 0, Math.max(.9F, t * s.size()));
+                p.scale(.102F, .102F, .102F);
                 draw(
-                        c.form() - 1,
-                        (age % 40) * 1.5F,
+                        0,
+                        t * 12,
                         p,
                         buffers,
-                        (int) (Math.min(1, age / 4) * 207));
+                        (int) (224 * Math.min(1, (PhantomStrike.FLIGHT + 2 - age) / 2)));
+            } else if (s.form() == PhantomStrike.AXE) {
+                p.mulPose(Axis.YP.rotationDegrees(-s.getYRot()));
+                p.scale(.108F, .108F, .108F);
+                draw(1, age * 1.5F, p, buffers, 225);
             } else {
-                var s = (PhantomStrike) e;
-                float age = s.elapsed(partial);
-                if (s.form() == PhantomStrike.SWORD) {
-                    float t = Math.min(1, age / PhantomStrike.FLIGHT);
-                    p.mulPose(Axis.YP.rotationDegrees(-s.getYRot()));
-                    p.mulPose(Axis.XP.rotationDegrees(s.getXRot()));
-                    p.translate(0, 0, Math.max(.9F, t * s.size()));
-                    p.scale(.102F, .102F, .102F);
-                    draw(
-                            0,
-                            t * 12,
-                            p,
-                            buffers,
-                            (int) (224 * Math.min(1, (PhantomStrike.FLIGHT + 2 - age) / 2)));
-                } else if (s.form() == PhantomStrike.AXE) {
-                    p.mulPose(Axis.YP.rotationDegrees(-s.getYRot()));
-                    p.scale(.108F, .108F, .108F);
-                    draw(1, age * 1.5F, p, buffers, 225);
-                } else {
-                    float scale = s.size() / 16;
-                    p.translate(0, -.65, 0);
-                    p.scale(scale, scale, scale);
-                    draw(
-                            2,
-                            age * 1.5F,
-                            p,
-                            buffers,
-                            (int) (187 * Math.min(1, (PhantomStrike.RIPPLE - age) / 5)));
-                }
+                float scale = s.size() / 16;
+                p.translate(0, -.65, 0);
+                p.scale(scale, scale, scale);
+                draw(
+                        2,
+                        age * 1.5F,
+                        p,
+                        buffers,
+                        (int) (187 * Math.min(1, (PhantomStrike.RIPPLE - age) / 5)));
             }
         } finally {
             p.popPose();

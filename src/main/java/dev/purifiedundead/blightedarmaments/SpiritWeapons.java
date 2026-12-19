@@ -6,11 +6,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 
@@ -115,12 +113,7 @@ public final class SpiritWeapons {
     public static void register(IEventBus bus) {
         ITEMS.register(bus);
         TYPES.register(bus);
-        bus.addListener(SpiritWeapons::attributes);
         SpiritSummons.register();
-    }
-
-    private static void attributes(EntityAttributeCreationEvent event) {
-        event.put(HOUND.get(), Wolf.createAttributes().build());
     }
 
     public static void creative(Consumer<ItemLike> out) {

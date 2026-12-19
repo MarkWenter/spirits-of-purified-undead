@@ -23,7 +23,9 @@ final class KingDive {
     private final ItemStack blade;
     private final double start;
     private double previous, velocity;
-    private final int deadline;
+    private final int deadline, releaseTick;
+    private boolean released;
+    private int lastSample;
     private boolean finished;
 
     KingDive(ServerPlayer p) {
@@ -31,9 +33,12 @@ final class KingDive {
         blade = p.getMainHandItem();
         previous = start = p.getY();
         deadline = p.tickCount + 200;
+        lastSample = p.tickCount;
         velocity = Math.min(3.85, Math.max(KING_DESCENT, -p.getDeltaMovement().y));
         var v = p.getDeltaMovement();
-        p.setDeltaMovement(v.x, -velocity, v.z);
+        releaseTick = p.tickCount + KING_WINDUP;
+        released = KING_WINDUP == 0;
+        p.setDeltaMovement(v.x, released ? -velocity : 0, v.z);
         p.hurtMarked = true;
         SpiritSounds.play(p, SoundEvents.PHANTOM_FLAP, .85F, .6F);
     }
@@ -57,7 +62,18 @@ final class KingDive {
                 && p.tickCount <= deadline
                 && p.getMainHandItem() == blade
                 && !blade.isEmpty()
-                && Math.abs(previous - p.getY()) <= 8;
+                && ArsenalMath.validDescent(
+                        previous - p.getY(), p.tickCount - lastSample, p.fallDistance);
+    }
+
+    private void sample(ServerPlayer p) {
+        if (p.getY() == previous) return;
+        // A delayed client may deliver several moves during one server tick.
+        // Do not turn the accumulated displacement into an extra damage bonus.
+        double distance = previous - p.getY();
+        int ticks = distance > 3.9 ? Math.max(1, p.tickCount - lastSample) : 1;
+        velocity = Math.max(velocity, Math.min(3.9, distance / ticks));
+        lastSample = p.tickCount;
     }
 
     boolean update(ServerPlayer p) {
@@ -67,8 +83,28 @@ final class KingDive {
             SpiritSummons.land(p);
             return false;
         }
-        velocity = Math.max(velocity, Math.min(3.9, previous - p.getY()));
+        sample(p);
         previous = p.getY();
+        if (!released) {
+            // No gravity flag to leak on unequip, dismount or dimension change.
+            var v = p.getDeltaMovement();
+            released = p.tickCount >= releaseTick;
+            p.setDeltaMovement(v.x, released ? -velocity : 0, v.z);
+            p.hurtMarked = true;
+            if (released) SpiritSounds.play(p, SoundEvents.PLAYER_ATTACK_STRONG, .78F, .62F);
+            else
+                p.serverLevel()
+                        .sendParticles(
+                                ParticleTypes.CRIT,
+                                p.getX(),
+                                p.getY() + .25,
+                                p.getZ(),
+                                4,
+                                .39,
+                                .08,
+                                .39,
+                                .025);
+        }
         return true;
     }
 
@@ -76,7 +112,7 @@ final class KingDive {
         if (!valid(p)) return false;
         finished = true;
         float height = (float) Math.min(128, Math.max(0, start - p.getY()));
-        velocity = Math.max(velocity, Math.min(3.9, previous - p.getY()));
+        sample(p);
         float radius = ArsenalMath.radius(KING_RADIUS, KING_MAX_RADIUS, height);
         float damage = ArsenalMath.impact(KING_DAMAGE, KING_FALL_BONUS, height, (float) velocity);
         p.fallDistance = 0;
