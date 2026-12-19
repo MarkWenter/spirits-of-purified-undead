@@ -1,0 +1,33 @@
+{
+  "name": "作者的话",
+  "icon": "purified_undead:textures/gui/diary_author.png",
+  "category": "purified_undead:future",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "purified_undead:author_intro",
+      "heading": "作者的话",
+      "description": "本模组是出于个人喜爱制作的非官方同人作品，与《ENDER LILIES》的开发商、发行商及其他权利人不存在官方隶属、合作或授权背书关系。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原作的名称、角色、世界观、音乐、文本及其他相关内容，其权利均归相应权利人所有。作者无意冒用官方身份、侵犯原作权利，或以本模组替代原作游戏。制作本模组的愿望，是向喜爱的作品致敬，并让更多玩家认识它。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "如果你喜欢本模组所呈现的人物与氛围，也请一定、一定通过正规渠道了解、购买并体验《ENDER LILIES》。原作完整的故事、音乐与探索体验，是本模组无法替代的。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "本模组自身的代码和素材使用权限，以项目随附的许可证及权利说明为准；第三方内容遵循其各自的许可。源码可见不代表可以不受限制地转载、提取素材或用于商业用途。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "如相关权利人对本项目的内容使用有疑问，作者愿意沟通，并根据具体情况进行修改或移除。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "感谢您游玩本模组！作者无比希望可以向您展示原作的有趣之处与独特魅力。如果您能在游玩本模组时感觉到些许欢愉，或对Enderlilies原作产生些许兴趣，那都将是作者的无上荣幸。"
+    }
+  ]
+}

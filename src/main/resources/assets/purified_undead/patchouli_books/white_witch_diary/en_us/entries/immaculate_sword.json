@@ -1,0 +1,28 @@
+{
+  "name": "Immaculate Sword",
+  "icon": "purified_undead:immaculate_sword",
+  "category": "purified_undead:purified_items",
+  "sortnum": 44,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "A blade forged with Purified Arcsteel. It rejects impurities, stripping a foe of one active boon with each damaging melee strike.",
+      "item": "purified_undead:immaculate_sword",
+      "title": "Immaculate Sword",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The seal lasts three minutes. Removing another boon refreshes all current seals. Milk lifts the seal."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At a smithing table, place the Purified Arcsteel Upgrade template on the left, the Breathgold Sword in the middle and Purified Arcsteel on the right.",
+      "title": "Smithing"
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "purified_undead:immaculate_sword"
+    }
+  ]
+}

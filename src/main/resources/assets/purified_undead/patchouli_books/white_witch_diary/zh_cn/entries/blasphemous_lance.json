@@ -1,0 +1,34 @@
+{
+  "name": "渎王贯枪",
+  "icon": "purified_undead:blasphemous_lance",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "尤里乌斯的奥义技能。$(br)在枪尖释放威力惊人的光炮，灼穿前方的一切。$(br2)$(l)基础冷却 7 秒$()",
+      "item": "purified_undead:blasphemous_lance",
+      "title": "渎王贯枪",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "蓄力 1.5 秒后持续放射 4 秒。放射结束才开始冷却。佩戴尤里乌斯时无视护甲。$(br2)实战八级起，命中还会造成 3 秒缓慢 IV。",
+      "title": "施放与共鸣"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "如果加载铁之咒语与法术书模组，本物品的获取途径和使用方式都会产生区别。$(br2)将这张卷轴放入污秽侵蚀的魔女之书，选中后长按使用键施放。",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "也可在铁之咒语的卷轴撰写台制成猩红卷轴，装入法术书施放。可在奥术铁砧逐级升至十级。$(br2)佩戴魔女之书带来的等级也会计入实战等级。",
+      "flag": "mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:blasphemous_lance"
+    }
+  ]
+}

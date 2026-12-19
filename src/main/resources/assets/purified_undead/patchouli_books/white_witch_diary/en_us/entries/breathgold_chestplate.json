@@ -1,0 +1,20 @@
+{
+  "name": "Breathgold Cuirass",
+  "icon": "purified_undead:breathgold_chestplate",
+  "category": "purified_undead:contract_path",
+  "sortnum": 129,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "The breastplate seems to tremble with each breath you take. Perhaps it can still be purified.",
+      "item": "purified_undead:breathgold_chestplate",
+      "title": "Breathgold Cuirass",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_chestplate",
+      "title": "Breathgold Cuirass"
+    }
+  ]
+}

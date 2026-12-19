@@ -1,0 +1,20 @@
+{
+  "name": "污秽枝条",
+  "icon": "purified_undead:blighted_twig",
+  "category": "purified_undead:contract_path",
+  "sortnum": 116,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "魔女之森中随处可见的枝条。$(br)污秽之雨降下后变得妖艳的树……让人想要知道它曾经的样貌。$(br)似乎可以用来净化某种秽鬼。",
+      "item": "purified_undead:blighted_twig",
+      "title": "污秽枝条",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "秽鬼掠夺者、秽鬼女巫每次掉落 1 至 2 个。抢夺可增加数量。$(br2)可用于合成腐龙的孤儿、菌之魔术师、花之魔女、堕落的弓手、守护者西丽德、守护者之长、异变的守卫。",
+      "title": "获取与用途"
+    }
+  ]
+}

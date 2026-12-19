@@ -1,0 +1,35 @@
+{
+  "name": "Wraith Talons",
+  "icon": "purified_undead:wraith_talons",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Faden’s art. A great claw bursts from the earth, raking the ground in front of you.$(br2)$(l)Base cooldown: 180s$()",
+      "item": "purified_undead:wraith_talons",
+      "title": "Wraith Talons",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Equip Faden to make a struck enemy drop loot once. Each target is hit only once per cast. Each level above V shortens the cooldown by 3 seconds.",
+      "title": "Casting the art"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place this scroll in the witch’s grimoire and select its seal. Hold Use to cast. Iron’s Spells ’n Spellbooks adds another way to obtain and cast this art.",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You can also make a blood scroll at the Scroll Forge. Inscribe it in a spellbook and upgrade it at an Arcane Anvil up to level X. The grimoire’s two bonus levels count in combat.",
+      "flag": "mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:wraith_talons",
+      "title": "Wraith Talons"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "罪人的镣铐",
+  "icon": "purified_undead:sinner_shackles",
+  "category": "purified_undead:contract_path",
+  "sortnum": 115,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "暗部用来关押罪人的镣铐。$(br)因为王的贪婪，不管是罪犯还是无辜者，最后都被戴上镣铐，沦为实验的牺牲品。$(br)似乎可以用来净化某种秽鬼。",
+      "item": "purified_undead:sinner_shackles",
+      "title": "罪人的镣铐",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "普通秽鬼骷髅、普通秽鬼僵尸和王下骑士秽鬼僵尸有 40% 的概率掉落 1 至 2 个。抢夺可增加数量。$(br2)可用于合成守护者西丽德、守护者之长、暗部的执行人、半秽变的罪犯、禁区的战士。",
+      "title": "获取与用途"
+    }
+  ]
+}

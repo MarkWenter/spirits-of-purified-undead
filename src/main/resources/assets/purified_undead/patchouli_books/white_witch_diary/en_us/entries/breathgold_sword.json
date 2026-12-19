@@ -1,0 +1,19 @@
+{
+  "name": "Breathgold Sword",
+  "icon": "purified_undead:breathgold_sword",
+  "category": "purified_undead:contract_path",
+  "sortnum": 123,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "A blade as hard as iron, yet far more receptive to enchantments. Perhaps it can still be purified.",
+      "item": "purified_undead:breathgold_sword",
+      "title": "Breathgold Sword",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_sword"
+    }
+  ]
+}

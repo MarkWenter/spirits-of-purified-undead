@@ -1,0 +1,35 @@
+{
+  "name": "Wolf Slam",
+  "icon": "purified_undead:wolf_slam",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Ulv’s art. One strike follows another, each tearing a fresh wound.$(br2)$(l)Base cooldown: 4s$()",
+      "item": "purified_undead:wolf_slam",
+      "title": "Wolf Slam",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Strike five times, plus one strike for each level above V. With Ulv equipped, each hit restores 5% of your maximum health.",
+      "title": "Casting the art"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place this scroll in the witch’s grimoire and select its seal. Hold Use to cast. Iron’s Spells ’n Spellbooks adds another way to obtain and cast this art.",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You can also make a blood scroll at the Scroll Forge. Inscribe it in a spellbook and upgrade it at an Arcane Anvil up to level X. The grimoire’s two bonus levels count in combat.",
+      "flag": "mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:wolf_slam",
+      "title": "Wolf Slam"
+    }
+  ]
+}

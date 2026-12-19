@@ -1,0 +1,27 @@
+{
+  "name": "西方商人",
+  "icon": "purified_undead:western_merchant",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 109,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "商人来自位于边陲之国西部的某个国家。他从外面购买东西，走遍边陲之国。国人购买稀有物品时那欢喜的笑容是他工作的动力。",
+      "item": "purified_undead:western_merchant",
+      "title": "西方商人",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "召唤西方商人的灵魂，会自动跟随你并对靠近的敌人发起攻击。$(br)可以尝试为其打上弓箭类附魔。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "渡鸦每次发射两枚魔弹。再次使用商铃可以收回渡鸦。$(br2)商铃不接受无限附魔。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:western_merchant"
+    }
+  ]
+}

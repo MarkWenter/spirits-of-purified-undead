@@ -1,0 +1,19 @@
+{
+  "name": "Breathgold Pickaxe",
+  "icon": "purified_undead:breathgold_pickaxe",
+  "category": "purified_undead:contract_path",
+  "sortnum": 127,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Its hardened point cuts deep into stubborn ore. Perhaps it can still be purified.",
+      "item": "purified_undead:breathgold_pickaxe",
+      "title": "Breathgold Pickaxe",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_pickaxe"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Experimental Sludge",
+  "icon": "purified_undead:experimental_sludge",
+  "category": "purified_undead:contract_path",
+  "sortnum": 112,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Sludge from the Forbidden Domain, faintly aglow. Perhaps it can purify a blighted spirit.",
+      "item": "purified_undead:experimental_sludge",
+      "title": "Experimental Sludge",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Blighted Drowned drop 1 to 3. Looting can increase the yield.$(br2)Used for Hidden Test Subject, Half-Blighted Criminal.",
+      "title": "Sources and uses"
+    }
+  ]
+}

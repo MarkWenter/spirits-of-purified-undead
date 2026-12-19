@@ -6,14 +6,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "A special drop from blighted illagers. Once clear green gemstones have turned crimson and impure under the blight.",
+      "text": "A jewel treasured by the king. The blight has turned its clear green depths a murky crimson. Perhaps it can purify a blighted spirit.",
       "item": "purified_undead:blighted_ruby",
       "title": "Blighted Ruby",
       "link_recipe": true
     },
     {
       "type": "patchouli:text",
-      "text": "A crafting material for certain blighted weapons."
+      "text": "Dropped by Blighted Pillagers, Blighted Vindicators and the Blighted King. Used to craft the Headless Knight."
     }
   ]
 }

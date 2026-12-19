@@ -1,0 +1,20 @@
+{
+  "name": "Dirty Snow",
+  "icon": "purified_undead:dirty_snow",
+  "category": "purified_undead:contract_path",
+  "sortnum": 114,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Snow that fell on the Twin Spires. The blight has stained what was once pure white. Perhaps it can purify a blighted spirit.",
+      "item": "purified_undead:dirty_snow",
+      "title": "Dirty Snow",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Blighted Strays drop 1 to 3. Looting can increase the yield.$(br2)Used for Castle Town Maiden, Orphan of the Rot Dragon, Mutated Sentinel.",
+      "title": "Sources and uses"
+    }
+  ]
+}

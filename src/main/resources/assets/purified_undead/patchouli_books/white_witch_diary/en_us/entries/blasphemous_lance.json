@@ -1,0 +1,35 @@
+{
+  "name": "Blasphemous Lance",
+  "icon": "purified_undead:blasphemous_lance",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Julius’s art. A burst of light gathers at the lance tip, then streams forward in a sustained beam.$(br2)$(l)Base cooldown: 7s$()",
+      "item": "purified_undead:blasphemous_lance",
+      "title": "Blasphemous Lance",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Charge for 1.5 seconds, then fire for 4 seconds. Cooldown begins when the beam ends. Equip Julius to pierce armour. At level VIII, hits inflict Slowness IV for 3 seconds.",
+      "title": "Casting the art"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place this scroll in the witch’s grimoire and select its seal. Hold Use to cast. Iron’s Spells ’n Spellbooks adds another way to obtain and cast this art.",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You can also make a blood scroll at the Scroll Forge. Inscribe it in a spellbook and upgrade it at an Arcane Anvil up to level X. The grimoire’s two bonus levels count in combat.",
+      "flag": "mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:blasphemous_lance",
+      "title": "Blasphemous Lance"
+    }
+  ]
+}

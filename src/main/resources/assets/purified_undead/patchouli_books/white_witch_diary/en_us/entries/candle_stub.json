@@ -1,0 +1,20 @@
+{
+  "name": "Candle Stub",
+  "icon": "purified_undead:candle_stub",
+  "category": "purified_undead:contract_path",
+  "sortnum": 113,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Candles lie scattered throughout the ruined houses of the Cliff Village. The rain snuffed out those little flames of hope. Perhaps it can purify a blighted spirit.",
+      "item": "purified_undead:candle_stub",
+      "title": "Candle Stub",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Blighted Villagers and Blighted Golems drop 1 to 3. Looting can increase the yield.$(br2)Used for Western Merchant, Castle Town Maiden, Fungal Sorcerer, Floral Witch, Cliff Village Chief.",
+      "title": "Sources and uses"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "Witch’s Grimoire",
+  "icon": "purified_undead:blighted_witch_book",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "The witch’s power still lingers in these pages. Even after the blight crept in, the book could hold the ultimate arts of blighted spirits.",
+      "item": "purified_undead:blighted_witch_book",
+      "title": "Witch’s Grimoire",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Tap Use to open the book. Put a scroll into one of the eight slots and select the seal beside it. Hold Use with the book in hand to cast the selected art.",
+      "flag": "!mod:irons_spellbooks",
+      "title": "Eight seals"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Eight removable level V scrolls fill eight of the ten slots. Move them to another spellbook at the Inscription Table. Wearing this book raises all eight arts by two levels.",
+      "flag": "mod:irons_spellbooks",
+      "title": "Inscription"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "With Iron’s Spells ’n Spellbooks, the recipe and controls change. Without it, put a Book and Quill in the centre, paper in the top corners and netherite ingots along the bottom.",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Use the spell selection and casting controls from Iron’s Spells ’n Spellbooks. Place a Ruined Book in the middle, netherite below it and Bloody Vellum in each corner.",
+      "flag": "&mod:irons_spellbooks,!purified_undead:paper_grimoire"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Use the spell selection and casting controls from Iron’s Spells ’n Spellbooks. This version uses paper in the corners, a Ruined Book in the middle and netherite below it.",
+      "flag": "&mod:irons_spellbooks,purified_undead:paper_grimoire"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:blighted_witch_book",
+      "flag": "!mod:irons_spellbooks",
+      "title": "Witch’s Grimoire"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:blighted_witch_book_iron",
+      "flag": "&mod:irons_spellbooks,!purified_undead:paper_grimoire",
+      "title": "Witch’s Grimoire"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:blighted_witch_book_iron_paper",
+      "flag": "&mod:irons_spellbooks,purified_undead:paper_grimoire",
+      "title": "Witch’s Grimoire"
+    }
+  ]
+}

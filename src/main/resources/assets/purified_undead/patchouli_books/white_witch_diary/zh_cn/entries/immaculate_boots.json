@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "将息金靴子、净化弧钢锻造模板、净化弧钢锻造获得。",
+      "text": "在锻造台依次放入净化弧钢锻造模板、息金靴子和净化弧钢。",
       "item": "purified_undead:immaculate_boots",
       "title": "无垢足甲",
       "link_recipe": false

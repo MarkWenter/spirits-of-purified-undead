@@ -1,0 +1,27 @@
+{
+  "name": "Fallen Archer",
+  "icon": "purified_undead:fallen_archer",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 116,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "The finest archer in the kingdom became an outlaw to help his sister. Like the other disgraced soldiers, he was sent to defend the fort.",
+      "item": "purified_undead:fallen_archer",
+      "title": "Fallen Archer",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Draw the bow fully to fire a vertical line of seven arrows. All bow enchantments apply."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A partial draw fires a single arrow. At full draw, arrows follow different arcs and can strike the same target."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:fallen_archer"
+    }
+  ]
+}

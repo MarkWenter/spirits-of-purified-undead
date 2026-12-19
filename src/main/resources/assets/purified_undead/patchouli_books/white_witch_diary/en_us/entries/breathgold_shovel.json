@@ -1,0 +1,19 @@
+{
+  "name": "Breathgold Shovel",
+  "icon": "purified_undead:breathgold_shovel",
+  "category": "purified_undead:contract_path",
+  "sortnum": 124,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "It outlasts an ordinary golden shovel without losing its affinity for magic. Perhaps it can still be purified.",
+      "item": "purified_undead:breathgold_shovel",
+      "title": "Breathgold Shovel",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_shovel"
+    }
+  ]
+}

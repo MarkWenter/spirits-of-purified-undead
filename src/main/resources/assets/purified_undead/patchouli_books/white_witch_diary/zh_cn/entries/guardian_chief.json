@@ -1,0 +1,27 @@
+{
+  "name": "守护者之长",
+  "icon": "purified_undead:guardian_chief",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 119,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "守护者们的首领，曾是先代白巫女的守护者。被死亡之雨染身，感受到了因遭受污秽而自杀的白巫女的痛苦，为此泪流满面。",
+      "item": "purified_undead:guardian_chief",
+      "title": "守护者之长",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "挥舞守护者之长的链锤，在挥舞中造成伤害。$(br)被击中的敌人会流血。即使只剩最后一点生命，也可能因流血而死。$(br)可以尝试为其打上剑类武器的附魔。$(br)使用时会消耗一点耐久，耐久会随时间逐渐恢复。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "链锤挥舞 3 秒，半径 11 格。被击中的敌人会流血 5 秒，强度为 II。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:guardian_chief"
+    }
+  ]
+}

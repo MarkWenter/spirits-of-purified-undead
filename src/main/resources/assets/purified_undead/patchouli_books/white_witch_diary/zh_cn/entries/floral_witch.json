@@ -1,0 +1,27 @@
+{
+  "name": "花之魔女",
+  "icon": "purified_undead:floral_witch",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 113,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "因重病卧床的美丽魔女被花朵包围，孤独地等候恋人的归来。恋人离去是为了找寻治愈重病的方法，但魔女最大的希望是与恋人一起生活，多一天是一天。",
+      "item": "purified_undead:floral_witch",
+      "title": "花之魔女",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "召唤花之魔女，在你的身前释放花瓣旋风。$(br)花瓣旋风会禁锢敌人，并造成凋零伤害。$(br)如果与菌之魔术师共同释放，还会形成更加强力的花风毒雾。$(br)使用时会消耗一点耐久，耐久会随时间逐渐恢复。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "旋风覆盖 6×6 格，持续 5 秒。趁花瓣还在飞舞时释放毒雾，两股力量交汇，便能将敌人困在花风毒雾中 20 秒。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:floral_witch"
+    }
+  ]
+}

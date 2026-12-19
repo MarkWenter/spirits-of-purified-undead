@@ -1,0 +1,27 @@
+{
+  "name": "悬崖村的村长",
+  "icon": "purified_undead:cliff_village_chief",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 117,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "被死亡之雨淋到的身体开始腐化并且变异，悬崖村村长与家畜合为一体了。",
+      "item": "purified_undead:cliff_village_chief",
+      "title": "悬崖村的村长",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "召唤悬崖村村长向前猛扑，坠地后造成高额的伤害。$(br)可以尝试为其打上弓箭类附魔。$(br)使用时会消耗一点耐久，耐久会随时间逐渐恢复。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "落点周围 7×7 格都会受到冲击。再次召唤村长须等 30 秒。$(br2)无法附上无限。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:cliff_village_chief"
+    }
+  ]
+}

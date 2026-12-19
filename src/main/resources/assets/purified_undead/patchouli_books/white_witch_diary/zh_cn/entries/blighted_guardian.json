@@ -29,7 +29,8 @@
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "purified_undead:blighted_guardian"
+      "recipe": "purified_undead:blighted_guardian",
+      "text": "工作台中列从上到下依次放入纯净触碰、无垢剑、下界合金锭。"
     }
   ]
 }

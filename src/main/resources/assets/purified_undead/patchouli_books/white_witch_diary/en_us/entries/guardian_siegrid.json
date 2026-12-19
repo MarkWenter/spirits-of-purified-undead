@@ -1,0 +1,27 @@
+{
+  "name": "Guardian Siegrid",
+  "icon": "purified_undead:guardian_siegrid",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 118,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Siegrid fought in the cathedral to protect Lily, the White Priestess. By the end, madness had claimed her.",
+      "item": "purified_undead:guardian_siegrid",
+      "title": "Guardian Siegrid",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Call Siegrid’s flail to strike as it spins. Sword enchantments apply. Each use costs one point of durability, restored over time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "On the ground, the flail sweeps around you. In the air, it spins vertically and moves forward. Both swings last 3 seconds."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:guardian_siegrid"
+    }
+  ]
+}

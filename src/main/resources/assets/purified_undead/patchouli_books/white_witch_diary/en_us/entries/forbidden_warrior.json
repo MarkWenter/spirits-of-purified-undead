@@ -1,0 +1,28 @@
+{
+  "name": "Forbidden Warrior",
+  "icon": "purified_undead:forbidden_warrior",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 124,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Blighted in battle, the knight had to find a way to become human again. He escaped his cell and made for Faden’s laboratory.",
+      "item": "purified_undead:forbidden_warrior",
+      "title": "Forbidden Warrior",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Carry the claws in your main hand to jump again in mid-air. They take sword enchantments."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Press Jump again in the air to slash nearby creatures. Land to reset. If the sisters are equipped, their double jump comes first, then the claws grant another jump."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:forbidden_warrior",
+      "title": "Forbidden Warrior"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Breathgold Hoe",
+  "icon": "purified_undead:breathgold_hoe",
+  "category": "purified_undead:contract_path",
+  "sortnum": 126,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "For all its golden shine, this hoe wears like iron. Perhaps it can still be purified.",
+      "item": "purified_undead:breathgold_hoe",
+      "title": "Breathgold Hoe",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_hoe"
+    }
+  ]
+}

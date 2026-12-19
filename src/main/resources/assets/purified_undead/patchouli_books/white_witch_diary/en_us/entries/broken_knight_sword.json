@@ -1,0 +1,20 @@
+{
+  "name": "Ruined Sword",
+  "icon": "purified_undead:broken_knight_sword",
+  "category": "purified_undead:contract_path",
+  "sortnum": 117,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "A sword once carried by a knight of the royal castle. Little of it remains. Perhaps it can purify a blighted spirit.",
+      "item": "purified_undead:broken_knight_sword",
+      "title": "Ruined Sword",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A Royal Knight Blighted Zombie always drops one broken sword. Looting does not increase this number.$(br2)Used for One-Eyed King's Shield.",
+      "title": "Sources and uses"
+    }
+  ]
+}

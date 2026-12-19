@@ -1,0 +1,19 @@
+{
+  "name": "息金",
+  "icon": "purified_undead:breathgold",
+  "category": "purified_undead:contract_path",
+  "sortnum": 121,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "融合了污秽的贵金属，采掘息金矿可以获得。$(br)蕴含着比原本的金属更加邪恶扭曲的潜力。",
+      "item": "purified_undead:breathgold",
+      "title": "息金",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "时运可以增加息金的产量。想把息金矿整块带回去，就用精准采集。$(br2)身有挖掘疲劳时，息金矿不会掉落任何东西。"
+    }
+  ]
+}

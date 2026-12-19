@@ -1,0 +1,20 @@
+{
+  "name": "残烛",
+  "icon": "purified_undead:candle_stub",
+  "category": "purified_undead:contract_path",
+  "sortnum": 113,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "悬崖村破败房屋里随处可见的蜡烛。$(br)原本应该是希望的象征，却被污秽之雨浇灭了。$(br)似乎可以用来净化某种秽鬼。",
+      "item": "purified_undead:candle_stub",
+      "title": "残烛",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "秽鬼村民和秽鬼傀儡每次掉落 1 至 3 个。抢夺可增加数量。$(br2)可用于合成西方商人、城下的少女、菌之魔术师、花之魔女、悬崖村的村长。",
+      "title": "获取与用途"
+    }
+  ]
+}

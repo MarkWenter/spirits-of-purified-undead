@@ -1,0 +1,35 @@
+{
+  "name": "Cleansing Rain",
+  "icon": "purified_undead:cleansing_needle_rain",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Hoenir’s art. A spinning blade scatters a rain of needles, leaving wounds in its wake.$(br2)$(l)Base cooldown: 6s$()",
+      "item": "purified_undead:cleansing_needle_rain",
+      "title": "Cleansing Rain",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "With Hoenir equipped, needles deal more damage and inflict Weakness V for 30 seconds. At level X this becomes Weakness X. Use regular potions of Weakness, Poison, Slowness and Harming.",
+      "title": "Casting the art"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place this scroll in the witch’s grimoire and select its seal. Hold Use to cast. Iron’s Spells ’n Spellbooks adds another way to obtain and cast this art.",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You can also make a blood scroll at the Scroll Forge. Inscribe it in a spellbook and upgrade it at an Arcane Anvil up to level X. The grimoire’s two bonus levels count in combat.",
+      "flag": "mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:cleansing_needle_rain",
+      "title": "Cleansing Rain"
+    }
+  ]
+}

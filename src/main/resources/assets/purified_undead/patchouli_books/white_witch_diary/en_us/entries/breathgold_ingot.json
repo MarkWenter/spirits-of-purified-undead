@@ -1,0 +1,27 @@
+{
+  "name": "Breathgold Ingot",
+  "icon": "purified_undead:breathgold_ingot",
+  "category": "purified_undead:contract_path",
+  "sortnum": 122,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Blight has hardened the gold, but its affinity for enchantments survives. Smelt Breathgold or surround a Blighted Spirit with eight gold ingots.",
+      "item": "purified_undead:breathgold_ingot",
+      "title": "Breathgold Ingot",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_ingot"
+    },
+    {
+      "type": "patchouli:smelting",
+      "recipe": "purified_undead:breathgold_ingot_from_smelting"
+    },
+    {
+      "type": "patchouli:blasting",
+      "recipe": "purified_undead:breathgold_ingot_from_blasting"
+    }
+  ]
+}

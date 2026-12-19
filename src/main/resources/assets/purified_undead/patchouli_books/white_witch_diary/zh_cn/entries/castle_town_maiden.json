@@ -1,0 +1,27 @@
+{
+  "name": "城下的少女",
+  "icon": "purified_undead:castle_town_maiden",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 110,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "一位住在城堡里照顾狗的姑娘，被死亡之雨染身。狗为了保护女孩，一直陪在她的身边。",
+      "item": "purified_undead:castle_town_maiden",
+      "title": "城下的少女",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "召唤少女的灵魂，会自动跟随你并对靠近的敌人发起攻击。$(br)少女的灵魂不具备血量，也不会被索敌。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "吹响犬哨，将魔犬唤回身旁。想让它暂时离开，就蹲下再吹一次。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:castle_town_maiden"
+    }
+  ]
+}

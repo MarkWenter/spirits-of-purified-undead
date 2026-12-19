@@ -1,0 +1,19 @@
+{
+  "name": "Breathgold Leggings",
+  "icon": "purified_undead:breathgold_leggings",
+  "category": "purified_undead:contract_path",
+  "sortnum": 130,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Strong, and remarkably receptive to magic. Perhaps they can still be purified.",
+      "item": "purified_undead:breathgold_leggings",
+      "title": "Breathgold Leggings",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_leggings"
+    }
+  ]
+}

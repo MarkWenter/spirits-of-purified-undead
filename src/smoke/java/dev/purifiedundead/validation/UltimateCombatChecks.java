@@ -118,6 +118,8 @@ public final class UltimateCombatChecks {
             var near = cow(p, 0, .8);
             outside = cow(p, 3, 12);
             casts = start(p, UltimateArt.BLASPHEMOUS_LANCE, ModItems.JULIUS_WARRIOR.get());
+            check(UltimateCast.remaining(p, UltimateArt.BLASPHEMOUS_LANCE) == 110 + 140,
+                    "beam cooldown begins after the channel");
             at(p, casts, 29);
             check(v.getHealth() == 200, "early beam");
             previous = 200;
@@ -259,13 +261,13 @@ public final class UltimateCombatChecks {
     }
 
     private static void verifyUpgrades(ServerPlayer p) throws Exception {
-        for (int rank : new int[] {5, 6, 10, 12}) {
+        for (int rank : new int[] {5, 6, 10, 11, 12}) {
             for (var art :
                     new UltimateArt[] {UltimateArt.THORN_CLEAVE, UltimateArt.WRAITH_TALONS}) {
                 ranked(p, art, rank, Items.AIR);
                 long expected =
                         art == UltimateArt.THORN_CLEAVE
-                                ? 120 - (rank - 5) * 10
+                                ? Math.max(10, 60 - (rank - 5) * 10)
                                 : 3600 - (rank - 5) * 60;
                 check(
                         UltimateCast.remaining(p, art) == expected,
