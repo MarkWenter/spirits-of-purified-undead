@@ -122,6 +122,8 @@ public final class DiaryClientSmoke {
                 if (!bookRecipes.equals(List.of(expected)))
                     throw new IllegalStateException("wrong grimoire recipes " + bookRecipes);
                 System.out.println("DIARY_RECIPES_OK: " + expected);
+                if (Boolean.getBoolean("purified_undead.checkDependencies"))
+                    DependencyClientChecks.verify(mc, entries);
                 if (net.minecraftforge.fml.ModList.get().isLoaded("jei"))
                     RainSixClientChecks.check(mc);
                 ready = true;

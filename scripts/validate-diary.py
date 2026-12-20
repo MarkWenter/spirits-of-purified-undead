@@ -95,6 +95,18 @@ for lang in ('zh_cn', 'en_us'):
     assert len({e['name'] for e in entries.values()}) == len(entries)
     assert entries['author_note']['category'] == ns + 'future'
     assert entries['royal_knight_conversion']['category'] == ns + 'contract_path'
+    for key in arcsteel:
+        pages = entries[key]['pages']
+        assert pages[-1]['type'] == 'patchouli:smithing' and pages[-1]['recipe'] == ns + key, key
+        if neo:
+            assert len(pages) == 4 and 'flag' not in pages[2], key
+        else:
+            # Patchouli 84.x omits the template from the recipe. Keep both layouts four pages long.
+            flag = ns + 'legacy_smithing'
+            assert len(pages) == 5 and pages[2].get('flag') == '!' + flag, key
+            assert pages[3].get('flag') == flag and pages[3]['type'] == 'patchouli:spotlight', key
+            assert pages[3]['item'] == ns + 'purified_arcsteel_upgrade_smithing_template', key
+            assert pages[3]['text'].startswith(pages[2]['text']), key
     for category, keys in chapters.items():
         for key in keys:
             assert entries[key]['category'] == ns + category and entries[key]['icon'] == ns + key, key

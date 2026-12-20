@@ -18,7 +18,16 @@
     {
       "type": "patchouli:text",
       "text": "At a smithing table, place the Purified Arcsteel Upgrade template on the left, the Breathgold Axe in the middle and Purified Arcsteel on the right.",
-      "title": "Smithing"
+      "title": "Smithing",
+      "flag": "!purified_undead:legacy_smithing"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "flag": "purified_undead:legacy_smithing",
+      "title": "Smithing Template",
+      "item": "purified_undead:purified_arcsteel_upgrade_smithing_template",
+      "link_recipe": false,
+      "text": "At a smithing table, place the Purified Arcsteel Upgrade template on the left, the Breathgold Axe in the middle and Purified Arcsteel on the right."
     },
     {
       "type": "patchouli:smithing",

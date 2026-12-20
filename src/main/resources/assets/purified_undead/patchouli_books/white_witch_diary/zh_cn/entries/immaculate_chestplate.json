@@ -17,7 +17,16 @@
     },
     {
       "type": "patchouli:text",
-      "text": "灌注了净化的力量后，原本的甲胄产生了变化……"
+      "text": "灌注了净化的力量后，原本的甲胄产生了变化……",
+      "flag": "!purified_undead:legacy_smithing"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "flag": "purified_undead:legacy_smithing",
+      "title": "锻造模板",
+      "item": "purified_undead:purified_arcsteel_upgrade_smithing_template",
+      "link_recipe": false,
+      "text": "灌注了净化的力量后，原本的甲胄产生了变化……$(br2)将这张模板放入锻造台左槽。"
     },
     {
       "type": "patchouli:smithing",

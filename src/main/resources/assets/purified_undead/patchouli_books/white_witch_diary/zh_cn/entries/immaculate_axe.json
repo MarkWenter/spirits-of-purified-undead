@@ -18,7 +18,16 @@
     {
       "type": "patchouli:text",
       "text": "在锻造台的左槽放入净化弧钢锻造模板，中槽放入息金斧，右槽放入净化弧钢。",
-      "title": "锻造"
+      "title": "锻造",
+      "flag": "!purified_undead:legacy_smithing"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "flag": "purified_undead:legacy_smithing",
+      "title": "锻造模板",
+      "item": "purified_undead:purified_arcsteel_upgrade_smithing_template",
+      "link_recipe": false,
+      "text": "在锻造台的左槽放入净化弧钢锻造模板，中槽放入息金斧，右槽放入净化弧钢。"
     },
     {
       "type": "patchouli:smithing",

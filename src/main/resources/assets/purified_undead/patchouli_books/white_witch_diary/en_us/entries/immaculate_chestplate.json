@@ -17,7 +17,16 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Infused with the power of purification, the armour has changed…"
+      "text": "Infused with the power of purification, the armour has changed…",
+      "flag": "!purified_undead:legacy_smithing"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "flag": "purified_undead:legacy_smithing",
+      "title": "Smithing Template",
+      "item": "purified_undead:purified_arcsteel_upgrade_smithing_template",
+      "link_recipe": false,
+      "text": "Infused with the power of purification, the armour has changed…$(br2)Place this template in the left slot of the smithing table."
     },
     {
       "type": "patchouli:smithing",

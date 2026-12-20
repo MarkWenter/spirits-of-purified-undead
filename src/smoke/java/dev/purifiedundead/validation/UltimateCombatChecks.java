@@ -329,21 +329,30 @@ public final class UltimateCombatChecks {
                         && target.getEffect(MobEffects.WEAKNESS).getAmplifier() == 9,
                 "legendary weakness X");
         target.discard();
-        target = cow(p, 0, 2);
+        var burnTarget = new HitProbe(p);
+        burnTarget.moveTo(p.getX(), p.getY(), p.getZ() + 2);
+        burnTarget.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+        burnTarget.setHealth(200);
+        p.level().addFreshEntity(burnTarget);
         casts = ranked(p, UltimateArt.BLIGHTED_HOWL, 9, Items.AIR);
         at(p, casts, 10);
-        check(target.getHealth() == 200, "flame interior requires sisters");
+        check(
+                burnTarget.incoming == 0 && burnTarget.getHealth() == 200,
+                "flame interior requires sisters");
         casts = ranked(p, UltimateArt.BLIGHTED_HOWL, 9, ModItems.GUARDIAN_WARRIORS.get());
         p.setHealth(p.getMaxHealth() * .2F);
         float before = p.getHealth();
         at(p, casts, 10);
         float fraction = (p.getHealth() - before) / p.getMaxHealth();
+        // Check the emitted percentage before optional critical hits modify the HP loss.
         check(
                 Math.abs(fraction - .23579477F) < .0001
-                        && Math.abs((200 - target.getHealth()) / 200 - fraction) < .0001,
+                        && Math.abs(burnTarget.incoming / burnTarget.getMaxHealth() - fraction)
+                                < .0001
+                        && burnTarget.getHealth() < burnTarget.getMaxHealth(),
                 "epic fire and heal pulse");
         p.removeEffect(MobEffects.DAMAGE_BOOST);
-        target.discard();
+        burnTarget.discard();
         target = cow(p, 0, 5);
         casts = ranked(p, UltimateArt.WOLF_SLAM, 10, Items.AIR);
         check(target.getHealth() < 200, "first wolf strike");
