@@ -6,14 +6,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "秽鬼灾厄村民们的特殊掉落物。原本澄澈碧绿的宝石也因为污秽的浸染而变得猩红污浊。",
+      "text": "王收藏起来的美丽珠宝。原本澄澈碧绿的宝石也因为污秽的浸染而变得猩红污浊。似乎可以用来净化某种秽鬼。",
       "item": "purified_undead:blighted_ruby",
       "title": "污秽红宝石",
       "link_recipe": true
     },
     {
       "type": "patchouli:text",
-      "text": "材料物品，可用于合成部分秽鬼武器。"
+      "text": "掉落自秽鬼掠夺者。秽鬼卫道士和秽鬼国王也可能掉落。$(br2)可用于合成无头的骑士。"
     }
   ]
 }

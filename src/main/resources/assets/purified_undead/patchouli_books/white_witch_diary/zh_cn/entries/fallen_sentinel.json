@@ -1,0 +1,27 @@
+{
+  "name": "异变的守卫",
+  "icon": "purified_undead:fallen_sentinel",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 120,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "堡垒防御战后被分配到双生堡垒的士兵们都收到了异端魔术师分发的能够提高身体素质的灵药。服用灵药的士兵们在死亡之雨开始下起后变成了身长翼翅，外观奇特的秽鬼。",
+      "item": "purified_undead:fallen_sentinel",
+      "title": "异变的守卫",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "属性与铁剑相似的剑。$(br)按住使用键蓄力，松手时挥出剑气。$(br)可以尝试为其打上剑类武器的附魔。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "按住使用键至少 9 刻（0.45 秒），蓄满后仍可按住瞄准。松手时剑气向前旋转，可穿过墙壁，最远飞出 10 格。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:fallen_sentinel"
+    }
+  ]
+}

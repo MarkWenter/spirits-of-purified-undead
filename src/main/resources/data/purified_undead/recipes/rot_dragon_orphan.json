@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SDS",
+    "DHD",
+    "STS"
+  ],
+  "key": {
+    "S": {
+      "item": "purified_undead:dirty_snow"
+    },
+    "D": {
+      "item": "purified_undead:grave_mire_dust"
+    },
+    "H": {
+      "item": "minecraft:goat_horn"
+    },
+    "T": {
+      "item": "purified_undead:blighted_twig"
+    }
+  },
+  "result": {
+    "item": "purified_undead:rot_dragon_orphan",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "腐龙的孤儿",
+  "icon": "purified_undead:rot_dragon_orphan",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 111,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "双生堡垒保护着许多不允许住在都城的孩子，孩子们在这里接受成为骑士的培训。其中有身怀王族血统的私生子，也有从战地捡来的孤儿。",
+      "item": "purified_undead:rot_dragon_orphan",
+      "title": "腐龙的孤儿",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "召唤孤儿的灵魂，在你的身前洒下迷雾。$(br)迷雾不仅会造成伤害，还会逐渐侵蚀敌人的肉体，使他们难以抵抗其他伤害。$(br)使用时会消耗一点耐久，耐久会随时间逐渐恢复。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "迷雾笼罩 13×13 格，持续 60 秒。每半秒造成一次伤害，并叠加一级蚀腐。$(br2)再吹响号角，新雾便会取代旧雾。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:rot_dragon_orphan"
+    }
+  ]
+}

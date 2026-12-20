@@ -15,6 +15,25 @@ public final class DiaryServerSmoke {
         if (!Boolean.getBoolean("purified_undead.diarySmoke")) return;
         try {
             var server = event.getServer();
+            if (Boolean.getBoolean("purified_undead.diaryDefaults")) {
+                int[] expected = {60, 80, 140, 120, 120, 60, 80, 3600};
+                var arts = dev.purifiedundead.blightedarmaments.UltimateArt.values();
+                if (arts.length != expected.length) throw new IllegalStateException("art count");
+                for (var art : arts) {
+                    int ticks = expected[art.ordinal()];
+                    if (art.cooldownAt(5) != ticks
+                            || dev.purifiedundead.api.UltimateApi.cooldownTicks(art.id) != ticks)
+                        throw new IllegalStateException("base cooldown " + art);
+                }
+                for (int rank = 5; rank <= 12; rank++) {
+                    if (dev.purifiedundead.api.UltimateApi.cooldownTicksAtLevel("thorn_cleave", rank)
+                                    != Math.max(10, 60 - (rank - 5) * 10)
+                            || dev.purifiedundead.api.UltimateApi.cooldownTicksAtLevel("wraith_talons", rank)
+                                    != 3600 - (rank - 5) * 60)
+                        throw new IllegalStateException("cooldown rank " + rank);
+                }
+                System.out.println("DIARY_COOLDOWNS_OK: eight spells, levels 5 through 12");
+            }
             var id = ResourceLocation.fromNamespaceAndPath("purified_undead", "white_witch_diary");
             boolean loaded = net.minecraftforge.fml.ModList.get().isLoaded("patchouli");
             var optional = server.getRecipeManager().byKey(id);

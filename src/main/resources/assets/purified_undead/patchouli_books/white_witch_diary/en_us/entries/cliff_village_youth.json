@@ -1,23 +1,28 @@
 {
-  "name": "The Cliff Village Youth",
+  "name": "Cliff Village Youth",
   "icon": "purified_undead:cliff_village_youth",
   "category": "purified_undead:blighted_weapons",
   "sortnum": 107,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "A thrown weapon that deals 7 damage within a 2-block radius of its impact and stuns for 3 seconds. It starts with 10 durability, does not break when depleted, and gradually restores durability over time.",
+      "text": "The rain separated a boy from his mother. He set off for the White Parish to find help, but never reached it.",
       "item": "purified_undead:cliff_village_youth",
-      "title": "The Cliff Village Youth",
-      "link_recipe": true
+      "title": "Cliff Village Youth",
+      "link_recipe": false
     },
     {
       "type": "patchouli:text",
-      "text": "Try applying bow enchantments to it."
+      "text": "Throw a stone to hurt and stun creatures near the impact. Bow enchantments apply. Each throw costs one point of durability, restored over time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Also used to craft Cliff Village Chief."
     },
     {
       "type": "patchouli:crafting",
-      "recipe": "purified_undead:cliff_village_youth"
+      "recipe": "purified_undead:cliff_village_youth",
+      "title": "Cliff Village Youth"
     }
   ]
 }

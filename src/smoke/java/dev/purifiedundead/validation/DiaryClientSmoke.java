@@ -56,11 +56,20 @@ public final class DiaryClientSmoke {
                                             .invoke(contents));
                 Map<?, ?> entries =
                         (Map<?, ?>) contents.getClass().getField("entries").get(contents);
-                if (entries.size() != 64)
+                if (Boolean.getBoolean("purified_undead.guardianRecipePage")) {
+                    Object guardian = entries.get(ResourceLocation.fromNamespaceAndPath("purified_undead", "blighted_guardian"));
+                    List<?> pages = (List<?>) guardian.getClass().getMethod("getPages").invoke(guardian);
+                    spreads.add(new Object[]{guardian, (pages.size() - 1) / 2});
+                    ready = true;
+                    delay = 0;
+                    show(mc);
+                    return;
+                }
+                if (entries.size() != 116)
                     throw new IllegalStateException("entry count=" + entries.size());
                 Map<?, ?> categories =
                         (Map<?, ?>) contents.getClass().getField("categories").get(contents);
-                if (categories.size() != 7)
+                if (categories.size() != 8)
                     throw new IllegalStateException("category count=" + categories.size());
                 List ordered = new ArrayList(categories.values());
                 Collections.sort(ordered);
@@ -71,26 +80,52 @@ public final class DiaryClientSmoke {
                         .toString()
                         .equals("purified_undead:future"))
                     throw new IllegalStateException("Other content must be last");
-                System.out.println("DIARY_CATEGORY_ORDER_OK: seven categories, Other content last");
+                System.out.println("DIARY_CATEGORY_ORDER_OK: eight categories, Other content last");
                 var stack =
                         (net.minecraft.world.item.ItemStack)
                                 book.getClass().getMethod("getBookItem").invoke(book);
-                if (!stack.getHoverName().getString().equals("白巫女手记"))
+                if (!stack.getHoverName().getString().equals(
+                        net.minecraft.client.resources.language.I18n.get("book.purified_undead.white_witch_diary.name")))
                     throw new IllegalStateException("book name");
                 if (mc.getItemRenderer().getModel(stack, mc.level, mc.player, 0)
                         == mc.getModelManager().getMissingModel())
                     throw new IllegalStateException("missing item model");
                 mc.player.getInventory().setItem(0, stack);
+                var recipePage = Class.forName("vazkii.patchouli.client.book.page.abstr.PageDoubleRecipe");
+                Field recipe = recipePage.getDeclaredField("recipe1");
+                Field id = recipePage.getDeclaredField("recipeId");
+                recipe.setAccessible(true);
+                id.setAccessible(true);
+                List<String> bookRecipes = new ArrayList<>();
                 int pages = 0;
                 for (Object entry : entries.values()) {
                     List<?> list = (List<?>) entry.getClass().getMethod("getPages").invoke(entry);
                     pages += list.size();
+                    for (Object page : list) {
+                        if (!recipePage.isInstance(page)) continue;
+                        String key = String.valueOf(id.get(page));
+                        if (recipe.get(page) == null)
+                            throw new IllegalStateException("missing diary recipe " + key);
+                        if (key.startsWith("purified_undead:blighted_witch_book"))
+                            bookRecipes.add(key);
+                    }
                     for (int i = 0; i < list.size(); i += 2)
                         spreads.add(new Object[] {entry, i / 2});
                 }
                 System.out.println(
                         "DIARY_CONTENTS_OK: entries=" + entries.size() + " pages=" + pages);
-                RainSixClientChecks.check(mc);
+                String expected = "purified_undead:blighted_witch_book";
+                if (dev.purifiedundead.blightedarmaments.UltimateContent.IRON)
+                    expected += net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
+                            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "bloody_vellum"))
+                            ? "_iron" : "_iron_paper";
+                if (!bookRecipes.equals(List.of(expected)))
+                    throw new IllegalStateException("wrong grimoire recipes " + bookRecipes);
+                System.out.println("DIARY_RECIPES_OK: " + expected);
+                if (Boolean.getBoolean("purified_undead.checkDependencies"))
+                    DependencyClientChecks.verify(mc, entries);
+                if (net.minecraftforge.fml.ModList.get().isLoaded("jei"))
+                    RainSixClientChecks.check(mc);
                 ready = true;
                 delay = 0;
                 show(mc);
@@ -102,7 +137,14 @@ public final class DiaryClientSmoke {
             Object entry = pair[0];
             List<?> pages = (List<?>) entry.getClass().getMethod("getPages").invoke(entry);
             int first = (int) pair[1] * 2;
-            for (int i = first; i < Math.min(first + 2, pages.size()); i++) checkPage(pages.get(i));
+            for (int i = first; i < Math.min(first + 2, pages.size()); i++) {
+                try {
+                    checkPage(pages.get(i));
+                } catch (IllegalStateException ex) {
+                    throw new IllegalStateException(entry.getClass().getMethod("getId").invoke(entry)
+                            + " page " + (i + 1) + " " + ex.getMessage(), ex);
+                }
+            }
             String name =
                     entry.getClass()
                             .getMethod("getId")
@@ -112,12 +154,13 @@ public final class DiaryClientSmoke {
                             .replace('/', '-');
             net.minecraft.client.Screenshot.grab(
                     mc.gameDirectory,
-                    "diary-rain6-" + name + "-" + pair[1] + ".png",
+                    "diary-armaments-" + name + "-" + pair[1] + ".png",
                     mc.getMainRenderTarget(),
                     m -> {});
             if (++step == spreads.size()) {
-                System.out.println(
-                        "PURIFIED_UNDEAD_DIARY_CLIENT_OK: all spreads rendered, text bounds checked");
+                System.out.println(Boolean.getBoolean("purified_undead.guardianRecipePage")
+                        ? "GUARDIAN_RECIPE_PAGE_OK"
+                        : "PURIFIED_UNDEAD_DIARY_CLIENT_OK: all spreads rendered, text bounds checked");
                 mc.stop();
                 return;
             }

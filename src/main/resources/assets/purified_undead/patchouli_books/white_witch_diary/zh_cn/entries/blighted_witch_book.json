@@ -1,0 +1,57 @@
+{
+  "name": "污秽侵蚀的魔女之书",
+  "icon": "purified_undead:blighted_witch_book",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "这本书本身具有魔女的力量。$(br)被污秽腐化后，可以承载秽鬼的奥义技能。",
+      "item": "purified_undead:blighted_witch_book",
+      "title": "污秽侵蚀的魔女之书",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "轻按使用键打开魔女之书。将奥义卷轴放入八个空槽之一，点击槽旁的符印选招。手持此书长按使用键，即可释放选中的奥义。",
+      "flag": "!mod:irons_spellbooks",
+      "title": "八道符印"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "你手中的书有十个法术槽，已装入八张五级奥义卷轴。用铁之咒语的法术抄写台可以取出卷轴，转移到其他法术书中。佩戴此书可使全部奥义提高两级。",
+      "flag": "mod:irons_spellbooks",
+      "title": "抄写与法术槽"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "如果加载铁之咒语与法术书模组，本物品的获取途径和使用方式都会产生区别。$(br2)未加载时，书与笔放在正中，纸放在两个上角，下排放满下界合金锭。其余三格放怨念污秽。",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "使用铁之咒语与法术书的选招与施法方式。合成时将颓残之书放在正中，下方放一枚下界合金锭，四角各放一张血腥羊皮纸。余下三格放怨念污秽。",
+      "flag": "&mod:irons_spellbooks,!purified_undead:paper_grimoire"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "使用铁之咒语与法术书的选招与施法方式。这个版本没有血腥羊皮纸，四角改放普通纸，正中放残破的书，下方放一枚下界合金锭。余下三格放怨念污秽。",
+      "flag": "&mod:irons_spellbooks,purified_undead:paper_grimoire"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:blighted_witch_book",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:blighted_witch_book_iron",
+      "flag": "&mod:irons_spellbooks,!purified_undead:paper_grimoire"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:blighted_witch_book_iron_paper",
+      "flag": "&mod:irons_spellbooks,purified_undead:paper_grimoire"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Rot Dragon Orphan",
+  "icon": "purified_undead:rot_dragon_orphan",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 111,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Children barred from the capital trained as knights at the Twin Spires. Some were born of royal blood. Others were found on battlefields.",
+      "item": "purified_undead:rot_dragon_orphan",
+      "title": "Rot Dragon Orphan",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The dragon breathes mist in front of you. It hurts creatures and erodes their defences. One use costs one point of durability, restored over time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The mist covers 13×13 blocks for 60 seconds. Every half second it deals damage and adds one stack of Corrosion. Sound the horn again to move the mist."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:rot_dragon_orphan",
+      "title": "Rot Dragon Orphan"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Hidden Test Subject",
+  "icon": "purified_undead:hidden_subject",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 121,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Sent to the Forbidden Domain as a test subject, the fearless thief escaped many an experiment by hiding in a tank.",
+      "item": "purified_undead:hidden_subject",
+      "title": "Hidden Test Subject",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "This shield came from a shattered tank. A successful block sends out a shockwave. Shield enchantments apply."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Face the incoming blow. On a successful block, the wave strikes non-allies within five blocks of the shield."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:hidden_subject"
+    }
+  ]
+}

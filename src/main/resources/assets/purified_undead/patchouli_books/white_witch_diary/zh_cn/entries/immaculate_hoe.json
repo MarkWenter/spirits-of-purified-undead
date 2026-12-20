@@ -1,0 +1,37 @@
+{
+  "name": "无垢锄",
+  "icon": "purified_undead:immaculate_hoe",
+  "category": "purified_undead:purified_items",
+  "sortnum": 47,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "被净化弧钢铸造的锄。$(br)无垢锄会净化植物的果实。$(br)收获成熟作物时，有 30% 概率再结算一次掉落。",
+      "item": "purified_undead:immaculate_hoe",
+      "title": "无垢锄",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "两次收获都能受到时运附魔的影响。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在锻造台的左槽放入净化弧钢锻造模板，中槽放入息金锄，右槽放入净化弧钢。",
+      "title": "锻造",
+      "flag": "!purified_undead:legacy_smithing"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "flag": "purified_undead:legacy_smithing",
+      "title": "锻造模板",
+      "item": "purified_undead:purified_arcsteel_upgrade_smithing_template",
+      "link_recipe": false,
+      "text": "在锻造台的左槽放入净化弧钢锻造模板，中槽放入息金锄，右槽放入净化弧钢。"
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "purified_undead:immaculate_hoe"
+    }
+  ]
+}

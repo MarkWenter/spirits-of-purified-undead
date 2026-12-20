@@ -1,0 +1,28 @@
+{
+  "name": "The King’s Shield",
+  "icon": "purified_undead:one_eyed_kings_shield",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 125,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "The captain of the King’s Shield defended the capital to the end. His own men struck him from behind, and madness took him.",
+      "item": "purified_undead:one_eyed_kings_shield",
+      "title": "The King’s Shield",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Use the greatsword in mid-air to crash down. The farther you fall, the greater the damage and area. Sword enchantments apply."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Hold the sword in your main hand. Use it in mid-air to pause briefly before the plunge. A successful slam prevents fall damage on that landing."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:one_eyed_kings_shield",
+      "title": "The King’s Shield"
+    }
+  ]
+}

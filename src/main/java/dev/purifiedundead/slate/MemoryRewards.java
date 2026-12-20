@@ -20,6 +20,7 @@ public final class MemoryRewards {
     }
 
     private static void inspect(ServerPlayer p, ItemStack s) {
+        if (s.isEmpty()) return;
         record(p, s);
         if (s.is(ModItems.LILY_DIARY.get()))
             p.getPersistentData()

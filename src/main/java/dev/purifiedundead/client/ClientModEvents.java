@@ -19,6 +19,8 @@ public final class ClientModEvents {
     public static void clientSetup(
             net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
         event.enqueueWork(WispDynamicLights::install);
+        event.enqueueWork(dev.purifiedundead.purification.DiaryBridge::registerRecipeFlags);
+        event.enqueueWork(SpiritRenderers::bow);
         if (net.minecraftforge.fml.ModList.get().isLoaded("tetra"))
             event.enqueueWork(() -> TetraGuardianStats.register());
         if (net.minecraftforge.fml.ModList.get().isLoaded("bettercombat"))
@@ -44,7 +46,8 @@ public final class ClientModEvents {
                 () ->
                         net.minecraft.client.gui.screens.MenuScreens.register(
                                 dev.purifiedundead.slate.SlateContent.MENU.get(),
-                                LilyMemoryScreen::new));
+                                LilyMemoryScreen<dev.purifiedundead.slate.LilyMemoryMenu>::new));
+        event.enqueueWork(()->net.minecraft.client.gui.screens.MenuScreens.register(dev.purifiedundead.blightedarmaments.UltimateContent.MENU.get(), UltimateScreen::new));
     }
 
     @SubscribeEvent
@@ -69,9 +72,12 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        SpiritRenderers.register(event);
         event.registerEntityRenderer(
                 dev.purifiedundead.blightedrain.content.RainItems.YOUTH_PROJECTILE.get(),
                 CliffYouthRenderer::new);
+        event.registerEntityRenderer(dev.purifiedundead.blightedrain.mob.BlightedMobContent.ROYAL_KNIGHT.get(),
+                RoyalKnightRenderer::new);
         event.registerEntityRenderer(
                 dev.purifiedundead.blightedrain.mob.BlightedMobContent.ZOMBIE.get(),
                 net.minecraft.client.renderer.entity.ZombieRenderer::new);
@@ -127,11 +133,13 @@ public final class ClientModEvents {
         event.registerEntityRenderer(ModEntities.BLIGHTED_KING.get(), BlightedKingRenderer::new);
         event.registerEntityRenderer(
                 ModEntities.ELEINE_MAGIC_ORB.get(), EleineMagicOrbRenderer::new);
+        event.registerEntityRenderer(dev.purifiedundead.blightedarmaments.UltimateContent.CAST.get(), UltimateRenderer::new);
     }
 
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.FERIN_SLASH.get(), FerinSlashParticle.Provider::new);
         event.registerSpriteSet(ModParticles.HOENIR_MARK.get(), HoenirMarkParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.BLOOD_BURST.get(), BloodBurstParticle.Provider::new);
     }
 }

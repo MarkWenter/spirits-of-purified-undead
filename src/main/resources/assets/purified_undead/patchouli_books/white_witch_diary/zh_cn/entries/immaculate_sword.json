@@ -1,0 +1,37 @@
+{
+  "name": "无垢剑",
+  "icon": "purified_undead:immaculate_sword",
+  "category": "purified_undead:purified_items",
+  "sortnum": 44,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "被净化弧钢铸造的剑。$(br)无垢之剑排斥一切杂质，体现在攻击中，便会将加诸于敌人身上的外力逐渐祛除，封禁。$(br)近战造成伤害时会移除并封禁敌方的一项增益。",
+      "item": "purified_undead:immaculate_sword",
+      "title": "无垢剑",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "封禁持续 3 分钟。再次抹除增益时，已封禁的增益也会重新计时。喝牛奶可以解开封禁。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在锻造台的左槽放入净化弧钢锻造模板，中槽放入息金剑，右槽放入净化弧钢。",
+      "title": "锻造",
+      "flag": "!purified_undead:legacy_smithing"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "flag": "purified_undead:legacy_smithing",
+      "title": "锻造模板",
+      "item": "purified_undead:purified_arcsteel_upgrade_smithing_template",
+      "link_recipe": false,
+      "text": "在锻造台的左槽放入净化弧钢锻造模板，中槽放入息金剑，右槽放入净化弧钢。"
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "purified_undead:immaculate_sword"
+    }
+  ]
+}

@@ -18,6 +18,18 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> BLIGHTED_TRANSFORMATION =
             EFFECTS.register("blighted_transformation", BlightedTransformationEffect::new);
 
+    public static final RegistryObject<MobEffect> IMMACULATE =
+            EFFECTS.register("immaculate", () -> new MobEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x488AC8) {});
+
+    public static final RegistryObject<MobEffect> DISTANT_LONGING =
+            EFFECTS.register("distant_longing", () -> new MobEffect(
+                    net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xC2774C) {});
+
+    public static final RegistryObject<MobEffect> BLEEDING =
+            EFFECTS.register("bleeding", dev.purifiedundead.content.effect.BleedingEffect::new);
+    public static final RegistryObject<MobEffect> CORROSION =
+            EFFECTS.register("corrosion", () -> new MobEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0x86283F) {});
+
     private ModEffects() {}
 
     public static void register(IEventBus modBus) {

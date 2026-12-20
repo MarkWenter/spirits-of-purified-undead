@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BCR",
+    " T ",
+    " T "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brown_mushroom"
+    },
+    "C": {
+      "item": "purified_undead:candle_stub"
+    },
+    "R": {
+      "item": "minecraft:red_mushroom"
+    },
+    "T": {
+      "item": "purified_undead:blighted_twig"
+    }
+  },
+  "result": {
+    "item": "purified_undead:fungal_sorcerer",
+    "count": 1
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "无垢镐",
+  "icon": "purified_undead:immaculate_pickaxe",
+  "category": "purified_undead:purified_items",
+  "sortnum": 48,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "被净化弧钢铸造的镐。$(br)无垢镐会净化那些细小的矿石。$(br)采矿时有 30% 概率再结算一次掉落。",
+      "item": "purified_undead:immaculate_pickaxe",
+      "title": "无垢镐",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "两次掉落都能受到时运附魔的影响。用精准采集挖到的矿石方块仍只会掉落一份。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在锻造台的左槽放入净化弧钢锻造模板，中槽放入息金镐，右槽放入净化弧钢。",
+      "title": "锻造",
+      "flag": "!purified_undead:legacy_smithing"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "flag": "purified_undead:legacy_smithing",
+      "title": "锻造模板",
+      "item": "purified_undead:purified_arcsteel_upgrade_smithing_template",
+      "link_recipe": false,
+      "text": "在锻造台的左槽放入净化弧钢锻造模板，中槽放入息金镐，右槽放入净化弧钢。"
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "purified_undead:immaculate_pickaxe"
+    }
+  ]
+}

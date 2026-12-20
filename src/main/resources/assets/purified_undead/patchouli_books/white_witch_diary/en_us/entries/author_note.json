@@ -1,0 +1,33 @@
+{
+  "name": "Author’s Note",
+  "icon": "purified_undead:textures/gui/diary_author.png",
+  "category": "purified_undead:future",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "purified_undead:author_intro",
+      "heading": "Author’s Note",
+      "description": "I made this unofficial fan mod out of love for ENDER LILIES. I have no official ties to or endorsement from its creators, publisher or other rights holders."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The name, characters, world, music, text and other elements of the original belong to their respective rights holders. I have no wish to claim official status, infringe their rights or replace the game. This mod is my tribute to a work I love."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If you enjoyed the characters and atmosphere, please seek out and play ENDER LILIES through official channels. Only there can you experience the full story, music and joy of discovery."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The included licence and rights notices govern the use of this mod’s code and assets. Third-party content retains its own terms. Public source code does not grant unlimited rights to redistribute it, extract assets or use them commercially."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If you hold rights to any of the material and have concerns, I welcome a conversation and will make changes or remove content as appropriate."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Thank you for playing! I hope to share a little of what makes ENDER LILIES so special. If this mod brought you a moment of joy or made you curious about the original, I could ask for nothing more."
+    }
+  ]
+}

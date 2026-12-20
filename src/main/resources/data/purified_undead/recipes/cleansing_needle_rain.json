@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "item": "purified_undead:cleansing_needle_rain"
+  },
+  "ingredients": [
+    {
+      "type": "forge:partial_nbt",
+      "item": "minecraft:potion",
+      "nbt": {
+        "Potion": "minecraft:weakness"
+      }
+    },
+    {
+      "type": "forge:partial_nbt",
+      "item": "minecraft:potion",
+      "nbt": {
+        "Potion": "minecraft:poison"
+      }
+    },
+    {
+      "type": "forge:partial_nbt",
+      "item": "minecraft:potion",
+      "nbt": {
+        "Potion": "minecraft:slowness"
+      }
+    },
+    {
+      "type": "forge:partial_nbt",
+      "item": "minecraft:potion",
+      "nbt": {
+        "Potion": "minecraft:harming"
+      }
+    },
+    {
+      "item": "purified_undead:secret_fragment"
+    }
+  ]
+}

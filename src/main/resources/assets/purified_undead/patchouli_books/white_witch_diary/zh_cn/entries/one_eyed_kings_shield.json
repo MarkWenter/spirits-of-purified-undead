@@ -1,0 +1,27 @@
+{
+  "name": "单眼的王之盾",
+  "icon": "purified_undead:one_eyed_kings_shield",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 125,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "守护边陲之国都城的精英部队“王之盾”的首领。没有败给死亡之雨，保护都城直到最后。可是当被“王之盾”的队友从背后袭击时，他最终被狂气吞噬了。",
+      "item": "purified_undead:one_eyed_kings_shield",
+      "title": "单眼的王之盾",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "属性与下界合金剑相似的剑。$(br)位于空中时可以使用此剑，使你快速坠落到地面，并造成基于下落高度的范围伤害。$(br)可以尝试为其打上剑类武器的附魔。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "将重剑握在主手，在空中按下使用键。短暂滞空后便会下砸，成功砸地可免除这一次的摔落伤害。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:one_eyed_kings_shield"
+    }
+  ]
+}

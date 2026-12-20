@@ -1,0 +1,27 @@
+{
+  "name": "息金锭",
+  "icon": "purified_undead:breathgold_ingot",
+  "category": "purified_undead:contract_path",
+  "sortnum": 122,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "融合了污秽的贵金属锭，烧炼息金，或用金锭与怨念污秽合成获得。$(br)被污秽扭曲了原本的属性。$(br)变得更加坚固的同时，依然具备强大的魔法适应性。",
+      "item": "purified_undead:breathgold_ingot",
+      "title": "息金锭",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_ingot"
+    },
+    {
+      "type": "patchouli:smelting",
+      "recipe": "purified_undead:breathgold_ingot_from_smelting"
+    },
+    {
+      "type": "patchouli:blasting",
+      "recipe": "purified_undead:breathgold_ingot_from_blasting"
+    }
+  ]
+}

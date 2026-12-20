@@ -27,20 +27,27 @@ side="BOTH"
 [[dependencies.purified_undead]]
 modId="curios"
 mandatory=true
-versionRange="[5.14.1,6)"
+versionRange="[5.12.1,6)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.purified_undead]]
 modId="geckolib"
 mandatory=true
-versionRange="[4.8.4,5)"
+versionRange="[4.8.2,5)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.purified_undead]]
 modId="patchouli"
 mandatory=true
-versionRange="[1.20.1-85-FORGE,)"
+versionRange="[1.20.1-84-FORGE,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.purified_undead]]
+modId="irons_spellbooks"
+mandatory=false
+versionRange="[1.20.1-2.1.0,)"
 ordering="AFTER"
 side="BOTH"

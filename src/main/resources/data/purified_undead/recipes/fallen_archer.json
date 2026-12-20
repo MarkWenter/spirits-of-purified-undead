@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " WS",
+    "T S",
+    " WS"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:stick"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "T": {
+      "item": "purified_undead:blighted_twig"
+    }
+  },
+  "result": {
+    "item": "purified_undead:fallen_archer",
+    "count": 1
+  }
+}

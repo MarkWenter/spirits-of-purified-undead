@@ -1,0 +1,37 @@
+{
+  "name": "Immaculate Hoe",
+  "icon": "purified_undead:immaculate_hoe",
+  "category": "purified_undead:purified_items",
+  "sortnum": 47,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "This Purified Arcsteel hoe purifies the harvest. Mature crops have a 30% chance to roll their drops a second time.",
+      "item": "purified_undead:immaculate_hoe",
+      "title": "Immaculate Hoe",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Fortune applies to both harvests."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At a smithing table, place the Purified Arcsteel Upgrade template on the left, the Breathgold Hoe in the middle and Purified Arcsteel on the right.",
+      "title": "Smithing",
+      "flag": "!purified_undead:legacy_smithing"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "flag": "purified_undead:legacy_smithing",
+      "title": "Smithing Template",
+      "item": "purified_undead:purified_arcsteel_upgrade_smithing_template",
+      "link_recipe": false,
+      "text": "At a smithing table, place the Purified Arcsteel Upgrade template on the left, the Breathgold Hoe in the middle and Purified Arcsteel on the right."
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "purified_undead:immaculate_hoe"
+    }
+  ]
+}

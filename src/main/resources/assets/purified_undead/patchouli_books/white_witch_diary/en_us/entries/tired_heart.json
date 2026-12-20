@@ -1,19 +1,19 @@
 {
-  "name": "疲惫的心",
+  "name": "Tired Heart",
   "icon": "purified_undead:tired_heart",
   "category": "purified_undead:contract_path",
   "sortnum": 4,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "Crafted from Blighted Spirit and a Heart of the Sea, this item holds a witch’s resolve to share the White Priestess’s burden.$(br2)To soothe this blight, hold it in your offhand and kill at least three Drowned, Blighted Drowned, or Blighted Witches.",
+      "text": "Crafted from a Blighted Spirit and a Heart of the Sea, this heart holds a witch’s resolve to share the White Priestess’s burden.",
       "item": "purified_undead:tired_heart",
-      "title": "疲惫的心",
+      "title": "Tired Heart",
       "link_recipe": true
     },
     {
       "type": "patchouli:text",
-      "text": "$(#777777)当她快被孤独与他人的期望逼到边缘时，$()$(br)$(#777777)她遇见了一名叫泉之白巫女的少女。$()"
+      "text": "Hold it in your offhand and kill at least three Drowned, Blighted Drowned or Blighted Witches.$(br2)$(7)When loneliness and the weight of expectation nearly broke her, she met the White Priestess of the Fount.$()"
     },
     {
       "type": "patchouli:crafting",

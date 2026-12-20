@@ -1,0 +1,19 @@
+{
+  "name": "息金锄",
+  "icon": "purified_undead:breathgold_hoe",
+  "category": "purified_undead:contract_path",
+  "sortnum": 126,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "息金制作的锄。$(br)虽然看似是金制的，但其耐用性堪比铁器。$(br)似乎还可以被净化。",
+      "item": "purified_undead:breathgold_hoe",
+      "title": "息金锄",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_hoe"
+    }
+  ]
+}

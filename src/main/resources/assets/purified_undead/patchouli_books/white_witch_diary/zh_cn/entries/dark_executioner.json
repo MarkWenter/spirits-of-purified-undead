@@ -1,0 +1,27 @@
+{
+  "name": "暗部的执行人",
+  "icon": "purified_undead:dark_executioner",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 122,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "无名无姓的暗部执行人从小和骑士长尤里乌斯一起训练，两人是互相切磋的伙伴。因为自己是罪人的后代，成为骑士的梦想终成泡影。",
+      "item": "purified_undead:dark_executioner",
+      "title": "暗部的执行人",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "属性与铁斧相似的斧。$(br)按住使用键蓄力，松手时会在眼前最近的可见敌人背后落斧。$(br)可以尝试为其打上斧类武器的附魔。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "按住使用键至少 9 刻（0.45 秒），蓄满后仍可按住瞄准。松手时，目标必须在视野内，且没有障碍物遮挡。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:dark_executioner"
+    }
+  ]
+}

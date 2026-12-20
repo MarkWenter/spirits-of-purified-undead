@@ -1,0 +1,27 @@
+{
+  "name": "Chief Guardian",
+  "icon": "purified_undead:guardian_chief",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 119,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "She guarded the last White Priestess. When the rain came, she wept at the pain that had driven the priestess to take her own life.",
+      "item": "purified_undead:guardian_chief",
+      "title": "Chief Guardian",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The chief’s flail inflicts bleeding. Even the last heart can be lost. Sword enchantments apply. Each use costs one point of durability, restored over time."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The chain sweeps an 11-block radius for 3 seconds. Hits cause Bleeding II for 5 seconds."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:guardian_chief"
+    }
+  ]
+}

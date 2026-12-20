@@ -6,14 +6,18 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "盾牌，持有时可以额外获得5点护甲。",
+      "text": "因为崇拜乡村英雄格洛特而成为骑士的男人。在成为不死骑士后污秽的侵蚀十分快速，上战场前线前暴走。因为被指控攻击了骑士同胞们，而被砍头。",
       "item": "purified_undead:headless_knight",
       "title": "无头的骑士",
-      "link_recipe": true
+      "link_recipe": false
     },
     {
       "type": "patchouli:text",
-      "text": "可以尝试为其打上盾牌类的附魔。"
+      "text": "效果比较普通的盾牌，持有时会增加5点护甲值。可以尝试为其打上盾牌的附魔。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "还可用于合成单眼的王之盾。"
     },
     {
       "type": "patchouli:crafting",

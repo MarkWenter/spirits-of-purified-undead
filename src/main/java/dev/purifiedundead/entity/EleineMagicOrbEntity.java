@@ -1,6 +1,9 @@
 package dev.purifiedundead.entity;
 
 import dev.purifiedundead.combat.ModDamageTypes;
+import dev.purifiedundead.blightedarmaments.SpiritCombat;
+import dev.purifiedundead.blightedarmaments.SpiritConfig;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -42,6 +45,14 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
 
     private UUID targetId;
     private float damage;
+    private ItemStack ravenBell = ItemStack.EMPTY;
+
+    public void configureRaven(Player owner, LivingEntity target, Vec3 origin, ItemStack bell) {
+        configure(owner, target, SpiritConfig.RAVEN_DAMAGE);
+        ravenBell = bell;
+        setPos(origin);
+        setDeltaMovement(target.getEyePosition().subtract(origin).normalize().scale(SpiritConfig.RAVEN_SPEED));
+    }
 
     public EleineMagicOrbEntity(EntityType<? extends EleineMagicOrbEntity> type, Level level) {
         super(type, level);
@@ -81,7 +92,7 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
                 if (desired.lengthSqr() > 1.0E-6D && current.lengthSqr() > 1.0E-6D) {
                     Vec3 steered = current.normalize().lerp(desired.normalize(), TURN_STRENGTH);
                     if (steered.lengthSqr() > 1.0E-6D) {
-                        setDeltaMovement(steered.normalize().scale(SPEED));
+                        setDeltaMovement(steered.normalize().scale(ravenBell.isEmpty() ? SPEED : SpiritConfig.RAVEN_SPEED));
                     }
                 }
             }
@@ -91,6 +102,10 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
+        if (!ravenBell.isEmpty()) {
+            return super.canHitEntity(entity) && getOwner() instanceof Player owner
+                    && entity instanceof LivingEntity target && SpiritCombat.canHit(owner, target);
+        }
         if (!super.canHitEntity(entity)
                 || !(getOwner() instanceof Player owner)
                 || !(entity instanceof LivingEntity target)
@@ -114,7 +129,11 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
                 && getOwner() instanceof Player owner
                 && hit.getEntity() instanceof LivingEntity target
                 && damage > 0.0F) {
-            target.hurt(ModDamageTypes.eleineMagicOrb(level(), this, owner), damage);
+            if (ravenBell.isEmpty()) {
+                target.hurt(ModDamageTypes.eleineMagicOrb(level(), this, owner), damage);
+            } else {
+                SpiritCombat.bowHit(owner, this, target, ravenBell, damage);
+            }
         }
         discard();
     }

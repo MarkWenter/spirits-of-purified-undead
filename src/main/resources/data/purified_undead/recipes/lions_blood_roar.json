@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "item": "purified_undead:lions_blood_roar"
+  },
+  "pattern": [
+    "LLL",
+    "DFD",
+    "CCC"
+  ],
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "D": {
+      "item": "minecraft:dirt"
+    },
+    "C": {
+      "item": "minecraft:coarse_dirt"
+    },
+    "F": {
+      "item": "purified_undead:secret_fragment"
+    }
+  }
+}

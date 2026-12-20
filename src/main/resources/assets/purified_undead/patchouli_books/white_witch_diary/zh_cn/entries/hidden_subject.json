@@ -1,0 +1,27 @@
+{
+  "name": "隐藏的实验体",
+  "icon": "purified_undead:hidden_subject",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 121,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "被称为侠盗的男子无所畏惧，是个充满信心的家伙。他遭逮捕后被送去禁区当实验体，但这家伙时而藏入罐子里，躲开了不少的实验。",
+      "item": "purified_undead:hidden_subject",
+      "title": "隐藏的实验体",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "使用缸体制作的盾牌。$(br)成功格挡后会释放出冲击波，造成反震的伤害。$(br)可以尝试为其打上盾牌的附魔。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "举盾迎向攻击。成功挡下的一刻，震荡波便从盾面扩散开来，波及半径 5 格内的非友方生物。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:hidden_subject"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "守护者西丽德",
+  "icon": "purified_undead:guardian_siegrid",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 118,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "西丽德为了保护白巫女莉莉，在大教堂里迎战敌人。长长无尽的战斗最终使她被狂气吞噬了。",
+      "item": "purified_undead:guardian_siegrid",
+      "title": "守护者西丽德",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "挥舞西丽德的链锤，在挥舞中造成伤害。$(br)在空中或地面使用时会有不同的表现。$(br)可以尝试为其打上剑类武器的附魔。$(br)使用时会消耗一点耐久，耐久会随时间逐渐恢复。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在地面使用，链锤会原地横旋。在空中使用，链锤会向前纵旋。两种挥舞都持续 3 秒。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:guardian_siegrid"
+    }
+  ]
+}

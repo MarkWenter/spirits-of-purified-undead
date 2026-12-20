@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " SI",
+    "S  ",
+    "T  "
+  ],
+  "key": {
+    "S": {
+      "item": "purified_undead:sinner_shackles"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "T": {
+      "item": "purified_undead:blighted_twig"
+    }
+  },
+  "result": {
+    "item": "purified_undead:guardian_siegrid",
+    "count": 1
+  }
+}

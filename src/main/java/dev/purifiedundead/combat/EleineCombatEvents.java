@@ -40,7 +40,9 @@ public final class EleineCombatEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onMagicHurt(LivingHurtEvent event) {
-        if (!event.getSource().is(ModDamageTypeTags.MAGIC)
+        if ((!event.getSource().is(ModDamageTypeTags.MAGIC)
+                        && !(event.getSource().getDirectEntity() instanceof
+                                dev.purifiedundead.blightedarmaments.SporeCloud))
                 || !Float.isFinite(event.getAmount())
                 || event.getAmount() < 0.0F) {
             return;

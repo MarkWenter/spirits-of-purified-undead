@@ -64,11 +64,6 @@ public final class BlightedVillager extends ZombieVillager implements BlightedVa
     }
 
     @Override
-    protected net.minecraft.resources.ResourceLocation getDefaultLootTable() {
-        return net.minecraft.world.level.storage.loot.BuiltInLootTables.EMPTY;
-    }
-
-    @Override
     protected boolean convertsInWater() {
         return false;
     }

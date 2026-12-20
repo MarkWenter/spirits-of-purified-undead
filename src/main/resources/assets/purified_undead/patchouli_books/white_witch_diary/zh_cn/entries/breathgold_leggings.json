@@ -1,0 +1,19 @@
+{
+  "name": "息金腿甲",
+  "icon": "purified_undead:breathgold_leggings",
+  "category": "purified_undead:contract_path",
+  "sortnum": 130,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "息金制作的腿甲。$(br)很坚固，很耐魔。$(br)似乎还可以被净化。",
+      "item": "purified_undead:breathgold_leggings",
+      "title": "息金腿甲",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_leggings"
+    }
+  ]
+}

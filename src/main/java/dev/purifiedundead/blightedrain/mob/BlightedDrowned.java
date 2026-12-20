@@ -32,12 +32,6 @@ public final class BlightedDrowned extends Drowned implements BlightedVariant {
     }
 
     @Override
-    protected net.minecraft.resources.ResourceLocation getDefaultLootTable() {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                "minecraft", "entities/drowned");
-    }
-
-    @Override
     protected boolean convertsInWater() {
         return false;
     }

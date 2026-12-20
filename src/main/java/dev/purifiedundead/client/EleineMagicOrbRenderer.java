@@ -145,7 +145,7 @@ public final class EleineMagicOrbRenderer extends EntityRenderer<EleineMagicOrbE
 
     private static void vertex(
             VertexConsumer out, Matrix4f matrix, Vec3 v, int r, int g, int b, int alpha) {
-        out.vertex(matrix, (float) v.x, (float) v.y, (float) v.z)
+        EffectVertex.write(out, matrix, (float) v.x, (float) v.y, (float) v.z)
                 .color(r, g, b, alpha)
                 .uv(0.5F, 0.5F)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)

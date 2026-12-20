@@ -48,14 +48,10 @@ public final class RainSixClientChecks {
                     ((java.util.stream.Stream<?>)
                                     call(call(manager, "createRecipeLookup", type), "get"))
                             .toList()) {
-                Object recipe = holder;
-                try {
-                    recipe = call(holder, "value");
-                } catch (NoSuchMethodException ignored) {
-                }
-                var output =
-                        (net.minecraft.world.item.ItemStack)
-                                call(recipe, "getResultItem", mc.level.registryAccess());
+                Object candidate = holder;
+                if (!(candidate instanceof net.minecraft.world.item.crafting.Recipe<?> recipe))
+                    continue;
+                var output = recipe.getResultItem(mc.level.registryAccess());
                 outputs.add(
                         net.minecraft.core.registries.BuiltInRegistries.ITEM
                                 .getKey(output.getItem())

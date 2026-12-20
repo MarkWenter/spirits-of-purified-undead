@@ -1,0 +1,34 @@
+{
+  "name": "掠荆刺斩",
+  "icon": "purified_undead:thorn_cleave",
+  "category": "purified_undead:blighted_ultimates",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "费林的奥义技能。$(br)能像划过空气一般切断纠缠在一起的荆棘。$(br)此技能的伤害视为费林的协同攻击。$(br2)$(l)基础冷却 3 秒$()",
+      "item": "purified_undead:thorn_cleave",
+      "title": "掠荆刺斩",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在身前劈出一道纵向刀光。剑尖触地，荆棘随之绽开。$(br2)实战等级超过五级后，每级缩短 0.5 秒冷却，最短 0.5 秒。",
+      "title": "施放与共鸣"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "如果加载铁之咒语与法术书模组，本物品的获取途径和使用方式都会产生区别。$(br2)将这张卷轴放入污秽侵蚀的魔女之书，选中后长按使用键施放。",
+      "flag": "!mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "也可在铁之咒语的卷轴撰写台制成猩红卷轴，装入法术书施放。可在奥术铁砧逐级升至十级。$(br2)佩戴魔女之书带来的等级也会计入实战等级。",
+      "flag": "mod:irons_spellbooks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:thorn_cleave"
+    }
+  ]
+}

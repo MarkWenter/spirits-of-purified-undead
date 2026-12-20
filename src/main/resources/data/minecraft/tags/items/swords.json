@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "purified_undead:blighted_guardian"
+    "purified_undead:blighted_guardian",
+    "purified_undead:breathgold_sword",
+    "purified_undead:immaculate_sword",
+    "purified_undead:fallen_sentinel",
+    "purified_undead:half_blighted_criminal",
+    "purified_undead:forbidden_warrior",
+    "purified_undead:one_eyed_kings_shield"
   ]
 }

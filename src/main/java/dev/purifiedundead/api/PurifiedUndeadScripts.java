@@ -1,0 +1,161 @@
+package dev.purifiedundead.api;
+
+import dev.purifiedundead.blightedarmaments.BreathgoldSettings;
+import dev.purifiedundead.blightedrain.BlightedRainData;
+import dev.purifiedundead.blightedrain.RainExposure;
+import dev.purifiedundead.foundry.FoundryRecipes;
+import dev.purifiedundead.progress.ContractProgressService;
+import dev.purifiedundead.slate.MemoryStorage;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+import top.theillusivec4.curios.api.CuriosApi;
+
+/**
+ * Stable entry points for trusted server_scripts. No script-engine classes on the mod classpath.
+ */
+public final class PurifiedUndeadScripts {
+    private PurifiedUndeadScripts() {}
+
+    /** Remaining regenerating uses, or -1 for items without spirit charges. */
+    public static int spiritCharges(ItemStack stack) {
+        return dev.purifiedundead.blightedarmaments.SpiritWeapons.charges(stack);
+    }
+
+    public static boolean setSpiritCharges(ServerPlayer player, ItemStack stack, int count) {
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.blightedarmaments.SpiritWeapons.setCharges(stack, count);
+    }
+
+    public static boolean spiritActive(ServerPlayer player, String name) {
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.blightedarmaments.SpiritSummons.active(player, name);
+    }
+
+    public static boolean dismissSpirit(ServerPlayer player, String name) {
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.blightedarmaments.SpiritSummons.dismiss(player, name);
+    }
+
+    public static boolean useSpirit(ServerPlayer player, boolean offHand) {
+        requireServerThread(player.serverLevel());
+        var hand = offHand ? net.minecraft.world.InteractionHand.OFF_HAND
+                : net.minecraft.world.InteractionHand.MAIN_HAND;
+        var stack = player.getItemInHand(hand);
+        if (!dev.purifiedundead.blightedarmaments.SpectralTools.usable(stack) || player.isUsingItem()
+                || player.isSpectator() || !player.isAlive()
+                || player.getCooldowns().isOnCooldown(stack.getItem())) return false;
+        return stack.use(player.level(), player, hand).getResult().consumesAction();
+    }
+
+    /** Runs the same validation as the sprint/jump key. No client-supplied position or damage. */
+    public static boolean useAirSpirit(ServerPlayer player) {
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.combat.GuardianMovementService.useHeldBlade(player);
+    }
+
+    public static int corrosionLevel(net.minecraft.world.entity.LivingEntity target) {
+        if (!(target.level() instanceof ServerLevel level)) return 0;
+        requireServerThread(level);
+        var effect = target.getEffect(dev.purifiedundead.content.ModEffects.CORROSION.get());
+        return effect == null ? 0 : effect.getAmplifier() + 1;
+    }
+
+    public static int spiritChargeTicks(ItemStack stack) {
+        return dev.purifiedundead.blightedarmaments.SpectralTools.chargeTicks(stack);
+    }
+
+    /** Releases an already charged held item. Targeting and cost stay in the normal use path. */
+    public static boolean releaseSpirit(ServerPlayer player) {
+        requireServerThread(player.serverLevel());
+        if (!player.isUsingItem() || !player.isAlive() || player.isSpectator()) return false;
+        var stack = player.getUseItem();
+        int ticks = spiritChargeTicks(stack);
+        if (ticks < 1 || player.getTicksUsingItem() < ticks
+                || player.getItemInHand(player.getUsedItemHand()) != stack) return false;
+        player.releaseUsingItem();
+        return true;
+    }
+
+    public static int distantLongingTicks(net.minecraft.world.entity.LivingEntity entity) {
+        if (!(entity.level() instanceof net.minecraft.server.level.ServerLevel level)) return 0;
+        requireServerThread(level);
+        var ward = entity.getEffect(dev.purifiedundead.content.ModEffects.DISTANT_LONGING.get());
+        return ward == null ? 0 : ward.getDuration();
+    }
+
+    public static int breathgoldConversionTicks() {
+        return BreathgoldSettings.CONVERSION_TICKS;
+    }
+
+    public static boolean immaculateEffectSealed(net.minecraft.world.entity.LivingEntity entity, String effectId) {
+        if (!(entity.level() instanceof ServerLevel level)) return false;
+        requireServerThread(level);
+        var id = net.minecraft.resources.ResourceLocation.tryParse(effectId == null ? "" : effectId);
+        return id != null && dev.purifiedundead.blightedarmaments.ImmaculateSeals.isSealed(entity, id);
+    }
+
+    /** Stable ids for the synchronised knight poses, or an empty string for another entity type. */
+    public static String royalKnightAction(net.minecraft.world.entity.LivingEntity entity) {
+        if (!(entity instanceof dev.purifiedundead.blightedrain.mob.RoyalKnightZombie knight)
+                || !(entity.level() instanceof ServerLevel level)) return "";
+        requireServerThread(level);
+        return knight.action().id;
+    }
+
+    public static double royalKnightAttackMultiplier(net.minecraft.world.entity.LivingEntity entity, String attack) {
+        var move = dev.purifiedundead.blightedrain.mob.KnightAction.attack(attack);
+        if (move == null || !(entity instanceof dev.purifiedundead.blightedrain.mob.RoyalKnightZombie knight)
+                || !(entity.level() instanceof ServerLevel level)) return -1;
+        requireServerThread(level);
+        return knight.damageMultiplier(move);
+    }
+
+    /** Edits only this entity. Finite values in [0,16] persist in the entity save. */
+    public static boolean setRoyalKnightAttackMultiplier(net.minecraft.world.entity.LivingEntity entity, String attack, double value) {
+        return entity instanceof dev.purifiedundead.blightedrain.mob.RoyalKnightZombie knight
+                && knight.setDamageMultiplier(dev.purifiedundead.blightedrain.mob.KnightAction.attack(attack), value);
+    }
+
+    private static void requireServerThread(ServerLevel level) {
+        if (!level.getServer().isSameThread())
+            throw new IllegalStateException("Expected server thread");
+    }
+
+    public static boolean rainActive(ServerLevel level) {
+        requireServerThread(level);
+        return level.dimension() == Level.OVERWORLD && BlightedRainData.get(level).isActive();
+    }
+
+    public static boolean exposedToBlightedRain(ServerLevel level, BlockPos pos) {
+        return rainActive(level) && RainExposure.exposedAt(level, pos);
+    }
+
+    public static boolean contractEquipped(ServerPlayer player) {
+        requireServerThread(player.serverLevel());
+        return ContractProgressService.hasContract(player);
+    }
+
+    public static boolean warriorEquipped(ServerPlayer player, WarriorId warrior) {
+        requireServerThread(player.serverLevel());
+        return CuriosApi.getCuriosInventory(player)
+                .map(handler -> handler.isEquipped(warrior.item()))
+                .orElse(false);
+    }
+
+    public static boolean memoryActive(ServerPlayer player, String warrior) {
+        requireServerThread(player.serverLevel());
+        return MemoryStorage.active(player, warrior);
+    }
+
+    /** Preview one batch, without consuming items or reserving fuel. */
+    public static ItemStack foundryResult(ServerLevel level, ItemStack top, ItemStack bottom) {
+        requireServerThread(level);
+        var recipe = FoundryRecipes.find(top, bottom);
+        return recipe == null ? ItemStack.EMPTY : recipe.result();
+    }
+}

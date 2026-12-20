@@ -1,0 +1,19 @@
+{
+  "name": "Breathgold Ore",
+  "icon": "purified_undead:breathgold_ore",
+  "category": "purified_undead:contract_path",
+  "sortnum": 120,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "Gold exposed to the Blighted Rain grows harder than the metal it once was. Place ordinary gold ore under the open sky in the Overworld.",
+      "item": "purified_undead:breathgold_ore",
+      "title": "Breathgold Ore",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place the block yourself. Keep it loaded and exposed to blighted rain or snow for 10 seconds without interruption. Natural ore and deepslate gold ore do not change."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "堕落的弓手",
+  "icon": "purified_undead:fallen_archer",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 116,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "边陲之国第一的弓箭手，为了帮助他的守护者妹妹而沦为罪犯。所有成为罪犯的前士兵们都被选为不死骑士，被赶去参加堡垒的防御战。",
+      "item": "purified_undead:fallen_archer",
+      "title": "堕落的弓手",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "拉满弓箭时会纵向射出7支箭矢。$(br)可以尝试为其打上弓箭类附魔。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "未拉满时和普通弓一样。拉满后，七支箭沿不同的弧线飞出，可以同时击中同一目标。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:fallen_archer"
+    }
+  ]
+}

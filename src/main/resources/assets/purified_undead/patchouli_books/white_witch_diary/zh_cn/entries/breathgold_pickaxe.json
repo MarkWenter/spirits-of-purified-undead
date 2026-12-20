@@ -1,0 +1,19 @@
+{
+  "name": "息金镐",
+  "icon": "purified_undead:breathgold_pickaxe",
+  "category": "purified_undead:contract_path",
+  "sortnum": 127,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "息金制作的镐。$(br)硬度很强的镐子，也可以挖掘那些牢固的矿石。$(br)似乎还可以被净化。",
+      "item": "purified_undead:breathgold_pickaxe",
+      "title": "息金镐",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_pickaxe"
+    }
+  ]
+}

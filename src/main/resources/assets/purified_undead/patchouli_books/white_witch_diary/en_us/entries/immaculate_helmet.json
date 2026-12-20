@@ -1,23 +1,32 @@
 {
-  "name": "无垢头甲",
+  "name": "Immaculate Helmet",
   "icon": "purified_undead:immaculate_helmet",
   "category": "purified_undead:purified_items",
   "sortnum": 37,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "将下界合金头盔、净化弧钢锻造模板、净化弧钢锻造获得。",
+      "text": "Place a Purified Arcsteel Upgrade template, Breathgold Helmet and Purified Arcsteel into the smithing table, from left to right.",
       "item": "purified_undead:immaculate_helmet",
-      "title": "无垢头甲",
+      "title": "Immaculate Helmet",
       "link_recipe": false
     },
     {
       "type": "patchouli:text",
-      "text": "装备时，你对弹射物的抵抗力增强。"
+      "text": "Wearing this helmet strengthens your resistance to projectiles."
     },
     {
       "type": "patchouli:text",
-      "text": "灌注了净化的力量后，原本的甲胄产生了变化……"
+      "text": "Infused with the power of purification, the armour has changed…",
+      "flag": "!purified_undead:legacy_smithing"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "flag": "purified_undead:legacy_smithing",
+      "title": "Smithing Template",
+      "item": "purified_undead:purified_arcsteel_upgrade_smithing_template",
+      "link_recipe": false,
+      "text": "Infused with the power of purification, the armour has changed…$(br2)Place this template in the left slot of the smithing table."
     },
     {
       "type": "patchouli:smithing",

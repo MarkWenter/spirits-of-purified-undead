@@ -48,6 +48,34 @@ public final class DiaryBridge {
                         ex);
     }
 
+    /** Select the recipe ingredient and compatible page layout once after item registration. */
+    public static void registerRecipeFlags() {
+        var access = LazyAccess.VALUE;
+        if (access == null) return;
+        try {
+            boolean paper =
+                    dev.purifiedundead.blightedarmaments.UltimateContent.IRON
+                            && !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
+                                    ResourceLocation.fromNamespaceAndPath(
+                                            "irons_spellbooks", "bloody_vellum"));
+            Method flag =
+                    Class.forName("vazkii.patchouli.api.PatchouliAPI$IPatchouliAPI")
+                            .getMethod("setConfigFlag", String.class, boolean.class);
+            flag.invoke(access.api, "purified_undead:paper_grimoire", paper);
+
+            // Patchouli 84.x draws only the base and addition. Show the template opposite.
+            boolean legacySmithing =
+                    net.minecraftforge.fml.ModList.get()
+                            .getModContainerById("patchouli")
+                            .map(mod -> mod.getModInfo().getVersion().toString())
+                            .map(v -> v.startsWith("1.20.1-84-") || v.startsWith("1.20.1-84."))
+                            .orElse(false);
+            flag.invoke(access.api, "purified_undead:legacy_smithing", legacySmithing);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            dev.purifiedundead.util.FailureIsolation.report("Diary recipe flags", ex);
+        }
+    }
+
     public static ItemStack create() {
         var access = LazyAccess.VALUE;
         if (access == null || failed) return ItemStack.EMPTY;

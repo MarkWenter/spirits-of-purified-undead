@@ -1,0 +1,27 @@
+{
+  "name": "Castle Town Maiden",
+  "icon": "purified_undead:castle_town_maiden",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 110,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "A girl cared for the dogs at the castle. When the Rain of Death fell, one dog stayed by her side to protect her.",
+      "item": "purified_undead:castle_town_maiden",
+      "title": "Castle Town Maiden",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The girl’s hound follows and defends you. It has no health bar and draws no attacks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Blow the whistle again to call the hound back to your side. Sneak and blow to dismiss it."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:castle_town_maiden"
+    }
+  ]
+}

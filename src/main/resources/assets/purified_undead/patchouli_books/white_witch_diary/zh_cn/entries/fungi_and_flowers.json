@@ -1,0 +1,27 @@
+{
+  "name": "蕈与花",
+  "icon": "purified_undead:fungi_and_flowers",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 114,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "名叫梅尔维尔的魔术师送给了少女一朵蓝色的花卉装饰，病重的少女等待着梅尔维尔的归来。如果他们能够赶在污秽之雨降下前重逢，那么相拥而亡时或许也会稍感慰藉。",
+      "item": "purified_undead:fungi_and_flowers",
+      "title": "蕈与花",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "召唤花之魔女与菌之魔术师一同释放更加强力的花风毒雾。$(br)不仅会造成更高额的伤害，还会保护你免受伤害与负面效果。$(br)使用时会消耗一点耐久，耐久会随时间逐渐恢复。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "特殊花风毒雾覆盖 9×9 格，持续 30 秒。雾内非友方受到的实际伤害有一半会转为你的生命。$(br2)你和友方可获得「遥远的思念」，抵消一次伤害或负面效果。"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:fungi_and_flowers"
+    }
+  ]
+}

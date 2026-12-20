@@ -33,6 +33,11 @@
     "dev/purifiedundead/mixin/BlightedRainParticleMixin": {
       "tick": "m_5989_()V"
     },
+    "dev/purifiedundead/mixin/FallenVolleyMixin": {
+      "onHitEntity": "m_5790_(Lnet/minecraft/world/phys/EntityHitResult;)V",
+      "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z": "Lnet/minecraft/world/entity/Entity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+      "canHitEntity": "m_5603_(Lnet/minecraft/world/entity/Entity;)Z"
+    },
     "dev/purifiedundead/mixin/RainPlayerDamageMixin": {
       "hurt": "m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
       "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/world/damagesource/DamageSource;F)V": "Lnet/minecraft/world/entity/LivingEntity;m_6475_(Lnet/minecraft/world/damagesource/DamageSource;F)V"
@@ -46,6 +51,10 @@
       "mob": "f_25757_:Lnet/minecraft/world/entity/Mob;",
       "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;attackIntervalMin:I": "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;f_25763_:I",
       "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;attackIntervalMax:I": "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;f_25764_:I"
+    },
+    "dev/purifiedundead/mixin/ImmaculateEffectDataMixin": {
+      "save": "m_19555_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;",
+      "load": "m_19560_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/effect/MobEffectInstance;"
     },
     "dev/purifiedundead/mixin/BlightedBowGoalMixin": {
       "tick": "m_8037_()V",
@@ -62,12 +71,25 @@
       "getRenderType": "m_7225_(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;",
       "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;": "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;m_5478_(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;"
     },
+    "dev/purifiedundead/mixin/FinSurgePoseMixin": {
+      "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V": "m_7523_(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V"
+    },
     "dev/purifiedundead/mixin/BlightedLayerSkinMixin": {
       "coloredCutoutModelCopyLayerRender": "m_117359_(Lnet/minecraft/client/model/EntityModel;Lnet/minecraft/client/model/EntityModel;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFFFFF)V"
     },
     "dev/purifiedundead/mixin/BlightedCrossbowReleaseMixin": {
       "releaseUsingItem": "m_21253_()V",
       "Lnet/minecraft/world/item/ItemStack;releaseUsing(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V": "Lnet/minecraft/world/item/ItemStack;m_41674_(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V"
+    },
+    "dev/purifiedundead/mixin/LongingMixin": {
+      "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z": "m_147207_(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z"
+    },
+    "dev/purifiedundead/mixin/CorrosionDamageMixin": {
+      "getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F": "m_21161_(Lnet/minecraft/world/damagesource/DamageSource;F)F",
+      "getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F": "m_6515_(Lnet/minecraft/world/damagesource/DamageSource;F)F"
+    },
+    "dev/purifiedundead/mixin/CorrosionStackMixin": {
+      "update(Lnet/minecraft/world/effect/MobEffectInstance;)Z": "m_19558_(Lnet/minecraft/world/effect/MobEffectInstance;)Z"
     }
   },
   "data": {
@@ -105,6 +127,11 @@
       "dev/purifiedundead/mixin/BlightedRainParticleMixin": {
         "tick": "m_5989_()V"
       },
+      "dev/purifiedundead/mixin/FallenVolleyMixin": {
+        "onHitEntity": "m_5790_(Lnet/minecraft/world/phys/EntityHitResult;)V",
+        "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z": "Lnet/minecraft/world/entity/Entity;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+        "canHitEntity": "m_5603_(Lnet/minecraft/world/entity/Entity;)Z"
+      },
       "dev/purifiedundead/mixin/RainPlayerDamageMixin": {
         "hurt": "m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
         "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/world/damagesource/DamageSource;F)V": "Lnet/minecraft/world/entity/LivingEntity;m_6475_(Lnet/minecraft/world/damagesource/DamageSource;F)V"
@@ -118,6 +145,10 @@
         "mob": "f_25757_:Lnet/minecraft/world/entity/Mob;",
         "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;attackIntervalMin:I": "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;f_25763_:I",
         "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;attackIntervalMax:I": "Lnet/minecraft/world/entity/ai/goal/RangedAttackGoal;f_25764_:I"
+      },
+      "dev/purifiedundead/mixin/ImmaculateEffectDataMixin": {
+        "save": "m_19555_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;",
+        "load": "m_19560_(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/effect/MobEffectInstance;"
       },
       "dev/purifiedundead/mixin/BlightedBowGoalMixin": {
         "tick": "m_8037_()V",
@@ -134,12 +165,25 @@
         "getRenderType": "m_7225_(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;",
         "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;": "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;m_5478_(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/resources/ResourceLocation;"
       },
+      "dev/purifiedundead/mixin/FinSurgePoseMixin": {
+        "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V": "m_7523_(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V"
+      },
       "dev/purifiedundead/mixin/BlightedLayerSkinMixin": {
         "coloredCutoutModelCopyLayerRender": "m_117359_(Lnet/minecraft/client/model/EntityModel;Lnet/minecraft/client/model/EntityModel;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFFFFF)V"
       },
       "dev/purifiedundead/mixin/BlightedCrossbowReleaseMixin": {
         "releaseUsingItem": "m_21253_()V",
         "Lnet/minecraft/world/item/ItemStack;releaseUsing(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V": "Lnet/minecraft/world/item/ItemStack;m_41674_(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;I)V"
+      },
+      "dev/purifiedundead/mixin/LongingMixin": {
+        "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z": "m_147207_(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z"
+      },
+      "dev/purifiedundead/mixin/CorrosionDamageMixin": {
+        "getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F": "m_21161_(Lnet/minecraft/world/damagesource/DamageSource;F)F",
+        "getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F": "m_6515_(Lnet/minecraft/world/damagesource/DamageSource;F)F"
+      },
+      "dev/purifiedundead/mixin/CorrosionStackMixin": {
+        "update(Lnet/minecraft/world/effect/MobEffectInstance;)Z": "m_19558_(Lnet/minecraft/world/effect/MobEffectInstance;)Z"
       }
     }
   }

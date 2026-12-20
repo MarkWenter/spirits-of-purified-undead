@@ -1,0 +1,27 @@
+{
+  "name": "Western Merchant",
+  "icon": "purified_undead:western_merchant",
+  "category": "purified_undead:blighted_weapons",
+  "sortnum": 109,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "A merchant travelled here from the west. The faces of those who bought his rare wares made every mile worthwhile.",
+      "item": "purified_undead:western_merchant",
+      "title": "Western Merchant",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Call a raven to your side. It follows you and fires two bolts at nearby enemies. Bow enchantments can strengthen the bolts."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ring the bell again to dismiss the raven. The bell cannot take Infinity."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:western_merchant"
+    }
+  ]
+}

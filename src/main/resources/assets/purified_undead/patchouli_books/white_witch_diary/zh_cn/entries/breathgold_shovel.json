@@ -1,0 +1,19 @@
+{
+  "name": "息金锹",
+  "icon": "purified_undead:breathgold_shovel",
+  "category": "purified_undead:contract_path",
+  "sortnum": 124,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "息金制作的锹。$(br)比金制物品耐用，对魔法的亲和力却没有受到影响。$(br)似乎还可以被净化。",
+      "item": "purified_undead:breathgold_shovel",
+      "title": "息金锹",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_shovel"
+    }
+  ]
+}

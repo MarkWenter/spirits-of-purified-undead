@@ -4,7 +4,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
 
-public final class BlightedZombie extends Zombie implements BlightedVariant {
+public class BlightedZombie extends Zombie implements BlightedVariant {
     public BlightedZombie(EntityType<? extends Zombie> type, Level level) {
         super(type, level);
     }
@@ -29,12 +29,6 @@ public final class BlightedZombie extends Zombie implements BlightedVariant {
     @Override
     protected boolean isSunBurnTick() {
         return false;
-    }
-
-    @Override
-    protected net.minecraft.resources.ResourceLocation getDefaultLootTable() {
-        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                "minecraft", "entities/zombie");
     }
 
     @Override

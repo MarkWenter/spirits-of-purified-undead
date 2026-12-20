@@ -93,8 +93,8 @@ public final class MemoryEffects {
         if (p.tickCount % 100 == 0 && active(p, "faden"))
             p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false, true));
         boolean low = p.getHealth() < p.getMaxHealth() * .3;
-        if (active(p, "guardians")
-                && low
+        if (low
+                && active(p, "guardians")
                 && !p.getPersistentData().getBoolean(LOW)
                 && p.server.overworld().getGameTime() >= p.getPersistentData().getLong(COOLDOWN)) {
             p.getPersistentData()

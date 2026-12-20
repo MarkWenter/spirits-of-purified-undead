@@ -1,0 +1,19 @@
+{
+  "name": "息金斧",
+  "icon": "purified_undead:breathgold_axe",
+  "category": "purified_undead:contract_path",
+  "sortnum": 125,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "息金制作的斧。$(br)污秽改变了金子的耐性，现在它坚硬如铁。$(br)似乎还可以被净化。",
+      "item": "purified_undead:breathgold_axe",
+      "title": "息金斧",
+      "link_recipe": false
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:breathgold_axe"
+    }
+  ]
+}
