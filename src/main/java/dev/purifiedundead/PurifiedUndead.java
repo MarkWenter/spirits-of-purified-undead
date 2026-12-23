@@ -92,6 +92,7 @@ public final class PurifiedUndead {
         dev.purifiedundead.blightedrain.BlightedRainContent.register(modBus);
         dev.purifiedundead.ferinupdate.FerinUpdateContent.register(modBus);
         dev.purifiedundead.blightedarmaments.BlightedArmamentsContent.register(modBus);
+        dev.purifiedundead.lilyupdate.LilyUpdateContent.register(modBus);
         ModItems.register(modBus);
         dev.purifiedundead.content.ModCreativeTabs.register(modBus);
         ModEntities.register(modBus);
