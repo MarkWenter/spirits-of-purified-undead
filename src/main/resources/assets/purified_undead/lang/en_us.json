@@ -1,4 +1,12 @@
 {
+  "item.purified_undead.eye_of_purification": "Eye of Purification",
+  "item.purified_undead.forbidden_experiment_log": "Forbidden Experiment Log",
+  "item.purified_undead.lost_keepsake": "What Was Once Lost",
+  "item.purified_undead.white_priestess_vessel": "White Priestess Vessel",
+  "item.purified_undead.eye_of_purification.desc": "Craftable at maximum contract purification. Guides you to the White Church Ruins.",
+  "item.purified_undead.lost_keepsake.desc": "Lily follows you while equipped in a White Witch Relic slot.",
+  "message.purified_undead.no_church": "The eye senses no White Church Ruins nearby.",
+  "structure.purified_undead.white_church_ruins": "White Church Ruins",
   "entity.purified_undead.lily": "Lily",
   "tetra.material.purified_undead_breathgold": "Breathgold",
   "tetra.material.purified_undead_breathgold.prefix": "Breathgold",

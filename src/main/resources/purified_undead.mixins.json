@@ -5,6 +5,8 @@
   "refmap": "purified_undead.refmap.json",
   "mixins": [
     "LilyTeleportMixin",
+    "PurificationEyeMixin",
+    "EyeCraftingMixin",
     "BetterCombatSocketMovesetMixin",
     "UltimateScrollLevelMixin",
     "Iron2BookMixin",

@@ -172,6 +172,10 @@ public final class PurifiedUndead {
             if (ModItems.KNIGHT_NOCTURNE != null) event.accept(ModItems.KNIGHT_NOCTURNE.get());
             event.accept(ModItems.BLIGHTED_GUARDIAN.get());
             event.accept(ModItems.LILY_DIARY.get());
+            event.accept(ModItems.EYE_OF_PURIFICATION.get());
+            event.accept(ModItems.FORBIDDEN_EXPERIMENT_LOG.get());
+            event.accept(ModItems.LOST_KEEPSAKE.get());
+            event.accept(ModItems.WHITE_PRIESTESS_VESSEL.get());
 
             event.accept(ModItems.PURIFIED_ARCSTEEL.get());
             event.accept(ModItems.PURIFIED_ARCSTEEL_UPGRADE_SMITHING_TEMPLATE.get());

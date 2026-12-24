@@ -24,6 +24,15 @@ public final class ModItems {
     private static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, PurifiedUndead.MOD_ID);
 
+    public static final RegistryObject<Item> EYE_OF_PURIFICATION =
+            ITEMS.register("eye_of_purification", dev.purifiedundead.content.item.PurificationEyeItem::new);
+    public static final RegistryObject<Item> FORBIDDEN_EXPERIMENT_LOG =
+            ITEMS.register("forbidden_experiment_log", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> LOST_KEEPSAKE =
+            ITEMS.register("lost_keepsake", dev.purifiedundead.content.relic.LostKeepsakeItem::new);
+    public static final RegistryObject<Item> WHITE_PRIESTESS_VESSEL =
+            ITEMS.register("white_priestess_vessel", () -> new Item(new Item.Properties()));
+
     public static final RegistryObject<Item> ANCIENT_CONTRACT =
             ITEMS.register("ancient_contract", AncientContractItem::new);
     public static final RegistryObject<Item> FERIN_WARRIOR =
@@ -180,6 +189,7 @@ public final class ModItems {
 
     public static void register(IEventBus modBus) {
         dev.purifiedundead.purification.LilySmithingRecipe.register(modBus);
+        dev.purifiedundead.purification.PurificationEyeRecipe.register(modBus);
         ITEMS.register(modBus);
     }
 }

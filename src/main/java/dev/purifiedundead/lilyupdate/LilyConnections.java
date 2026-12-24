@@ -25,6 +25,10 @@ final class LilyConnections {
         return world.getEntity(id) instanceof FerinEntity visual && visual.belongsTo(owner);
     }
 
+    static boolean wantsCompanion(ServerPlayer player) {
+        return dev.purifiedundead.content.relic.LostKeepsakeItem.active(player);
+    }
+
     static boolean sisters(ServerPlayer p) {
         // Recheck the live slots, including an unequip in the same tick. Curios 9
         // caches item-keyed queries and can otherwise grant a stale second impulse.

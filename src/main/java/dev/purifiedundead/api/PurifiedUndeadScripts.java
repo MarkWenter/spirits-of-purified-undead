@@ -21,6 +21,16 @@ import top.theillusivec4.curios.api.CuriosApi;
 public final class PurifiedUndeadScripts {
     private PurifiedUndeadScripts() {}
 
+    public static boolean lostKeepsakeActive(ServerPlayer player) {
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.content.relic.LostKeepsakeItem.active(player);
+    }
+
+    public static boolean canCraftPurificationEye(ServerPlayer player) {
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.purification.PurificationEyeRecipe.unlocked(player);
+    }
+
     /** Remaining regenerating uses, or -1 for items without spirit charges. */
     public static int spiritCharges(ItemStack stack) {
         return dev.purifiedundead.blightedarmaments.SpiritWeapons.charges(stack);

@@ -101,6 +101,11 @@ public final class FoundryRecipes {
         return recipes;
     }
 
+    private static final Recipe KEEPSAKE = new Recipe(
+            "purified_undead:forbidden_experiment_log", 1,
+            "purified_undead:white_priestess_vessel", 1,
+            "purified_undead:lost_keepsake", 1, true, 1, 1, 400);
+
     public static List<Recipe> defaults() {
         var list = new ArrayList<Recipe>();
         list.add(
@@ -180,7 +185,13 @@ public final class FoundryRecipes {
                                 1,
                                 1,
                                 400));
+        list.add(KEEPSAKE);
         return list;
+    }
+
+    private static String string(JsonObject object, String key) {
+        var value = object.get(key);
+        return value != null && value.isJsonPrimitive() ? value.getAsString() : "";
     }
 
     public static void load() {
@@ -234,6 +245,19 @@ public final class FoundryRecipes {
                                             1,
                                             400)));
                 root.addProperty("blightedRainPart3", true);
+            }
+            if (!root.has("lostKeepsake")) {
+                var entries = root.getAsJsonArray("recipes");
+                boolean present = false;
+                for (var entry : entries) {
+                    var obj = entry.getAsJsonObject();
+                    if (KEEPSAKE.output.equals(string(obj, "output"))
+                            || (KEEPSAKE.top.equals(string(obj, "top"))
+                                    && KEEPSAKE.bottom.equals(string(obj, "bottom")))) present = true;
+                }
+                if (!present && entries.size() < 4096) entries.add(gson.toJsonTree(KEEPSAKE));
+                root.addProperty("lostKeepsake", true);
+                migrated = true;
             }
             var loaded = new ArrayList<Recipe>();
             if (root.getAsJsonArray("recipes").size() > 4096)

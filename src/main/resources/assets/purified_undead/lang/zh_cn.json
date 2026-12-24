@@ -1,4 +1,12 @@
 {
+  "item.purified_undead.eye_of_purification": "求净之眼",
+  "item.purified_undead.forbidden_experiment_log": "禁区试验日志",
+  "item.purified_undead.lost_keepsake": "曾经失去的东西",
+  "item.purified_undead.white_priestess_vessel": "白巫女素体",
+  "item.purified_undead.eye_of_purification.desc": "古老民族之契净化至满级后可合成。使用后指引白教会遗址的方向。",
+  "item.purified_undead.lost_keepsake.desc": "佩戴于白巫女遗物槽时，莉莉会伴你同行。",
+  "message.purified_undead.no_church": "求净之眼未能感应到白教会遗址。",
+  "structure.purified_undead.white_church_ruins": "白教会遗址",
   "entity.purified_undead.lily": "莉莉",
   "tetra.material.purified_undead_breathgold": "息金",
   "tetra.material.purified_undead_breathgold.prefix": "息金",

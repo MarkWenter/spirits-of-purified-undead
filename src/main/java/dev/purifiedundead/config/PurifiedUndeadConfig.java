@@ -169,6 +169,8 @@ public final class PurifiedUndeadConfig {
         public final ForgeConfigSpec.IntValue fadenPoisonAmplifier;
         public final ForgeConfigSpec.IntValue fadenFortuneLootingBonus;
 
+        public final ForgeConfigSpec.BooleanValue keepsakeFollow;
+        public final ForgeConfigSpec.IntValue purificationEyeRadius;
         public final ForgeConfigSpec.BooleanValue whiteWitchRelicsEnabled;
         public final ForgeConfigSpec.BooleanValue allowDuplicateWhiteWitchRelics;
         public final ForgeConfigSpec.DoubleValue whiteWitchRelicEffectScale;
@@ -368,6 +370,8 @@ public final class PurifiedUndeadConfig {
 
             builder = accessories;
             builder.comment("白巫女遗物：重复佩戴、效果倍率和冷却。").push("whiteWitchRelics");
+            keepsakeFollow = builder.comment("Allow What Was Once Lost to summon Lily.").define("keepsakeFollow", true);
+            purificationEyeRadius = builder.comment("Structure search radius in placement rings.").defineInRange("purificationEyeRadius", 100, 1, 100);
             whiteWitchRelicsEnabled =
                     builder.comment("Master switch for White Witch Relic equipment effects.")
                             .define("enabled", true);

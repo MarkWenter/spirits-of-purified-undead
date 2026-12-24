@@ -1,0 +1,15 @@
+{
+  "type": "purified_undead:eye_of_purification",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "item": "purified_undead:blight_fragment"
+    }
+  ],
+  "result": {
+    "item": "purified_undead:eye_of_purification"
+  }
+}

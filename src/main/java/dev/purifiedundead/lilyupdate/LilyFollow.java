@@ -67,6 +67,7 @@ final class LilyFollow {
 
     static void activate(ServerPlayer p, LilyForm form) {
         Session s = ACTIVE.computeIfAbsent(p.getUUID(), Session::new);
+        s.manual = true;
         s.form = form;
         if (s.actor != null) s.actor.shape(form);
     }
@@ -116,6 +117,21 @@ final class LilyFollow {
 
     private static void tick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
         if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        // Reconcile the real slot, including login, death retention and same-tick swaps.
+        // A manual preview takes precedence until /lily off or logout.
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            Session current = ACTIVE.get(player.getUUID());
+            if (current != null && current.manual) continue;
+            if (LilyConnections.wantsCompanion(player)) {
+                if (current == null) {
+                    Session session = new Session(player.getUUID());
+                    session.form = LilyForm.NORMAL;
+                    ACTIVE.put(session.owner, session);
+                }
+            } else if (current != null) {
+                disable(player);
+            }
+        }
         if (ACTIVE.isEmpty()) return;
         remaining = SEARCH_PER_TICK;
         ORDER.clear();
@@ -154,7 +170,7 @@ final class LilyFollow {
         LilyFigure actor;
         LilyBrain brain;
         int remainingTicks, pendingRelease;
-        boolean teleport;
+        boolean teleport, manual;
         private boolean arriving, recovery;
         private int cooldown;
 
