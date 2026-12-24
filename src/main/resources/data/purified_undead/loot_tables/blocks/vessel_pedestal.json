@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "purified_undead:white_priestess_vessel",
+          "weight": 1
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "purified_undead:vessel_pedestal",
+          "properties": {
+            "occupied": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

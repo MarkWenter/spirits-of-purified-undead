@@ -1,0 +1,21 @@
+{
+  "structures": [
+    {
+      "structure": "purified_undead:white_church_ruins",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:concentric_rings",
+    "distance": 26,
+    "spread": 5,
+    "count": 128,
+    "preferred_biomes": "#purified_undead:has_structure/white_church_ruins",
+    "locate_offset": [
+      8,
+      0,
+      8
+    ],
+    "salt": 131372891
+  }
+}

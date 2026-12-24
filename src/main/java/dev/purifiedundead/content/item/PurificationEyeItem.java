@@ -32,7 +32,9 @@ public final class PurificationEyeItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (!(world instanceof ServerLevel server)) return InteractionResultHolder.success(stack);
         int radius = PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.purificationEyeRadius);
-        var target = server.findNearestMapStructure(TARGET, player.blockPosition(), radius, false);
+        // Vanilla ring lookup scans every ring. Keep a 10,000 block floor for alternate placements too.
+        var target = server.dimension() == Level.OVERWORLD
+                ? server.findNearestMapStructure(TARGET, player.blockPosition(), Math.max(625, radius), false) : null;
         if (target == null) {
             player.displayClientMessage(Component.translatable("message.purified_undead.no_church"), true);
             return InteractionResultHolder.fail(stack);

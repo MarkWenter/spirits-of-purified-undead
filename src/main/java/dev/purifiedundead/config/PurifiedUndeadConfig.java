@@ -371,7 +371,7 @@ public final class PurifiedUndeadConfig {
             builder = accessories;
             builder.comment("白巫女遗物：重复佩戴、效果倍率和冷却。").push("whiteWitchRelics");
             keepsakeFollow = builder.comment("Allow What Was Once Lost to summon Lily.").define("keepsakeFollow", true);
-            purificationEyeRadius = builder.comment("Structure search radius in placement rings.").defineInRange("purificationEyeRadius", 100, 1, 100);
+            purificationEyeRadius = builder.comment("Placement search radius, minimum effective 625 chunks. Concentric rings search all candidates.").defineInRange("purificationEyeRadius", 625, 1, 1024);
             whiteWitchRelicsEnabled =
                     builder.comment("Master switch for White Witch Relic equipment effects.")
                             .define("enabled", true);

@@ -1,6 +1,6 @@
 # 莉莉更新 · 随行模块
 
-开发版本 `1.3.1-lily.3`。随行已内置于 `purified_undead`。安装对应主模组和原来的前置即可。请移除老的独立 `lily_preview` 演示包，避免重复注册 `/lily` 和播放两套效果。无需迁移存档。
+开发版本 `1.3.1-lily.4`。随行已内置于 `purified_undead`。安装对应主模组和原来的前置即可。请移除老的独立 `lily_preview` 演示包，避免重复注册 `/lily` 和播放两套效果。无需迁移存档。
 
 ## 物品与随行
 
@@ -13,11 +13,11 @@
 | 白巫女素体 | `white_priestess_vessel` | 32×32，纯化铸造器下槽材料 |
 | 曾经失去的东西 | `lost_keepsake` | 32×32，佩戴于白巫女遗物槽后召出原初莉莉，卸下后结束自动随行 |
 
-求净之眼使用服务端当前净化等级和配置上限判定合成资格，背包与工作台共用。没有玩家上下文的自动合成无法通过。满级限制仅作用于合成。使用时在当前维度定位 `#purified_undead:purification_eye_located` 中最近的目标。此标签只含 `white_church_ruins`。目前已有白教会遗址结构注册项，尚无结构集或实际建筑。没有目标时只提示，不消耗。找到目标后生存模式投出一枚，飞行结束掉回物品。原版末影之眼的碎裂规则保持原样。
+求净之眼使用服务端当前净化等级和配置上限判定合成资格，背包与工作台共用。没有玩家上下文的自动合成无法通过。满级限制仅作用于合成。使用时在主世界定位 `#purified_undead:purification_eye_located` 中最近的目标。此标签只含 `white_church_ruins`。[白教会遗址](WHITE_CHURCH.md)已接入自然生成，初始祭坛固定放置一份白巫女素体。没有目标时只提示，不消耗。找到目标后生存模式投出一枚，飞行结束掉回物品。原版末影之眼的碎裂规则保持原样。
 
 两件材料的生存来源待定。默认每次铸造消耗日志与素体各一，左侧 `blighted_spirit` 和右侧 `pure_crystal` 各一，耗时 400 刻，产出一件遗物。旧版 `purified_undead-foundry.json` 首次加载时按产物或相同输入检查重复，再补配方并标记 `lostKeepsake`。此后可自定义或删除该配方。
 
-遗物沿用 `WhiteWitchRelicEffect` 接口。脚本在服务端线程可通过 `PurifiedUndeadScripts.lostKeepsakeActive(player)` 和 `canCraftPurificationEye(player)` 查询资格。饰品配置 `whiteWitchRelics.keepsakeFollow` 控制自动随行，`whiteWitchRelics.purificationEyeRadius` 控制原版定位搜索圈数。装备只提供资格，`LilyConnections` 负责查询，`LilyFollow` 复用按玩家分配的会话。物品与配方无需知道模型、骨骼、动画或动作状态。
+遗物沿用 `WhiteWitchRelicEffect` 接口。脚本在服务端线程可通过 `PurifiedUndeadScripts.lostKeepsakeActive(player)` 和 `canCraftPurificationEye(player)` 查询资格。饰品配置 `whiteWitchRelics.keepsakeFollow` 控制自动随行，`whiteWitchRelics.purificationEyeRadius` 对替代放置方式的有效搜索参数最低为 625。默认同心环查找会覆盖所有环。装备只提供资格，`LilyConnections` 负责查询，`LilyFollow` 复用按玩家分配的会话。物品与配方无需知道模型、骨骼、动画或动作状态。
 
 ## 试用
 

@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "purified_undead.refmap.json",
   "mixins": [
+    "ChurchRingsMixin",
+    "ChurchVegetationMixin",
     "LilyTeleportMixin",
     "PurificationEyeMixin",
     "EyeCraftingMixin",

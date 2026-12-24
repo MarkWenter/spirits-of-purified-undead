@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "occupied=true": {
+      "model": "purified_undead:block/vessel_pedestal_full"
+    },
+    "occupied=false": {
+      "model": "purified_undead:block/vessel_pedestal"
+    }
+  }
+}
