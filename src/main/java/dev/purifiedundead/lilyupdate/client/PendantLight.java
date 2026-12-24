@@ -28,7 +28,7 @@ final class PendantLight {
                                             case "getLuminance" ->
                                                     args != null && args.length > 0
                                                             && args[0] instanceof LilyFigure figure
-                                                            && !figure.isRemoved() && !figure.hidden()
+                                                            && !figure.isRemoved() && !figure.phasing()
                                                             && !LilyMotion.of(figure).vanish ? 11 : 0;
                                             case "isWaterSensitive" -> false;
                                             case "toString" -> "LilyPendantLight";

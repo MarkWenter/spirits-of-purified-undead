@@ -14,6 +14,11 @@ final class LilyMotion implements LilyFigure.Presentation {
     int active;
     float phase, localY, flash;
     volatile boolean vanish;
+    private float oldVeil, veil;
+
+    float veil(float partial) {
+        return Mth.lerp(partial, oldVeil, veil);
+    }
     private double lastX, lastY, lastZ;
     private float lastYaw, swingSpeed, liftSpeed;
     float oldSwing, oldLift, swing, lift;
@@ -87,7 +92,7 @@ final class LilyMotion implements LilyFigure.Presentation {
         start = e.moveStart();
         intro = release = turn = -1;
         oldStride = stride = 0;
-        if (teleport(next) || e.hidden()) {
+        if (teleport(next) || e.phasing()) {
             cast = chained = -1;
             kick = Long.MIN_VALUE;
         }
@@ -199,7 +204,7 @@ final class LilyMotion implements LilyFigure.Presentation {
     }
 
     private void attack(LilyFigure e, long now) {
-        if (teleport(mode) || e.hidden() || e.assist() == 0) {
+        if (teleport(mode) || e.phasing() || e.assist() == 0) {
             cast = chained = -1;
             assist = e.assist();
             return;
@@ -252,11 +257,10 @@ final class LilyMotion implements LilyFigure.Presentation {
         speed = Mth.lerp(.46f, speed, Math.min(1, distance));
         if (mode != e.move() || start != e.moveStart()) enter(e, e.move(), now);
         attack(e, now);
-        vanish = e.hidden() || loop == OUT && now - start >= (mode == LilyMove.RECOVER_OUT ? 4 : 21);
-        if (e.hidden()) {
-            kick = Long.MIN_VALUE;
-            lastClip = -1;
-        }
+        oldVeil = veil;
+        veil = Mth.clamp(veil + (e.phasing() ? .34f : -.20f), 0f, 1f);
+        vanish = loop == OUT && now - start >= (mode == LilyMove.RECOVER_OUT ? 4 : 21);
+        if (e.phasing()) kick = Long.MIN_VALUE;
 
         // Normalize to the three server gaits so normal strides do not saturate the speed cap.
         oldStride = stride;
@@ -277,7 +281,7 @@ final class LilyMotion implements LilyFigure.Presentation {
         float yaw = 0, elevation = 0;
         boolean stationary = mode == LilyMove.IDLE || mode == LilyMove.CROUCH || mode == LilyMove.HOVER
                 || mode == LilyMove.WATER_IDLE || mode == LilyMove.UNDERWATER_IDLE;
-        if (stationary && !e.hidden()) {
+        if (stationary && !e.phasing()) {
             var owner = e.level().getEntity(e.ownerId());
             if (owner != null) {
                 double x = owner.getX() - e.getX(), z = owner.getZ() - e.getZ();

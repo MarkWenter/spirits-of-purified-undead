@@ -23,13 +23,32 @@ public final class LilyFigure extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Long> SINCE = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> CAST = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> CAST_TIME = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.LONG);
-    private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> PHASING = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.BOOLEAN);
     private static final LilyForm[] FORMS = LilyForm.values();
     private static final LilyMove[] MOVES = LilyMove.values();
     java.util.UUID followOwner;
 
     private Vec3 destination = Vec3.ZERO;
     private int lerpSteps;
+    private boolean advanced;
+    private int lastClientTick = -1;
+
+    @Override public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        // Include the interpolated previous pose, hair, and extended limbs at the screen edge.
+        return getBoundingBox().expandTowards(xo - getX(), yo - getY(), zo - getZ()).inflate(.55);
+    }
+
+    /** Called once at client tick end for the local companion, even with offscreen tick culling. */
+    public void finishClientTick() {
+        if (!level().isClientSide()) return;
+        if (!advanced) {
+            setOldPosAndRot();
+            if (tickCount == lastClientTick) ++tickCount;
+            advancePresentation();
+        }
+        lastClientTick = tickCount;
+        advanced = false;
+    }
 
     public LilyForm form() { return FORMS[entityData.get(SHAPE)]; }
     public int ownerId() { return entityData.get(OWNER); }
@@ -37,7 +56,7 @@ public final class LilyFigure extends Entity implements GeoEntity {
     public long moveStart() { return entityData.get(SINCE); }
     public int assist() { return entityData.get(CAST); }
     public long assistStart() { return entityData.get(CAST_TIME); }
-    public boolean hidden() { return entityData.get(HIDDEN); }
+    public boolean phasing() { return entityData.get(PHASING); }
 
     void bind(int id, LilyForm shape) {
         entityData.set(OWNER, id);
@@ -52,12 +71,12 @@ public final class LilyFigure extends Entity implements GeoEntity {
             entityData.set(MOVE, state.ordinal());
             entityData.set(SINCE, level().getGameTime());
         }
-        entityData.set(HIDDEN, inside);
+        entityData.set(PHASING, inside);
         if ((inside || state.warp()) && assist() != 0) entityData.set(CAST, 0);
     }
 
     void summon() {
-        if (move().warp() || hidden()) return;
+        if (move().warp() || phasing()) return;
         entityData.set(CAST_TIME, level().getGameTime());
         entityData.set(CAST, assist() == Integer.MAX_VALUE ? 1 : assist() + 1);
     }
@@ -107,6 +126,11 @@ public final class LilyFigure extends Entity implements GeoEntity {
             if (!LilyFollow.owns(this)) discard();
             return;
         }
+        advanced = true;
+        advancePresentation();
+    }
+
+    private void advancePresentation() {
         if (lerpSteps > 0) setPos(position().lerp(destination, 1.0 / lerpSteps--));
         Presentation state = presentation();
         if (state != null) state.tick(this);
@@ -129,7 +153,7 @@ public final class LilyFigure extends Entity implements GeoEntity {
         entityData.define(SINCE, 0L);
         entityData.define(CAST, 0);
         entityData.define(CAST_TIME, 0L);
-        entityData.define(HIDDEN, false);
+        entityData.define(PHASING, false);
     }
     @Override protected void readAdditionalSaveData(CompoundTag tag) {}
     @Override protected void addAdditionalSaveData(CompoundTag tag) {}

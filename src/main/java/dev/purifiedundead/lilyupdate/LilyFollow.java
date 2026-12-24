@@ -195,7 +195,7 @@ final class LilyFollow {
             arriving = false;
             pendingRelease = 0;
             brain = null;
-            actor.pose(emergency ? RECOVER_OUT : TELEPORT_OUT, actor.hidden());
+            actor.pose(emergency ? RECOVER_OUT : TELEPORT_OUT, actor.phasing());
         }
 
         void update(ServerPlayer p) {

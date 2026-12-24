@@ -19,6 +19,28 @@ public final class LilyClient {
     public static void register(IEventBus bus) {
         LilyFigure.installPresentation(LilyMotion::new);
         bus.addListener(LilyClient::renderers);
+        var events = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        events.addListener(LilyClient::track);
+        events.addListener(LilyClient::finish);
+    }
+
+    // No level scan or persistent chunk ticket. Vanilla normally advances the figure itself.
+    private static final java.util.Set<LilyFigure> tracked =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    private static void track(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof LilyFigure f && f.level().isClientSide()) tracked.add(f);
+    }
+
+    private static void finish(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.isPaused() || mc.player == null || tracked.isEmpty()) return;
+        for (var it = tracked.iterator(); it.hasNext();) {
+            LilyFigure f = it.next();
+            if (f.isRemoved() || f.level() != mc.level) it.remove();
+            else if (f.ownerId() == mc.player.getId()) f.finishClientTick();
+        }
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {

@@ -20,6 +20,10 @@ final class LilyBrain {
     private Vec3 searchGoal, detour;
     private int retryJump, detourUntil;
     private LilyJump jump;
+    private long followedDash = Long.MIN_VALUE;
+    private int burst, kickAt;
+    private boolean kickQueued;
+    private double lift;
 
     private record Sample(Vec3 point, int tick, boolean water) {}
     private final Sample[] samples = new Sample[64];
@@ -130,8 +134,8 @@ final class LilyBrain {
             direction += Mth.clamp(Mth.wrapDegrees(heading(travel) - direction), -14f, 14f);
         }
         boolean gliding = p.isFallFlying() || p.getAbilities().flying && !p.onGround();
-        fast = pace > .48 || gliding && delta.lengthSqr() > .02 ? fast + 1 : 0;
-        slow = pace < .36 && !gliding ? slow + 1 : 0;
+        fast = pace > LilyGait.GROUND_LIMIT || gliding && delta.lengthSqr() > .02 ? fast + 1 : 0;
+        slow = pace < .49 && !gliding ? slow + 1 : 0;
         boolean water = inWater(ground, p);
         if (anchor != null) {
             Vec3 away = now.subtract(anchor);
@@ -188,6 +192,19 @@ final class LilyBrain {
             Vec3 q = ownerWet ? (ground.clear(old.point) ? old.point : null) : ground.floor(old.point, .2, .65);
             if (q != null) return target = q;
         }
+        // In a one-wide tunnel a diagonal formation may have no valid slot.
+        // Test the two axes in trailing order before falling back to recovery.
+        if (spare == null && !ownerWet) {
+            int first = Math.abs(facing.x) >= Math.abs(facing.z) ? 0 : 1;
+            for (int i = 0; i < 4; ++i) {
+                double offset = i < 2 ? -1.45 : 1.45;
+                Vec3 q = ((i + first) & 1) == 0
+                        ? previous.add(Math.copySign(1, facing.x) * offset, 0, 0)
+                        : previous.add(0, 0, Math.copySign(1, facing.z) * offset);
+                Vec3 floor = ground.floor(q, .65, 1.65);
+                if (floor != null) return target = floor;
+            }
+        }
         return target = spare;
     }
 
@@ -218,6 +235,7 @@ final class LilyBrain {
     }
 
     private void takeFlight() {
+        burst = 0;
         if (!air) {
             cancelPath();
             jump = null;
@@ -240,7 +258,7 @@ final class LilyBrain {
         velocity = limit(velocity, .25);
     }
 
-    private boolean place(LilyFigure f, Vec3 pos, LilyMove state, boolean hidden) {
+    private boolean place(LilyFigure f, Vec3 pos, LilyMove state, boolean phasing) {
         if (!valid(pos) || !ground.loaded(pos)) return false;
         Vec3 delta = pos.subtract(f.position());
         Vec3 gaze = anchor != null || delta.horizontalDistanceSqr() < .0001 ? previous.subtract(pos) : delta;
@@ -250,8 +268,8 @@ final class LilyBrain {
             f.setYRot(f.getYRot() + Mth.clamp(turn * (anchor != null ? .13f : .45f), -limit, limit));
         }
         if (delta.lengthSqr() > 1e-12) f.setPos(pos);
-        f.pose(state, hidden);
-        embedded = hidden ? embedded + 1 : 0;
+        f.pose(state, phasing);
+        embedded = phasing ? embedded + 1 : 0;
         return embedded < 45;
     }
 
@@ -304,6 +322,28 @@ final class LilyBrain {
         if (!valid(at) || !ground.loaded(at) || at.distanceToSqr(p.position()) > 52 * 52) return false;
         observe(p);
         if (landing > 0) landing--;
+        boolean gliding = p.isFallFlying() || p.getAbilities().flying;
+        boolean ownerWet = inWater(ground, p);
+        if (!gliding && !ownerWet && !swimming) {
+            long dash = LilyConnections.airDashTick(p);
+            if (dash != Long.MIN_VALUE && dash != followedDash
+                    && p.level().getGameTime() - dash <= 5 && canBoost.test(p)
+                    && ground.clear(at) && (!air || ground.floor(at, .1, .35) != null)) {
+                // Consume the actual airborne action once. It may have been queued on the ground.
+                followedDash = dash;
+                cancelPath();
+                anchor = null;
+                jump = null;
+                air = chasing = fastFlight = kickQueued = false;
+                followingTicks = refresh = landing = blocked = jammed = kickAt = 0;
+                burst = 1;
+                lift = .34;
+            }
+            if (burst != 0) {
+                kickQueued |= dash == followedDash && LilyConnections.jumpedAfterDash(p);
+                return burstStep(p, f);
+            }
+        } else if (burst != 0) takeFlight();
         if (anchor != null) return stay(p, f);
         // Never include time spent intentionally parked in a progress window.
         if (followingTicks == 0) lastCheck = at;
@@ -315,8 +355,11 @@ final class LilyBrain {
             if (jammed >= 1) takeFlight();
         }
 
-        boolean ownerWet = inWater(ground, p);
-        if (!ownerWet && (fast >= 5 || still < 6 && Math.abs(at.y - previous.y) > 3.6 && !p.onGround())) {
+        // Ordinary jumps keep their swept arc through brief speed/height spikes.
+        if (jump != null && !gliding && !ownerWet && at.distanceToSqr(previous) < 18 * 18)
+            return jumpStep(p, f);
+        if (!ownerWet && (fast >= (gliding ? 5 : 10)
+                || still < 6 && Math.abs(at.y - previous.y) > 3.6 && !p.onGround())) {
             if (!chasing) refresh = 0;
             chasing = true;
             takeFlight();
@@ -347,6 +390,50 @@ final class LilyBrain {
         return walk(p, f, goal, ownerWet);
     }
 
+    /** Jump, dash, then an optional second impulse. Steer toward a trailing point,
+     * not the owner's feet. A swept collision always takes priority over the cue. */
+    private boolean burstStep(ServerPlayer p, LilyFigure f) {
+        Vec3 at = f.position();
+        int step = burst++;
+        boolean kick = kickQueued && kickAt == 0 && step >= 7;
+        if (step > 26 || (lift < 0 && at.y < previous.y - 2.0) || ((step == 3 || kick) && !canBoost.test(p))) {
+            takeFlight();
+            return place(f, at, HOVER, !ground.clear(at));
+        }
+        if (kick) {
+            kickAt = step;
+            lift = .46;
+        }
+        boolean dash = step >= 3 && step <= 8 && kickAt == 0;
+        if (dash) lift = Math.max(.03, lift);
+        Vec3 aim = flat(previous.subtract(at));
+        double gap = aim.length();
+        double closing = (gap - 1.65) * .30;
+        double paceLimit = step < 3 ? .36 : dash ? 1.24 : .88;
+        double speed = Mth.clamp(pace + closing, 0, Math.min(Math.max(0, gap - 1.05), paceLimit));
+        Vec3 horizontal = aim.normalize().scale(speed);
+        Vec3 next = at.add(horizontal).add(0, lift, 0);
+        velocity = horizontal;
+        if (lift <= 0) {
+            Vec3 floor = ground.floor(at.add(horizontal), .01, -lift + .02);
+            if (floor != null && ground.sweep(at, floor)) {
+                burst = refresh = 0;
+                landing = 2;
+                velocity = limit(horizontal, .45);
+                return place(f, floor, LAND, false);
+            }
+        }
+        if (!ground.sweep(at, next)) {
+            takeFlight();
+            velocity = Vec3.ZERO;
+            return place(f, at, HOVER, !ground.clear(at));
+        }
+        LilyMove move = dash ? DASH : kickAt != 0 && step - kickAt < 6 ? DOUBLE_JUMP
+                : lift < 0 ? FALL : JUMP;
+        lift = Math.max(-.70, (lift - .08) * .98);
+        return place(f, next, move, false);
+    }
+
     private boolean jumpStep(ServerPlayer p, LilyFigure f) {
         Vec3 at = f.position();
         Vec3 next = jump.needsSisters() && !canBoost.test(p) ? null : jump.advance(ground, at);
@@ -373,9 +460,12 @@ final class LilyBrain {
         Vec3 desired = limit(correction, top);
         velocity = velocity.lerp(desired, velocity.dot(desired) < 0 ? .57 : .38);
         if (still > 1 && velocity.lengthSqr() > delta.lengthSqr()) velocity = delta;
+        // Do not carry the owner's downward momentum beyond a safe landing slot.
+        if (velocity.y < 0 && goal.y <= at.y && at.y + velocity.y < goal.y)
+            velocity = new Vec3(velocity.x, goal.y - at.y, velocity.z);
         Vec3 next = at.add(velocity);
-        boolean hidden = !ground.clear(next);
-        if (!hidden && !chasing && !ownerWet && slow >= 6 && airTime >= 6 && delta.lengthSqr() < 7) {
+        boolean phasing = !ground.clear(next);
+        if (!phasing && !chasing && !ownerWet && slow >= 6 && airTime >= 6 && delta.lengthSqr() < 7) {
             Vec3 floor = ground.floor(next, .03, .22);
             if (floor != null && Math.abs(floor.y - goal.y) < .68 && ground.sweep(next, floor)) {
                 air = fastFlight = false;
@@ -384,10 +474,10 @@ final class LilyBrain {
                 return place(f, floor, LAND, false);
             }
         }
-        if (!hidden && !chasing && !ownerWet && settle(next, goal)) return place(f, next, HOVER, false);
+        if (!phasing && !chasing && !ownerWet && settle(next, goal)) return place(f, next, HOVER, false);
         double speed = velocity.length();
         fastFlight = speed > (fastFlight ? .64 : .88);
-        return place(f, next, speed < .045 ? HOVER : fastFlight ? FAST_FLY : FLY, hidden);
+        return place(f, next, speed < .045 ? HOVER : fastFlight ? FAST_FLY : FLY, phasing);
     }
 
     private LilyMove waterPose(Vec3 next, boolean moving) {
@@ -443,7 +533,7 @@ final class LilyBrain {
         if (search != null && searchGoal.distanceToSqr(goal) > 25) cancelPath();
         if (search == LilyPath.Status.SEARCHING) {
             search = LilyFollow.advance(path, ground);
-            if (search == LilyPath.Status.EXHAUSTED) return false;
+            // A spent search budget is not a teleport. Use the same flight fallback as a blocked route.
             if (search == LilyPath.Status.SEARCHING) return place(f, at, IDLE, false);
             if (search != LilyPath.Status.FOUND) {
                 takeFlight();
@@ -466,8 +556,8 @@ final class LilyBrain {
             settle(at, goal);
             return place(f, at, sneaking ? CROUCH : IDLE, false);
         }
-        double max = sneaking ? .145 : distance > 3 ? .465 : pace > .235 ? .357 : .266;
-        double speed = Math.min(max, Math.min(distance, pace * .82 + distance * .19));
+        double max = LilyGait.limit(pace, distance, sneaking);
+        double speed = LilyGait.speed(pace, distance, max);
         Vec3 wanted = delta.normalize().scale(speed);
         // A reversal brakes harder than a normal start. Keep path segments from overshooting.
         Vec3 change = limit(wanted.subtract(velocity), velocity.dot(wanted) < 0 ? .122 : .067);
@@ -476,7 +566,7 @@ final class LilyBrain {
         if (next != null) {
             blocked = 0;
             double moving = velocity.horizontalDistance();
-            running = moving > (running ? .226 : .26);
+            running = LilyGait.run(moving, running, p.isSprinting(), sneaking);
             LilyMove move = moving < .021 ? (sneaking ? CROUCH : IDLE) : sneaking ? CROUCH_WALK : running ? RUN : WALK;
             if (aim == goal && settle(next, goal)) move = sneaking ? CROUCH : IDLE;
             return place(f, next, move, false);

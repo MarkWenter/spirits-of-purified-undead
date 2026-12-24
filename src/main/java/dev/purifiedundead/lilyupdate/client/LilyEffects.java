@@ -27,6 +27,13 @@ final class LilyEffects extends GeoEntityRenderer<LilyFigure> {
     private final Matrix4f inverse = new Matrix4f();
     private final Vector3f pendant = new Vector3f();
     private boolean found;
+    private float opacity = 1;
+
+    @Override public RenderType getRenderType(LilyFigure e, ResourceLocation texture,
+                                              MultiBufferSource buffers, float partial) {
+        return opacity < 1 && !e.isInvisible() ? RenderType.entityTranslucent(texture)
+                : super.getRenderType(e, texture, buffers, partial);
+    }
     private final Featherlight feathers;
 
     // Each form has its own baked skeleton, pose cache and effects.
@@ -47,15 +54,11 @@ final class LilyEffects extends GeoEntityRenderer<LilyFigure> {
             pendant.set(0, 24.43f / 16, -2.745f / 16).mulPosition(stack.last().pose()).mulPosition(inverse);
             found = true;
         }
-        super.renderCubesOfBone(stack, bone, buffer, light, overlay, red, green, blue, alpha);
+        super.renderCubesOfBone(stack, bone, buffer, light, overlay, red, green, blue, alpha * opacity);
     }
 
     @Override public void render(LilyFigure e, float yaw, float partial, PoseStack stack,
                                  MultiBufferSource source, int light) {
-        if (e.hidden()) {
-            LilyMotion.of(e).vanish=true;
-            return;
-        }
         var variant = variants.isEmpty() ? null : variants.get(e.form());
         if (variant != null) {
             variant.render(e, yaw, partial, stack, source, light);
@@ -77,8 +80,16 @@ final class LilyEffects extends GeoEntityRenderer<LilyFigure> {
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         double d2 = camera.getPosition().distanceToSqr(e.getX(), e.getY(), e.getZ());
         if (d2 < 1024) inverse.set(stack.last().pose()).invert();
+        // One ordinary depth-tested pass. Ease the body into a spirit silhouette at
+        // a wall and soften close camera crossings without hiding the whole model.
+        var eye = camera.getPosition();
+        double dx = eye.x - (e.xo + (e.getX() - e.xo) * partial);
+        double dz = eye.z - (e.zo + (e.getZ() - e.zo) * partial);
+        double dy = Math.max(0, Math.abs(eye.y - (e.yo + (e.getY() - e.yo) * partial) - .8) - .85);
+        float proximity = (float)Math.min(1, (dx*dx + dy*dy + dz*dz) / .81);
+        opacity = (1 - .56f * m.veil(partial)) * (.22f + .78f * proximity);
         super.render(e, yaw, partial, stack, source, light);
-        if (d2 >= 1024 || e.isInvisible() || (m.vanish && m.flash == 0)) return;
+        if (opacity < .95f || d2 >= 1024 || e.isInvisible() || (m.vanish && m.flash == 0)) return;
         feathers.render(e,stack,source,d2);
         VertexConsumer v = source.getBuffer(GLOW);
         double t = (e.tickCount + partial) * .05;

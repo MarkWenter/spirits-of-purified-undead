@@ -103,8 +103,10 @@ public final class GuardianMovementService {
         boolean air = !player.onGround();
         boolean equipped = air && isEquipped(player);
         if (action == GuardianActionPacket.Action.DOUBLE_JUMP && air) {
-            if (equipped && !state.jumped) state.jumped = true;
-            else if (!state.claw && blade(player, action) && ArsenalCast.trail(player, false))
+            if (equipped && !state.jumped) {
+                state.jumped = true;
+                state.jumpTick = player.level().getGameTime();
+            } else if (!state.claw && blade(player, action) && ArsenalCast.trail(player, false))
                 state.claw = true;
             else return false;
             player.setDeltaMovement(
@@ -115,8 +117,10 @@ public final class GuardianMovementService {
             player.fallDistance = 0;
         } else if (action == GuardianActionPacket.Action.AIR_DASH) {
             boolean firstDash = equipped && !player.isInWater() && !state.dashed;
-            if (firstDash) state.dashed = true;
-            else if (!(blade(player, action)
+            if (firstDash) {
+                state.dashed = true;
+                state.dashTick = player.level().getGameTime();
+            } else if (!(blade(player, action)
                     && (air || player.isInWater())
                     && ArsenalCast.trail(player, true))) return false;
             double speed = PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.guardianAirDashSpeed);
@@ -218,7 +222,20 @@ public final class GuardianMovementService {
                 .orElse(false);
     }
 
+    /** Read only successful guardian inputs, including requests accepted on takeoff. */
+    public static long airDashTick(ServerPlayer player) {
+        AirState state = STATES.get(player.getUUID());
+        return state != null && state.dashed ? state.dashTick : Long.MIN_VALUE;
+    }
+
+    public static boolean jumpedAfterDash(ServerPlayer player) {
+        AirState state = STATES.get(player.getUUID());
+        return state != null && state.jumped && state.dashed && state.jumpTick >= state.dashTick;
+    }
+
     static final class AirState {
+        // Buffered inputs may be consumed in enum order on the same takeoff tick.
+        private long dashTick, jumpTick;
         private boolean jumped;
         private boolean dashed, claw;
         private final EnumSet<GuardianActionPacket.Action> pending =

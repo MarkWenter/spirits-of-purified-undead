@@ -29,6 +29,14 @@ final class LilyConnections {
         return dev.purifiedundead.content.relic.LostKeepsakeItem.active(player);
     }
 
+    static long airDashTick(ServerPlayer p) {
+        return dev.purifiedundead.combat.GuardianMovementService.airDashTick(p);
+    }
+
+    static boolean jumpedAfterDash(ServerPlayer p) {
+        return dev.purifiedundead.combat.GuardianMovementService.jumpedAfterDash(p);
+    }
+
     static boolean sisters(ServerPlayer p) {
         // Recheck the live slots, including an unequip in the same tick. Curios 9
         // caches item-keyed queries and can otherwise grant a stale second impulse.
