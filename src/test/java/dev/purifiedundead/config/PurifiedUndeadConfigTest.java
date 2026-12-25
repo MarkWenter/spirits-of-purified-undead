@@ -29,6 +29,15 @@ class PurifiedUndeadConfigTest {
     }
 
     @Test
+    void purificationEyeDefaultsKeepFullProgressRecipeAndNoDelay() {
+        var values = PurifiedUndeadConfig.VALUES;
+        assertTrue(PurifiedUndeadConfig.get(values.purificationEyeEnabled));
+        assertTrue(PurifiedUndeadConfig.get(values.purificationEyeCraftingEnabled));
+        assertEquals(0, PurifiedUndeadConfig.get(values.purificationEyeCooldownTicks));
+        assertEquals(625, PurifiedUndeadConfig.purificationEyeRadius());
+    }
+
+    @Test
     void futureRelicControlsStartEnabledAndNeutral() {
         assertTrue(PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.whiteWitchRelicsEnabled));
         assertEquals(

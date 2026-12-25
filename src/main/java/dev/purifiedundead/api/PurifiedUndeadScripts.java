@@ -3,6 +3,9 @@ package dev.purifiedundead.api;
 import dev.purifiedundead.blightedarmaments.BreathgoldSettings;
 import dev.purifiedundead.blightedrain.BlightedRainData;
 import dev.purifiedundead.blightedrain.RainExposure;
+import dev.purifiedundead.config.PurifiedUndeadConfig;
+import dev.purifiedundead.content.ModItems;
+import dev.purifiedundead.content.item.PurificationEyeItem;
 import dev.purifiedundead.foundry.FoundryRecipes;
 import dev.purifiedundead.progress.ContractProgressService;
 import dev.purifiedundead.slate.MemoryStorage;
@@ -10,6 +13,7 @@ import dev.purifiedundead.slate.MemoryStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -26,7 +30,55 @@ public final class PurifiedUndeadScripts {
         return dev.purifiedundead.content.relic.LostKeepsakeItem.active(player);
     }
 
+    public static boolean isPurificationEye(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.is(ModItems.EYE_OF_PURIFICATION.get());
+    }
+
+    public static boolean isForbiddenExperimentLog(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.is(ModItems.FORBIDDEN_EXPERIMENT_LOG.get());
+    }
+
+    public static boolean isWhitePriestessVessel(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.is(ModItems.WHITE_PRIESTESS_VESSEL.get());
+    }
+
+    public static boolean purificationEyeEnabled() {
+        return PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.purificationEyeEnabled);
+    }
+
+    public static boolean purificationEyeCraftingEnabled() {
+        return PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.purificationEyeCraftingEnabled);
+    }
+
+    public static int purificationEyeCooldownTicks() {
+        return PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.purificationEyeCooldownTicks);
+    }
+
+    public static int purificationEyeRadius() {
+        return PurifiedUndeadConfig.purificationEyeRadius();
+    }
+
+    /** A cheap readiness check. This does not perform a structure search. */
+    public static boolean canUsePurificationEye(ServerPlayer player, boolean offHand) {
+        if (player == null) return false;
+        var level = player.serverLevel();
+        requireServerThread(level);
+        if (level.dimension() != Level.OVERWORLD
+                || level.getServer().getPlayerList().getPlayer(player.getUUID()) != player) return false;
+        var hand = offHand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        var stack = player.getItemInHand(hand);
+        return isPurificationEye(stack) && ((PurificationEyeItem) stack.getItem()).ready(player, hand);
+    }
+
+    /** Use the actual held eye. Failed searches do not consume it or start a cooldown. */
+    public static boolean usePurificationEye(ServerPlayer player, boolean offHand) {
+        if (!canUsePurificationEye(player, offHand)) return false;
+        var hand = offHand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        return player.getItemInHand(hand).use(player.level(), player, hand).getResult().consumesAction();
+    }
+
     public static boolean canCraftPurificationEye(ServerPlayer player) {
+        if (player == null) return false;
         requireServerThread(player.serverLevel());
         return dev.purifiedundead.purification.PurificationEyeRecipe.unlocked(player);
     }

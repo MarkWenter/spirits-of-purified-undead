@@ -24,6 +24,29 @@ class LilyGaitTest {
         }
     }
 
+    @Test void submergedTravelUsesSwimSpeedEvenWithFlightEnabled() {
+        for (boolean gliding : new boolean[]{false, true}) {
+            assertFalse(LilyGait.fast(.23, .23 * .23, gliding, true));
+            assertTrue(LilyGait.slow(.23, gliding, true));
+            assertFalse(LilyGait.fast(LilyGait.SWIM_LIMIT, .25, gliding, true));
+            assertTrue(LilyGait.fast(.46, .46 * .46, gliding, true));
+            assertFalse(LilyGait.slow(.46, gliding, true));
+        }
+        // The same movement on land still uses the ground and creative-flight rules.
+        assertFalse(LilyGait.fast(.46, .46 * .46, false, false));
+        assertTrue(LilyGait.fast(.23, .23 * .23, true, false));
+    }
+
+    @Test void submergedFlightClosesTheGapBeforeSwimmingResumes() {
+        assertFalse(LilyGait.chaseInWater(false, 9, false, true));
+        assertTrue(LilyGait.chaseInWater(false, 9, true, false));
+        assertTrue(LilyGait.chaseInWater(true, 9, false, false));
+        assertTrue(LilyGait.chaseInWater(false, 81, false, true));
+        assertTrue(LilyGait.chaseInWater(true, 25, false, true));
+        assertFalse(LilyGait.chaseInWater(true, 16, false, true));
+        assertFalse(LilyGait.chaseInWater(false, 25, false, true));
+    }
+
     @Test void crouchBrakesAndWalkRunThresholdsDoNotFlicker() {
         assertFalse(LilyGait.run(.245, false, false, false));
         assertTrue(LilyGait.run(.245, false, true, false));

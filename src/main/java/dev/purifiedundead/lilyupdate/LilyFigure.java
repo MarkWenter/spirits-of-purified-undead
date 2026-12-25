@@ -26,7 +26,7 @@ public final class LilyFigure extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Boolean> PHASING = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.BOOLEAN);
     private static final LilyForm[] FORMS = LilyForm.values();
     private static final LilyMove[] MOVES = LilyMove.values();
-    java.util.UUID followOwner;
+    private java.util.UUID followOwner;
 
     private Vec3 destination = Vec3.ZERO;
     private int lerpSteps;
@@ -58,7 +58,8 @@ public final class LilyFigure extends Entity implements GeoEntity {
     public long assistStart() { return entityData.get(CAST_TIME); }
     public boolean phasing() { return entityData.get(PHASING); }
 
-    void bind(int id, LilyForm shape) {
+    void bind(java.util.UUID owner, int id, LilyForm shape) {
+        followOwner = owner;
         entityData.set(OWNER, id);
         shape(shape);
         entityData.set(SINCE, level().getGameTime());
@@ -79,6 +80,22 @@ public final class LilyFigure extends Entity implements GeoEntity {
         if (move().warp() || phasing()) return;
         entityData.set(CAST_TIME, level().getGameTime());
         entityData.set(CAST, assist() == Integer.MAX_VALUE ? 1 : assist() + 1);
+    }
+
+    // Only a bound server companion is protected. The client must honour tracking
+    // packets, and the level must still be able to unload a chunk or a dimension.
+    @Override public void kill() {
+        if (followOwner == null) super.kill();
+    }
+
+    @Override public void remove(RemovalReason reason) {
+        if (followOwner != null && reason.shouldDestroy()) return;
+        super.remove(reason);
+    }
+
+    void retire() {
+        followOwner = null;
+        if (!isRemoved()) discard();
     }
 
     @Override public boolean isPickable() { return false; }
@@ -123,7 +140,7 @@ public final class LilyFigure extends Entity implements GeoEntity {
     @Override public void tick() {
         // No vanilla physics, pressure plates or portal travel. Validate ownership on the server.
         if (!level().isClientSide()) {
-            if (!LilyFollow.owns(this)) discard();
+            if (!LilyFollow.owns(followOwner, this)) retire();
             return;
         }
         advanced = true;
@@ -139,6 +156,7 @@ public final class LilyFigure extends Entity implements GeoEntity {
     LilyFigure(EntityType<? extends LilyFigure> type, Level level) {
         super(type, level);
         noPhysics = true;
+        setInvulnerable(true);
     }
 
     @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {

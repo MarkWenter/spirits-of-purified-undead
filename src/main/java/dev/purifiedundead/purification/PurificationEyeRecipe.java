@@ -1,6 +1,7 @@
 package dev.purifiedundead.purification;
 
 import dev.purifiedundead.api.ProgressChangedEvent;
+import dev.purifiedundead.config.PurifiedUndeadConfig;
 import dev.purifiedundead.progress.ContractProgressService;
 import dev.purifiedundead.progress.WhiteWitchTalisman;
 import net.minecraft.core.RegistryAccess;
@@ -59,7 +60,8 @@ public final class PurificationEyeRecipe extends ShapelessRecipe {
     }
 
     public static boolean unlocked(ServerPlayer player) {
-        return ContractProgressService.talismanLevel(player) >= WhiteWitchTalisman.maxLevel();
+        return PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.purificationEyeCraftingEnabled)
+                && ContractProgressService.talismanLevel(player) >= WhiteWitchTalisman.maxLevel();
     }
 
     public static Player swapCrafter(Player next) {

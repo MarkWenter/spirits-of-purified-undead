@@ -23,18 +23,29 @@ public final class PurificationEyeItem extends Item {
     private static final TagKey<Structure> TARGET = TagKey.create(Registries.STRUCTURE,
             ResourceLocation.fromNamespaceAndPath("purified_undead", "purification_eye_located"));
 
+    // A spawn callback can invoke a server script before the held stack is charged.
+    private static final ThreadLocal<Boolean> LAUNCHING = new ThreadLocal<>();
+
     public PurificationEyeItem() {
         super(new Properties().stacksTo(16));
+    }
+
+    public boolean ready(Player player, InteractionHand hand) {
+        return PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.purificationEyeEnabled)
+                && player.isAlive() && !player.isSpectator() && !player.isUsingItem()
+                && player.getItemInHand(hand).is(this) && !player.getCooldowns().isOnCooldown(this)
+                && LAUNCHING.get() == null;
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!(world instanceof ServerLevel server)) return InteractionResultHolder.success(stack);
-        int radius = PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.purificationEyeRadius);
+        if (!ready(player, hand)) return InteractionResultHolder.fail(stack);
+        int radius = PurifiedUndeadConfig.purificationEyeRadius();
         // Vanilla ring lookup scans every ring. Keep a 10,000 block floor for alternate placements too.
         var target = server.dimension() == Level.OVERWORLD
-                ? server.findNearestMapStructure(TARGET, player.blockPosition(), Math.max(625, radius), false) : null;
+                ? server.findNearestMapStructure(TARGET, player.blockPosition(), radius, false) : null;
         if (target == null) {
             player.displayClientMessage(Component.translatable("message.purified_undead.no_church"), true);
             return InteractionResultHolder.fail(stack);
@@ -42,8 +53,15 @@ public final class PurificationEyeItem extends Item {
         var eye = new EyeOfEnder(server, player.getX(), player.getY(0.5), player.getZ());
         eye.setItem(stack.copyWithCount(1));
         eye.signalTo(target);
-        if (!server.addFreshEntity(eye)) return InteractionResultHolder.fail(stack);
-        if (!player.getAbilities().instabuild) stack.shrink(1);
+        LAUNCHING.set(true);
+        try {
+            if (!server.addFreshEntity(eye)) return InteractionResultHolder.fail(stack);
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+            int ticks = PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.purificationEyeCooldownTicks);
+            if (ticks > 0) player.getCooldowns().addCooldown(this, ticks);
+        } finally {
+            LAUNCHING.remove();
+        }
         server.gameEvent(GameEvent.PROJECTILE_SHOOT, eye.position(), GameEvent.Context.of(player));
         server.playSound(null, player.blockPosition(), SoundEvents.ENDER_EYE_LAUNCH, SoundSource.NEUTRAL, 1f, .45f);
         player.awardStat(Stats.ITEM_USED.get(this));

@@ -59,6 +59,11 @@ public final class PurifiedUndeadConfig {
         SPEC.save();
     }
 
+    /** Keep the existing search floor for old configs and non-ring data packs. */
+    public static int purificationEyeRadius() {
+        return Math.max(625, get(VALUES.purificationEyeRadius));
+    }
+
     public static final class Values {
         public final ForgeConfigSpec.DoubleValue shiningGuardianHealthBonus;
         public final ForgeConfigSpec.DoubleValue relicFingerDamage;
@@ -171,6 +176,9 @@ public final class PurifiedUndeadConfig {
 
         public final ForgeConfigSpec.BooleanValue keepsakeFollow;
         public final ForgeConfigSpec.IntValue purificationEyeRadius;
+        public final ForgeConfigSpec.BooleanValue purificationEyeEnabled;
+        public final ForgeConfigSpec.BooleanValue purificationEyeCraftingEnabled;
+        public final ForgeConfigSpec.IntValue purificationEyeCooldownTicks;
         public final ForgeConfigSpec.BooleanValue whiteWitchRelicsEnabled;
         public final ForgeConfigSpec.BooleanValue allowDuplicateWhiteWitchRelics;
         public final ForgeConfigSpec.DoubleValue whiteWitchRelicEffectScale;
@@ -371,6 +379,12 @@ public final class PurifiedUndeadConfig {
             builder = accessories;
             builder.comment("白巫女遗物：重复佩戴、效果倍率和冷却。").push("whiteWitchRelics");
             keepsakeFollow = builder.comment("Allow What Was Once Lost to summon Lily.").define("keepsakeFollow", true);
+            purificationEyeEnabled = builder.comment("Allow throwing the Eye of Purification.")
+                    .define("purificationEyeEnabled", true);
+            purificationEyeCraftingEnabled = builder.comment("Enable the built-in recipe. Maximum purification is still required.")
+                    .define("purificationEyeCraftingEnabled", true);
+            purificationEyeCooldownTicks = builder.comment("Ticks after a successful throw. Zero disables the cooldown.")
+                    .defineInRange("purificationEyeCooldownTicks", 0, 0, 72000);
             purificationEyeRadius = builder.comment("Placement search radius, minimum effective 625 chunks. Concentric rings search all candidates.").defineInRange("purificationEyeRadius", 625, 1, 1024);
             whiteWitchRelicsEnabled =
                     builder.comment("Master switch for White Witch Relic equipment effects.")

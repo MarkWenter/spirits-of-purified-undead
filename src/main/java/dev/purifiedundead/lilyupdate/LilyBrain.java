@@ -134,9 +134,11 @@ final class LilyBrain {
             direction += Mth.clamp(Mth.wrapDegrees(heading(travel) - direction), -14f, 14f);
         }
         boolean gliding = p.isFallFlying() || p.getAbilities().flying && !p.onGround();
-        fast = pace > LilyGait.GROUND_LIMIT || gliding && delta.lengthSqr() > .02 ? fast + 1 : 0;
-        slow = pace < .49 && !gliding ? slow + 1 : 0;
         boolean water = inWater(ground, p);
+        // Diving and rising can outrun swimming even with no horizontal motion.
+        double travelSpeed = water ? flow.length() : pace;
+        fast = LilyGait.fast(travelSpeed, delta.lengthSqr(), gliding, water) ? fast + 1 : 0;
+        slow = LilyGait.slow(travelSpeed, gliding, water) ? slow + 1 : 0;
         if (anchor != null) {
             Vec3 away = now.subtract(anchor);
             outside = away.horizontalDistanceSqr() > 9 ? outside + 1 : 0;
@@ -247,13 +249,13 @@ final class LilyBrain {
         }
     }
 
-    private void enterWater() {
+    private void enterWater(boolean below) {
         cancelPath();
         jump = null;
         swimming = true;
         air = chasing = fastFlight = false;
         dive = wet = dry = depth = blocked = landing = 0;
-        submerged = false;
+        submerged = below;
         refresh = 0;
         velocity = limit(velocity, .25);
     }
@@ -282,7 +284,7 @@ final class LilyBrain {
         }
         if (ground.deep(at)) {
             dry = 0;
-            if (!swimming) enterWater();
+            if (!swimming) enterWater(false);
             return place(f, parked, waterPose(at, false), false);
         }
         if (swimming) {
@@ -358,23 +360,25 @@ final class LilyBrain {
         // Ordinary jumps keep their swept arc through brief speed/height spikes.
         if (jump != null && !gliding && !ownerWet && at.distanceToSqr(previous) < 18 * 18)
             return jumpStep(p, f);
-        if (!ownerWet && (fast >= (gliding ? 5 : 10)
-                || still < 6 && Math.abs(at.y - previous.y) > 3.6 && !p.onGround())) {
-            if (!chasing) refresh = 0;
-            chasing = true;
-            takeFlight();
-        } else if (ownerWet || slow >= 8 || still >= 6) {
-            if (chasing) refresh = 0;
-            chasing = false;
-        }
+        boolean deep = swimming || ground.deep(at);
+        boolean pursue = fast >= (gliding ? 5 : 10)
+                || !ownerWet && still < 6 && Math.abs(at.y - previous.y) > 3.6 && !p.onGround();
+        boolean settled = slow >= 8 || still >= 6;
+        boolean chase = ownerWet || deep
+                ? LilyGait.chaseInWater(chasing, at.distanceToSqr(previous), pursue, settled)
+                : pursue || chasing && !settled;
+        if (chasing != chase) refresh = 0;
+        chasing = chase;
+        if (chasing) takeFlight();
         if (jump != null) return jumpStep(p, f);
         if (!air && !ground.clear(at)) takeFlight();
         if (air) {
-            if (ground.deep(at) && ground.clear(at) && (ownerWet || !chasing) && airTime >= 3) {
-                if (++wet >= 2) enterWater();
+            if (!chasing && deep && ground.clear(at) && airTime >= 3) {
+                // A submerged chase can finish without crossing the water surface.
+                if (++wet >= 2) enterWater(ground.submerged(at));
             } else wet = 0;
         } else if (!swimming) {
-            if (ground.deep(at)) enterWater();
+            if (deep) enterWater(false);
             else if (ground.floor(at, .02, .04) == null) takeFlight();
         }
         Vec3 goal = destination(ownerWet);
@@ -496,7 +500,7 @@ final class LilyBrain {
         Vec3 at = f.position();
         Vec3 aim = goal;
         if (!ownerWet && goal.y > at.y + .4) aim = new Vec3(at.x, goal.y, at.z);
-        Vec3 wanted = limit(aim.subtract(at).scale(.24).add(flow.scale(.52)), .37);
+        Vec3 wanted = limit(aim.subtract(at).scale(.24).add(flow.scale(.52)), LilyGait.SWIM_LIMIT);
         if (ownerWet && !ground.deep(at) && aim.y < at.y) {
             wanted = new Vec3(wanted.x, Math.min(-.24, wanted.y), wanted.z);
         }
@@ -574,7 +578,7 @@ final class LilyBrain {
         // Enter a pool from its lip in two swept segments. No walking through the bank.
         Vec3 edge = at.add(velocity), surface = edge.add(0, -.90, 0);
         if (ground.deep(surface) && ground.sweep(at, edge) && ground.sweep(edge, surface)) {
-            enterWater();
+            enterWater(false);
             velocity = velocity.add(0, -.16, 0);
             return place(f, edge, SWIM, false);
         }

@@ -2,7 +2,9 @@ package dev.purifiedundead.lilyupdate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -18,6 +20,8 @@ import static dev.purifiedundead.lilyupdate.LilyMove.*;
 /** Server-thread ownership and lifetime. Activation lasts only for this login. */
 final class LilyFollow {
     private static final Map<UUID, Session> ACTIVE = new HashMap<>();
+    // /lily off silences this wearing of the relic, without changing the stack or save.
+    private static final Set<UUID> DISMISSED = new HashSet<>();
     private static final ArrayList<Session> ORDER = new ArrayList<>();
     private static int first;
     private static long remaining;
@@ -44,7 +48,9 @@ final class LilyFollow {
             }));
         }
         cmd.then(Commands.literal("off").executes(ctx -> {
-            disable(ctx.getSource().getPlayerOrException());
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            if (LilyConnections.wantsCompanion(player)) DISMISSED.add(player.getUUID());
+            disable(player);
             ctx.getSource().sendSuccess(() -> Component.literal("Lily • off"), false);
             return 1;
         }));
@@ -66,6 +72,7 @@ final class LilyFollow {
     }
 
     static void activate(ServerPlayer p, LilyForm form) {
+        DISMISSED.remove(p.getUUID());
         Session s = ACTIVE.computeIfAbsent(p.getUUID(), Session::new);
         s.manual = true;
         s.form = form;
@@ -82,8 +89,8 @@ final class LilyFollow {
         return s == null ? null : s.actor;
     }
 
-    static boolean owns(LilyFigure f) {
-        Session s = ACTIVE.get(f.followOwner);
+    static boolean owns(UUID owner, LilyFigure f) {
+        Session s = ACTIVE.get(owner);
         return s != null && s.actor == f;
     }
 
@@ -106,10 +113,14 @@ final class LilyFollow {
     }
 
     private static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p) disable(p);
+        if (e.getEntity() instanceof ServerPlayer p) {
+            DISMISSED.remove(p.getUUID());
+            disable(p);
+        }
     }
 
     private static void stop(ServerStoppedEvent e) {
+        DISMISSED.clear();
         ACTIVE.clear();
         ORDER.clear();
         first = 0;
@@ -123,13 +134,15 @@ final class LilyFollow {
             Session current = ACTIVE.get(player.getUUID());
             if (current != null && current.manual) continue;
             if (LilyConnections.wantsCompanion(player)) {
+                if (DISMISSED.contains(player.getUUID())) continue;
                 if (current == null) {
                     Session session = new Session(player.getUUID());
                     session.form = LilyForm.NORMAL;
                     ACTIVE.put(session.owner, session);
                 }
-            } else if (current != null) {
-                disable(player);
+            } else {
+                DISMISSED.remove(player.getUUID());
+                if (current != null) disable(player);
             }
         }
         if (ACTIVE.isEmpty()) return;
@@ -172,13 +185,14 @@ final class LilyFollow {
         int remainingTicks, pendingRelease;
         boolean teleport, manual;
         private boolean arriving, recovery;
-        private int cooldown;
+        private int cooldown, repairDelay;
 
         Session(UUID owner) { this.owner = owner; }
 
         void remove() {
-            if (actor != null && !actor.isRemoved()) actor.discard();
+            LilyFigure previous = actor;
             actor = null;
+            if (previous != null) previous.retire();
             brain = null;
             pendingRelease = 0;
         }
@@ -186,7 +200,7 @@ final class LilyFollow {
         void stop() {
             remove();
             teleport = arriving = recovery = false;
-            remainingTicks = cooldown = 0;
+            remainingTicks = cooldown = repairDelay = 0;
         }
 
         void depart(boolean emergency) {
@@ -205,10 +219,21 @@ final class LilyFollow {
                 stop();
                 return;
             }
-            if (actor != null && actor.isRemoved()) {
+            // Entity.setRemoved is final. Also detect a detached entry even when a
+            // third-party purge bypassed the removal flag. ID lookup never loads chunks.
+            if (repairDelay > 0) --repairDelay;
+            if (actor != null && (actor.isRemoved() || (actor.level() == world
+                    && world.getEntity(actor.getId()) != actor))) {
+                boolean unexpected = actor.level() == world && !teleport && brain != null;
                 remove();
                 arriving = true;
                 remainingTicks = 0;
+                if (unexpected) {
+                    // Repair immediately once, then bound repeated purge/recreate churn.
+                    recovery = true;
+                    cooldown = repairDelay;
+                    repairDelay = cooldown + 10;
+                }
             }
             if (actor != null) {
                 if (actor.level() != world || teleport) {
@@ -238,8 +263,7 @@ final class LilyFollow {
                 }
                 LilyFigure next = LilyUpdateContent.FIGURE.get().create(world);
                 if (next == null) { cooldown = 20; return; }
-                next.followOwner = owner;
-                next.bind(p.getId(), form);
+                next.bind(owner, p.getId(), form);
                 next.setPos(pos);
                 next.setYRot(LilyBrain.heading(now.subtract(pos)));
                 actor = next;

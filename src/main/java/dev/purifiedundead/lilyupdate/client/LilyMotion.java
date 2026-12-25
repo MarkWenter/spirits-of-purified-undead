@@ -165,12 +165,17 @@ final class LilyMotion implements LilyFigure.Presentation {
                 if (from == LilyMove.DASH) intro = id("dash_fly");
                 else if (from == LilyMove.FAST_FLY) intro = id("fly_decel");
                 else if (from == LilyMove.FLY) intro = id("fly_accel");
-                else intro = id("fly_start");
+                // The swim loops already lean forward. Blend directly rather than
+                // resetting to the standing pose at the start of fly_start.
+                else if (from != LilyMove.SWIM && from != LilyMove.UNDERWATER && from != LilyMove.DIVE)
+                    intro = id("fly_start");
                 yield id(next == LilyMove.FLY ? "fly" : "fly_fast");
             }
             case WATER_IDLE, SWIM, DIVE, UNDERWATER, UNDERWATER_IDLE -> {
                 if (next == LilyMove.DIVE) intro = id("swim_dive");
-                else if (from != null && !water(from) && !teleport(from)) intro = id("water_enter");
+                else if (from != null && !water(from) && !teleport(from)
+                        && !(flight(from) && (next == LilyMove.UNDERWATER || next == LilyMove.UNDERWATER_IDLE)))
+                    intro = id("water_enter");
                 else if ((from == LilyMove.UNDERWATER || from == LilyMove.UNDERWATER_IDLE)
                         && (next == LilyMove.SWIM || next == LilyMove.WATER_IDLE)) intro = id("swim_rise");
                 else if (from == LilyMove.SWIM && next == LilyMove.WATER_IDLE) intro = id("swim_glide");
