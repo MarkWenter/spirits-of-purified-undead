@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.CuriosApi;
 
-/** Eligibility only. Future relic effects share this check and the standard relic hooks. */
+/** Opening a held relic never requires equipping it. */
 public final class LostKeepsakeItem extends WhiteWitchRelicItem {
     public LostKeepsakeItem() {
         super(new Properties().rarity(net.minecraft.world.item.Rarity.RARE));
@@ -35,8 +35,24 @@ public final class LostKeepsakeItem extends WhiteWitchRelicItem {
     }
 
     @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(
+            net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (player instanceof ServerPlayer server) {
+            if (server.isSpectator() || !dev.purifiedundead.keepsake.KeepsakeSlots.valid(stack))
+                return net.minecraft.world.InteractionResultHolder.fail(stack);
+            dev.purifiedundead.keepsake.KeepsakeMenu.open(server, hand);
+        }
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level context, java.util.List<Component> lines,
             net.minecraft.world.item.TooltipFlag flag) {
+        lines.add(Component.translatable(getDescriptionId() + ".open",
+                Integer.bitCount(dev.purifiedundead.keepsake.KeepsakeSlots.mask(stack)),
+                dev.purifiedundead.keepsake.KeepsakeSlots.SIZE).withStyle(net.minecraft.ChatFormatting.AQUA));
         lines.add(Component.translatable(getDescriptionId() + ".desc").withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 }

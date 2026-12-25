@@ -74,7 +74,8 @@ public final class RelicEvents {
                 || event.getAmount() <= 0) return;
         var items = equipped(player);
         boolean ranged =
-                event.getSource().is(DamageTypeTags.IS_PROJECTILE)
+                event.getSource() instanceof dev.purifiedundead.combat.LilyAssistSource
+                        || event.getSource().is(DamageTypeTags.IS_PROJECTILE)
                         || event.getSource().getDirectEntity() instanceof Projectile;
         event.setAmount(
                 (float)

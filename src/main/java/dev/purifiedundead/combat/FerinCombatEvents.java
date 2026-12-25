@@ -7,6 +7,8 @@ import dev.purifiedundead.content.ModItems;
 import dev.purifiedundead.content.ModEntities;
 import dev.purifiedundead.config.PurifiedUndeadConfig;
 import dev.purifiedundead.entity.FerinEntity;
+import dev.purifiedundead.keepsake.Keepsake;
+import dev.purifiedundead.keepsake.KeepsakeConfig;
 import dev.purifiedundead.progress.ContractProgressService;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -511,11 +513,31 @@ public final class FerinCombatEvents {
                             fallback.scale(FerinBladeTrajectory.reach(runtime.combo.stage())));
         if (!FerinFlightMotion.finite(aim)
                 || origin.distanceTo(aim) > FerinFlightMotion.MAX_DISTANCE) return;
+        release(owner, runtime, origin, aim, fallback, victim, null);
+        // Only authoritative player releases get a twin. An arbitrary visual spawn, a cancelled
+        // input, or a Lily cut cannot recursively cast. Both cuts aim at the same contact point.
+        if (!KeepsakeConfig.assistEnabled()) return;
+        int mask = Keepsake.activeMask(owner);
+        if (mask < 0) return;
+        Vec3 feet = Keepsake.position(owner);
+        if (feet == null || !FerinFlightMotion.finite(feet)) return;
+        Vec3 hand = feet.add(0, .9, 0);
+        // The ordinary distance + 4 budget is computed from the new origin. This naturally
+        // adds the distance Lily trails behind the player while keeping the arrival deadline.
+        Vec3 offset = aim.subtract(hand);
+        if (offset.lengthSqr() > FerinFlightMotion.MAX_DISTANCE * FerinFlightMotion.MAX_DISTANCE)
+            aim = hand.add(offset.normalize().scale(FerinFlightMotion.MAX_DISTANCE - .001));
+        release(owner, runtime, hand, aim, fallback, victim, LilyAssist.capture(owner, mask, victim));
+    }
+
+    private void release(
+            ServerPlayer owner, FerinPlayerState runtime, Vec3 origin, Vec3 aim,
+            Vec3 fallback, LivingEntity victim, LilyAssist assist) {
         var flights =
                 ferinEntities.computeIfAbsent(
                         owner.getUUID(), ignored -> new java.util.ArrayList<>());
-        // At most one release per tick and 76 flight ticks, even with custom cooldowns.
-        if (flights.size() >= 80) {
+        // At most one pair per tick, each with at most 76 flight ticks plus a short visual tail.
+        if (flights.size() >= 160) {
             flights.remove(0).discard();
         }
         var flight =
@@ -530,12 +552,15 @@ public final class FerinCombatEvents {
                         PurifiedUndeadConfig.get(
                                 PurifiedUndeadConfig.VALUES.ferinFlightArrivalTicks),
                         PurifiedUndeadConfig.get(
-                                PurifiedUndeadConfig.VALUES.ferinFlightTurnDegrees));
+                                PurifiedUndeadConfig.VALUES.ferinFlightTurnDegrees),
+                        assist);
         flights.add(flight);
         var visual = ModEntities.FERIN.get().create(owner.serverLevel());
         if (visual != null) {
             visual.setOwnerUuid(owner.getUUID());
-            visual.setEchoAppearance(dev.purifiedundead.nocturne.NocturneEffect.appearance(owner));
+            if (assist == null)
+                visual.setEchoAppearance(dev.purifiedundead.nocturne.NocturneEffect.appearance(owner));
+            else visual.setLilyAssist(assist.riptide());
             visual.syncStage(flight.stage, flight.startedAt);
             visual.syncFlight(
                     origin,
@@ -638,7 +663,7 @@ public final class FerinCombatEvents {
                     entity -> !flight.damage.hitTargets.contains(entity.getUUID()) && isLegalTarget(owner, entity));
             if (candidates.isEmpty()) continue;
             if (sweeps == null) sweeps = flightSweeps(flight, previous, previousDirection);
-            applyBladeHits(owner.serverLevel(), owner, flight.damage, sweeps, candidates, checked);
+            applyBladeHits(owner.serverLevel(), owner, flight, sweeps, candidates, checked);
         }
     }
 
@@ -654,10 +679,11 @@ public final class FerinCombatEvents {
     private static void applyBladeHits(
             ServerLevel level,
             ServerPlayer owner,
-            FerinPlayerState runtime,
+            FerinSlashFlight flight,
             java.util.List<WorldSweep> sweeps,
             java.util.List<LivingEntity> candidates,
             java.util.Set<UUID> checked) {
+        var runtime = flight.damage;
         for (LivingEntity target : candidates) {
             if (!checked.add(target.getUUID())
                     || runtime.hitTargets.contains(target.getUUID())
@@ -672,6 +698,10 @@ public final class FerinCombatEvents {
                 continue;
             }
             runtime.hitTargets.add(target.getUUID());
+            if (flight.assist != null) {
+                flight.assist.hit(owner, target, runtime.stageCriticalMultiplier);
+                continue;
+            }
             float amount =
                     FerinDamageModel.baseDamage(
                             runtime.combo.stage(), runtime.triggerPreDefenseDamage);

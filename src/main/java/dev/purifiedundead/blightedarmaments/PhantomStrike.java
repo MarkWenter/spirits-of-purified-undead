@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The renderer samples a clip. Only the server tests the swept path, selected victim or blast. */
 public final class PhantomStrike extends SpiritEntity {
-    public static final int SWORD = 0, AXE = 1, WAVE = 2;
+    public static final int SWORD = 0, AXE = 1, WAVE = 2, ARROW = 3;
     public static final int FLIGHT = 8, IMPACT = 6, SWING = 12, RIPPLE = 10;
     private static final EntityDataAccessor<Integer> FORM =
             SynchedEntityData.defineId(PhantomStrike.class, EntityDataSerializers.INT);
@@ -27,6 +27,7 @@ public final class PhantomStrike extends SpiritEntity {
             SynchedEntityData.defineId(PhantomStrike.class, EntityDataSerializers.LONG);
     private ItemStack focus = ItemStack.EMPTY;
     private LivingEntity victim;
+    private Vec3 origin;
     private Set<Integer> struck;
     private Vec3 direction;
     private DamageSource source;
@@ -78,15 +79,45 @@ public final class PhantomStrike extends SpiritEntity {
     }
 
     static boolean release(ServerPlayer p, ItemStack stack, int kind) {
+        return release(p, stack, kind, null, null);
+    }
+
+    /** Same strike, timing and damage as the weapon, but at a secondary point of origin. */
+    public static boolean repel(ServerPlayer p, Vec3 point) {
+        return release(p, ItemStack.EMPTY, WAVE, point, null);
+    }
+
+    public static boolean ambush(ServerPlayer p, Vec3 point, LivingEntity target, ItemStack axe) {
+        return SpiritCombat.hostile(p, target) && release(p, axe, AXE, point, target);
+    }
+
+    /** A cosmetic high-speed shot. Only the server's validated projectile is removed,
+     *  so this cannot leave a collectible arrow or hit a bystander. */
+    public static boolean countershot(ServerPlayer p, Vec3 from, Vec3 to) {
+        Vec3 delta = to.subtract(from);
         var strike = SpiritWeapons.STRIKE.get().create(p.serverLevel());
         if (strike == null) return false;
         strike.caster = p;
+        strike.entityData.set(FORM, ARROW);
+        strike.entityData.set(START, p.level().getGameTime());
+        strike.entityData.set(SIZE, (float) delta.length());
+        strike.setPos(from);
+        strike.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
+        strike.setXRot((float) Math.toDegrees(Math.atan2(-delta.y, delta.horizontalDistance())));
+        return p.serverLevel().addFreshEntity(strike);
+    }
+
+    private static boolean release(ServerPlayer p, ItemStack stack, int kind, Vec3 origin, LivingEntity target) {
+        var strike = SpiritWeapons.STRIKE.get().create(p.serverLevel());
+        if (strike == null) return false;
+        strike.caster = p;
+        strike.origin = origin;
         strike.entityData.set(FORM, kind);
         strike.entityData.set(START, p.level().getGameTime());
         strike.source = new DamageSource(p.damageSources().playerAttack(p).typeHolder(), strike, p);
         if (kind != WAVE) strike.focus = stack.copy();
         if (kind == AXE) {
-            strike.victim = nearest(p);
+            strike.victim = origin == null ? nearest(p) : target;
             if (strike.victim == null) return false;
             strike.placeBehind();
         } else {
@@ -99,16 +130,31 @@ public final class PhantomStrike extends SpiritEntity {
                 strike.setPos(p.getEyePosition().add(0, -.15, 0));
             } else {
                 strike.entityData.set(SIZE, SUBJECT_RADIUS);
-                strike.setPos(p.getEyePosition().add(0, -.38, 0).add(strike.direction.scale(.62)));
+                strike.setPos(origin != null ? origin : p.getEyePosition().add(0, -.38, 0).add(strike.direction.scale(.62)));
             }
         }
         if (!p.serverLevel().addFreshEntity(strike)) return false;
+        if (origin != null) {
+            p.level().playSound(null, origin.x, origin.y, origin.z,
+                    kind == WAVE ? SoundEvents.SHIELD_BLOCK : SoundEvents.PLAYER_ATTACK_SWEEP,
+                    net.minecraft.sounds.SoundSource.PLAYERS, .8F, .68F);
+            return true;
+        }
         SpiritSounds.play(
                 p,
                 kind == WAVE ? SoundEvents.SHIELD_BLOCK : SoundEvents.PLAYER_ATTACK_SWEEP,
                 .8F,
                 kind == SWORD ? 1.5F : .68F);
         return true;
+    }
+
+    private boolean clearSight() {
+        if (origin == null) return caster.hasLineOfSight(victim);
+        return SpiritCombat.hostile(caster, victim)
+                && level().clip(new net.minecraft.world.level.ClipContext(origin, victim.getEyePosition(),
+                        net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                        net.minecraft.world.level.ClipContext.Fluid.NONE, caster))
+                        .getType() == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
     private void placeBehind() {
@@ -162,7 +208,7 @@ public final class PhantomStrike extends SpiritEntity {
                     if (victim == null
                             || victim.level() != level()
                             || !victim.isAlive()
-                            || victim.distanceToSqr(caster)
+                            || victim.distanceToSqr(origin == null ? caster.position() : origin)
                                     > (EXECUTIONER_RANGE + 2) * (EXECUTIONER_RANGE + 2)) {
                         discard();
                         return;
@@ -170,12 +216,15 @@ public final class PhantomStrike extends SpiritEntity {
                     placeBehind();
                     if (tickCount == IMPACT
                             && SpiritCombat.canHit(caster, victim)
-                            && caster.hasLineOfSight(victim)) {
+                            && clearSight()) {
                         hit(victim, EXECUTIONER_DAMAGE);
                         SpiritSounds.play(caster, SoundEvents.PLAYER_ATTACK_STRONG, .75F, .66F);
                     }
                 }
                 if (tickCount >= SWING) discard();
+            }
+            case ARROW -> {
+                if (tickCount >= 4) discard();
             }
             case WAVE -> {
                 if (tickCount == 1) shock();

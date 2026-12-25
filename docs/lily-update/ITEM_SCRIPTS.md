@@ -69,3 +69,5 @@ function throwHeldPurificationEye(player, offHand) {
 - `canUsePurificationEye(player, offHand)` 只检查在线玩家、主世界、指定手、使用开关、存活状态、旁观模式、物品使用状态与冷却，不执行定位，也不保证附近有目标。
 - 从整合包自己的单次操作事件调用 `throwHeldPurificationEye(player, false)` 可投出主手的眼，传 `true` 使用副手。实际投掷成功才返回 `true`。别在每刻调用，也避免在同一次右键中重复触发默认使用。
 - 涉及玩家或世界的调用必须在服务端主线程执行。传入空玩家时眼的三个玩家接口均返回 `false`，离线玩家不能通过投掷检查。用真实玩家进行联机验证。
+
+曾经失去的东西的 16 个固定槽位、协同攻击、祈祷、配置和玩家接口见[遗物脚本说明](KEEPSAKE.md#kubejs)。

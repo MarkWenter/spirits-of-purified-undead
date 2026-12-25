@@ -62,7 +62,7 @@ public final class MerchantRaven extends SpiritCompanion implements GeoEntity {
     }
 
     private Vec3 above(Player p) {
-        return p.position().add(0, p.getBbHeight() + .55, 0);
+        return center(p).add(0, hasFormation() ? 1.95 : p.getBbHeight() + .55, 0);
     }
 
     void bind(ServerPlayer p, ItemStack stack) {

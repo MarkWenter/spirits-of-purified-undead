@@ -80,7 +80,7 @@ public final class CastleHound extends SpiritCompanion implements GeoEntity {
         lostTicks = 0;
         Vec3 v = Vec3.directionFromRotation(0, p.getYRot() + 90);
         for (int sign : new int[] {1, -1, 0}) {
-            Vec3 pos = p.position().add(v.scale(1.25 * sign));
+            Vec3 pos = center(p).add(v.scale(1.25 * sign));
             if (sign != 0
                     && (!level().noCollision(this, getBoundingBox().move(pos.subtract(position())))
                             || level().noCollision(
@@ -96,7 +96,7 @@ public final class CastleHound extends SpiritCompanion implements GeoEntity {
     }
 
     void maintainTicket() {
-        if (HOUND_TICKET == 0 || !(level() instanceof ServerLevel l) || isRemoved()) return;
+        if (hasFormation() || HOUND_TICKET == 0 || !(level() instanceof ServerLevel l) || isRemoved()) return;
         ChunkPos here = chunkPosition();
         if (!here.equals(ticket)) {
             release();
@@ -126,7 +126,7 @@ public final class CastleHound extends SpiritCompanion implements GeoEntity {
     private boolean allowed(LivingEntity v) {
         return v != null
                 && v.level() == level()
-                && v.distanceToSqr(caster) <= 16 * 16
+                && v.distanceToSqr(center(caster)) <= 16 * 16
                 && SpiritCombat.canHit(caster, v);
     }
 
@@ -152,7 +152,7 @@ public final class CastleHound extends SpiritCompanion implements GeoEntity {
                                     getBoundingBox().inflate(12),
                                     e -> SpiritCombat.hostile(caster, e))) {
                 double gap = distanceToSqr(v);
-                if (gap < best && caster.distanceToSqr(v) <= 16 * 16 && visible(v)) {
+                if (gap < best && v.distanceToSqr(center(caster)) <= 16 * 16 && visible(v)) {
                     target = v;
                     best = gap;
                 }
@@ -165,8 +165,7 @@ public final class CastleHound extends SpiritCompanion implements GeoEntity {
         }
     }
 
-    private void follow(LivingEntity goal, boolean stand) {
-        Vec3 dest = goal.position();
+    private void follow(Vec3 dest, boolean stand) {
         if (stand) {
             path = null;
             lostTicks = 0;
@@ -218,7 +217,8 @@ public final class CastleHound extends SpiritCompanion implements GeoEntity {
             interpolate();
             return;
         }
-        if (distanceToSqr(caster) > 16 * 16) recall(caster);
+        Vec3 home = center(caster);
+        if (distanceToSqr(home) > 16 * 16) recall(caster);
         chooseTarget();
         if (target != null) {
             double reach = 1.25 + target.getBbWidth() * .5;
@@ -241,9 +241,9 @@ public final class CastleHound extends SpiritCompanion implements GeoEntity {
                         4F + HOUND_BONUS);
             }
             if (isRemoved()) return;
-            follow(target, near);
-        } else follow(caster, distanceToSqr(caster) < 4);
-        if (HOUND_TICKET != 0 && (!chunkPosition().equals(ticket) || tickCount % 20 == 0))
+            follow(target.position(), near);
+        } else follow(home, distanceToSqr(home) < 4);
+        if (!hasFormation() && HOUND_TICKET != 0 && (!chunkPosition().equals(ticket) || tickCount % 20 == 0))
             maintainTicket();
     }
 

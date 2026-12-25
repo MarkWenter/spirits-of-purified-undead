@@ -41,6 +41,10 @@ final class LilyMotion implements LilyFigure.Presentation {
             ASSIST = id("assist_upper"), CHAIN = id("assist_chain_upper"),
             CHAIN_LEFT = id("assist_chain_left_upper"), SNEAK_CAST = id("assist_crouch_walk_upper");
 
+    private static final int PRAY = id("pray"), PRAY_RUN = id("pray_run"), PRAY_AIR = id("pray_air"),
+            PRAY_FLY = id("pray_fly"), PRAY_SWIM = id("pray_swim"),
+            FLY_CAST = id("assist_fly"), SWIM_CAST = id("assist_swim");
+
     private LilyMove mode, from;
     private long start, lastAssistTime, continuedTicks;
     private float oldYaw, yaw;
@@ -62,6 +66,10 @@ final class LilyMotion implements LilyFigure.Presentation {
     private static boolean water(LilyMove m) {
         return m == LilyMove.WATER_IDLE || m == LilyMove.SWIM || m == LilyMove.DIVE
                 || m == LilyMove.UNDERWATER || m == LilyMove.UNDERWATER_IDLE;
+    }
+
+    private static boolean airborne(LilyMove m) {
+        return m == LilyMove.JUMP || m == LilyMove.DOUBLE_JUMP || m == LilyMove.DASH || m == LilyMove.FALL;
     }
 
     private static boolean flight(LilyMove m) {
@@ -222,6 +230,7 @@ final class LilyMotion implements LilyFigure.Presentation {
         boolean chain = prior != 0 && delta > 0 && delta <= 14;
         chained = chain && delta < 10 ? cast : -1;
         cast = mode == LilyMove.CROUCH_WALK ? SNEAK_CAST :
+                water(mode) ? SWIM_CAST : flight(mode) || airborne(mode) ? FLY_CAST :
                 !chain ? ASSIST : (assist & 1) == 0 ? CHAIN : CHAIN_LEFT;
         if (now - lastAssistTime >= 36) cast = -1;
     }
@@ -286,7 +295,10 @@ final class LilyMotion implements LilyFigure.Presentation {
         float yaw = 0, elevation = 0;
         boolean stationary = mode == LilyMove.IDLE || mode == LilyMove.CROUCH || mode == LilyMove.HOVER
                 || mode == LilyMove.WATER_IDLE || mode == LilyMove.UNDERWATER_IDLE;
-        if (stationary && !e.phasing()) {
+        if (e.assist() != 0 && now - e.assistStart() < 12) {
+            // Follow server release yaw instead of tracking the owner during a cast.
+            yaw = 0;
+        } else if (stationary && !e.phasing()) {
             var owner = e.level().getEntity(e.ownerId());
             if (owner != null) {
                 double x = owner.getX() - e.getX(), z = owner.getZ() - e.getZ();
@@ -376,13 +388,30 @@ final class LilyMotion implements LilyFigure.Presentation {
                 previousOverlay = chained;
             }
         }
+        // The moving prayer variants key the upper rig only. Keep the gait clock
+        // alive through landing, take-off and immersion. A short cast can interrupt it.
+        long prayer = e.prayerStart();
+        float prayerTime = (now - prayer + partial) * .05f;
+        boolean praying = prayer >= 0 && prayerTime >= 0 && prayerTime < SECONDS[PRAY]
+                && !teleport(mode) && overlay < 0 && clip != SUMMON && clip != SUMMON_CHAIN
+                && clip != LOW_CAST && clip != LOW_CHAIN;
+        if (praying) {
+            if (mode == LilyMove.IDLE) {
+                clip = PRAY;
+                time = prayerTime;
+            } else {
+                overlay = water(mode) ? PRAY_SWIM : flight(mode) ? PRAY_FLY
+                        : airborne(mode) ? PRAY_AIR : PRAY_RUN;
+                upperTime = prayerTime;
+            }
+        }
         turning = clip == RIGHT || clip == LEFT;
         boolean warping = teleport(mode);
-        blinking = !warping && (clip == IDLE || clip == WALK || clip == RUN || clip == LOW
+        blinking = !praying && !warping && (clip == IDLE || clip == WALK || clip == RUN || clip == LOW
                 || clip == SNEAK || mode == LilyMove.HOVER || mode == LilyMove.WATER_IDLE);
         blinkTime = (Math.floorMod(e.tickCount + e.ownerId(), 96) + partial) * .05f;
         kickAge = kick == Long.MIN_VALUE || warping ? -1 : (now - kick + partial) * .05f;
-        float attention = warping || clip == LOOK || clip == PENDANT || clip == SUMMON || clip == SUMMON_CHAIN
+        float attention = praying || warping || clip == LOOK || clip == PENDANT || clip == SUMMON || clip == SUMMON_CHAIN
                 || clip == LOW_CAST || clip == LOW_CHAIN ? 0 : turning || overlay >= 0 ? .35f : 1;
         // GeckoLib applies position X with the inverse sign of Blockbench's local axis.
         eyeX = -Mth.lerp(partial, oldEye, eye) * .105f * attention;
@@ -397,7 +426,7 @@ final class LilyMotion implements LilyFigure.Presentation {
     // difference to the incoming pose briefly while its own keys continue advancing.
     private Object rig;
     private float[] lastPose, offset;
-    private int lastClip = -1, lastCast;
+    private int lastClip = -1, lastOverlay = -1, lastCast;
     private double blendStart, lastFrame;
     private float blendLength;
 
@@ -410,7 +439,7 @@ final class LilyMotion implements LilyFigure.Presentation {
         }
         if (lastClip < 0 || frame < lastFrame || frame - lastFrame > 4 || teleport(mode)) {
             blendLength = 0;
-        } else if (lastClip != clip || lastCast != assist) {
+        } else if (lastClip != clip || lastOverlay != overlay || lastCast != assist) {
             blendStart = frame;
             blendLength = mode == LilyMove.LAND || clip == KICK || clip == AIR ? 1.5f : 2.5f;
             for (int i = 0; i < pose.length; i++) offset[i] = lastPose[i] - pose[i];
@@ -422,6 +451,7 @@ final class LilyMotion implements LilyFigure.Presentation {
         }
         lastFrame = frame;
         lastClip = clip;
+        lastOverlay = overlay;
         lastCast = assist;
         System.arraycopy(pose, 0, lastPose, 0, pose.length);
     }

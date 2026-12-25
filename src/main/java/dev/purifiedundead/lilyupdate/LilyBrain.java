@@ -264,7 +264,7 @@ final class LilyBrain {
         if (!valid(pos) || !ground.loaded(pos)) return false;
         Vec3 delta = pos.subtract(f.position());
         Vec3 gaze = anchor != null || delta.horizontalDistanceSqr() < .0001 ? previous.subtract(pos) : delta;
-        if (gaze.horizontalDistanceSqr() > .0001) {
+        if (!f.faceRelease() && gaze.horizontalDistanceSqr() > .0001) {
             float limit = anchor != null ? 4 : air ? 15 : 19;
             float turn = Mth.wrapDegrees(heading(gaze) - f.getYRot());
             f.setYRot(f.getYRot() + Mth.clamp(turn * (anchor != null ? .13f : .45f), -limit, limit));

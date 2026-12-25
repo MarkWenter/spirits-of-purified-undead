@@ -1,28 +1,53 @@
 package dev.purifiedundead.lilyupdate;
 
 import dev.purifiedundead.content.ModItems;
+import dev.purifiedundead.keepsake.Keepsake;
+import net.minecraft.world.phys.Vec3;
 import dev.purifiedundead.entity.FerinEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import top.theillusivec4.curios.api.CuriosApi;
 
-/** Read-only adapter to the two existing game features used by Lily. */
+/** Only translation point between game rules and companion presentation. */
 final class LilyConnections {
     private LilyConnections() {}
 
     static void install() {
+        Keepsake.bind(new Keepsake.Companion() {
+            @Override public Vec3 position(ServerPlayer player) {
+                LilyFigure actor = LilyFollow.figure(player);
+                return actor != null && !actor.isRemoved() && actor.level() == player.level()
+                        && actor.ownerId() == player.getId() && !actor.move().warp() ? actor.position() : null;
+            }
+            @Override public void pray(ServerPlayer player) {
+                LilyFigure actor = LilyFollow.figure(player);
+                if (actor != null) actor.pray();
+            }
+        });
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(LilyConnections::onRelease);
     }
 
     private static void onRelease(EntityJoinLevelEvent event) {
-        if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof FerinEntity ferin) {
+        if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof FerinEntity ferin && !ferin.lilyAssist()) {
             ferin.getOwnerUuid().ifPresent(owner -> LilyFollow.released(owner, level, event.getEntity().getId()));
         }
     }
 
-    static boolean accepted(ServerLevel world, int id, java.util.UUID owner) {
-        return world.getEntity(id) instanceof FerinEntity visual && visual.belongsTo(owner);
+    static Vec3 release(ServerLevel world, int id, java.util.UUID owner) {
+        return world.getEntity(id) instanceof FerinEntity visual && !visual.lilyAssist() && visual.belongsTo(owner)
+                ? visual.releaseDirection() : null;
+    }
+
+    static LilyForm automaticForm(ServerPlayer player) {
+        return Keepsake.halfBlighted(player) ? LilyForm.BLIGHT : LilyForm.NORMAL;
+    }
+
+    static void struck(LilyFigure actor, java.util.UUID owner, net.minecraft.world.damagesource.DamageSource source) {
+        if (owner == null || !(actor.level() instanceof ServerLevel level)
+                || !level.getServer().isSameThread() || !LilyFollow.owns(owner, actor)) return;
+        ServerPlayer p = level.getServer().getPlayerList().getPlayer(owner);
+        if (p != null && p.level() == level) dev.purifiedundead.keepsake.KeepsakeAura.struck(p, source);
     }
 
     static boolean wantsCompanion(ServerPlayer player) {

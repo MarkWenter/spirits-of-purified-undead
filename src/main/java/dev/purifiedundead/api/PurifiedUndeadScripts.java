@@ -4,6 +4,9 @@ import dev.purifiedundead.blightedarmaments.BreathgoldSettings;
 import dev.purifiedundead.blightedrain.BlightedRainData;
 import dev.purifiedundead.blightedrain.RainExposure;
 import dev.purifiedundead.config.PurifiedUndeadConfig;
+import dev.purifiedundead.keepsake.Keepsake;
+import dev.purifiedundead.keepsake.KeepsakeConfig;
+import dev.purifiedundead.keepsake.KeepsakeSlots;
 import dev.purifiedundead.content.ModItems;
 import dev.purifiedundead.content.item.PurificationEyeItem;
 import dev.purifiedundead.foundry.FoundryRecipes;
@@ -26,9 +29,64 @@ public final class PurifiedUndeadScripts {
     private PurifiedUndeadScripts() {}
 
     public static boolean lostKeepsakeActive(ServerPlayer player) {
+        if (player == null) return false;
         requireServerThread(player.serverLevel());
         return dev.purifiedundead.content.relic.LostKeepsakeItem.active(player);
     }
+
+    public static boolean isLostKeepsake(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.is(ModItems.LOST_KEEPSAKE.get());
+    }
+
+    /** Zero-based slots. Never return the live Curios stack or its mutable contents. */
+    public static ItemStack keepsakeSpirit(ItemStack stack, int slot) {
+        if (!isLostKeepsake(stack) || slot < 0 || slot >= KeepsakeSlots.SIZE) return ItemStack.EMPTY;
+        return KeepsakeSlots.get(stack, slot);
+    }
+
+    public static ItemStack keepsakeRequirement(int slot) {
+        return slot < 0 || slot >= KeepsakeSlots.SIZE ? ItemStack.EMPTY : new ItemStack(KeepsakeSlots.required(slot));
+    }
+
+    public static int keepsakeMask(ServerPlayer player) {
+        if (player == null) return -1;
+        requireServerThread(player.serverLevel());
+        return Keepsake.activeMask(player);
+    }
+
+    public static int lilyPrayerCharges(ServerPlayer player) {
+        if (player == null) return 0;
+        requireServerThread(player.serverLevel());
+        return Keepsake.charges(player);
+    }
+
+    public static int lilyPrayerTicksRemaining(ServerPlayer player) {
+        if (player == null) return 0;
+        requireServerThread(player.serverLevel());
+        return Keepsake.remaining(player);
+    }
+
+    public static boolean tryLilyPrayer(ServerPlayer player) {
+        if (player == null) return false;
+        requireServerThread(player.serverLevel());
+        return Keepsake.tryPrayer(player);
+    }
+
+    public static boolean lilyCompanionPresent(ServerPlayer player) {
+        if (player == null) return false;
+        requireServerThread(player.serverLevel());
+        return Keepsake.position(player) != null;
+    }
+
+    public static boolean isLilyAssist(net.minecraft.world.damagesource.DamageSource source) {
+        return source instanceof dev.purifiedundead.combat.LilyAssistSource;
+    }
+
+    public static boolean lilyAssistEnabled() { return KeepsakeConfig.assistEnabled(); }
+    public static double lilyAssistDamage() { return KeepsakeConfig.assistDamage(); }
+    public static boolean keepsakeFullBlight() { return KeepsakeConfig.fullBlight(); }
+    public static int lilyPrayerCapacity() { return KeepsakeConfig.prayerCapacity(); }
+    public static int lilyPrayerInterval() { return KeepsakeConfig.prayerInterval(); }
 
     public static boolean isPurificationEye(ItemStack stack) {
         return stack != null && !stack.isEmpty() && stack.is(ModItems.EYE_OF_PURIFICATION.get());

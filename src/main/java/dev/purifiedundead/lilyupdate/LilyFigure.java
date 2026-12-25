@@ -24,6 +24,9 @@ public final class LilyFigure extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> CAST = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> CAST_TIME = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> PHASING = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Long> PRAYER = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.LONG);
+    private float aimYaw;
+    private long aimUntil;
     private static final LilyForm[] FORMS = LilyForm.values();
     private static final LilyMove[] MOVES = LilyMove.values();
     private java.util.UUID followOwner;
@@ -76,6 +79,28 @@ public final class LilyFigure extends Entity implements GeoEntity {
         if ((inside || state.warp()) && assist() != 0) entityData.set(CAST, 0);
     }
 
+    public long prayerStart() { return entityData.get(PRAYER); }
+
+    void pray() {
+        entityData.set(PRAYER, level().getGameTime());
+    }
+
+    void summonTowards(Vec3 direction) {
+        if (direction.horizontalDistanceSqr() > 1.0E-6 && Double.isFinite(direction.lengthSqr())) {
+            aimYaw = LilyBrain.heading(direction);
+            aimUntil = level().getGameTime() + 12;
+            faceRelease();
+        }
+        summon();
+    }
+
+    boolean faceRelease() {
+        if (level().getGameTime() >= aimUntil) return false;
+        float delta = net.minecraft.util.Mth.wrapDegrees(aimYaw - getYRot());
+        setYRot(getYRot() + net.minecraft.util.Mth.clamp(delta, -54f, 54f));
+        return true;
+    }
+
     void summon() {
         if (move().warp() || phasing()) return;
         entityData.set(CAST_TIME, level().getGameTime());
@@ -104,7 +129,10 @@ public final class LilyFigure extends Entity implements GeoEntity {
     @Override public boolean canCollideWith(Entity other) { return false; }
     @Override public boolean canBeHitByProjectile() { return false; }
     @Override public boolean isIgnoringBlockTriggers() { return true; }
-    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float damage) { return false; }
+    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float damage) {
+        if (damage > 0) LilyConnections.struck(this, followOwner, source);
+        return false;
+    }
     @Override public boolean canChangeDimensions() { return false; }
 
     @Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
@@ -171,6 +199,7 @@ public final class LilyFigure extends Entity implements GeoEntity {
         entityData.define(SINCE, 0L);
         entityData.define(CAST, 0);
         entityData.define(CAST_TIME, 0L);
+        entityData.define(PRAYER, -1L);
         entityData.define(PHASING, false);
     }
     @Override protected void readAdditionalSaveData(CompoundTag tag) {}

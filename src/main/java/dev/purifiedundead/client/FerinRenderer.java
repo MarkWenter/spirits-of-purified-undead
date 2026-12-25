@@ -26,7 +26,7 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
             new java.util.WeakHashMap<>();
 
     private net.minecraft.world.phys.Vec3 launchOffset(FerinEntity entity, double age, float partial) {
-        if (age > 7) return net.minecraft.world.phys.Vec3.ZERO;
+        if (entity.lilyAssist() || age > 7) return net.minecraft.world.phys.Vec3.ZERO;
         return offsets.computeIfAbsent(entity, key -> {
             var owner = key.getOwnerUuid().map(key.level()::getPlayerByUUID).orElse(null);
             var light = owner == null ? null : ContractWispClient.findFor(owner);
@@ -40,10 +40,39 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
     private dev.purifiedundead.client.echo.MaidEchoRenderer echoes;
 
     private boolean echoLinkageFailed;
+    private static final ResourceLocation RIPTIDE =
+            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/trident_riptide.png");
+    private final net.minecraft.client.model.geom.ModelPart water;
+
+    /** Two spinning shells around the travel axis, independent of the slash mesh rotation. */
+    private void drawRiptide(PoseStack stack, MultiBufferSource buffers,
+            net.minecraft.world.phys.Vec3 direction, double age, double left) {
+        if (age < 0 || left <= 0) return;
+        var out = buffers.getBuffer(RenderType.entityCutoutNoCull(RIPTIDE));
+        float size = (float) Math.min(1, Math.min((age + .5) / 2, left / 2));
+        stack.pushPose();
+        try {
+            stack.mulPose(new org.joml.Quaternionf().rotationTo(0, 1, 0,
+                    (float) direction.x, (float) direction.y, (float) direction.z));
+            for (int i = 0; i < 2; ++i) {
+                stack.pushPose();
+                stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) (-age * (43 + i * 9))));
+                float radius = (.84F + i * .35F) * size;
+                stack.translate(0, -.24 + i * .44, 0);
+                stack.scale(radius, radius * 1.16F, radius);
+                water.render(stack, out, 15728880, OverlayTexture.NO_OVERLAY);
+                stack.popPose();
+            }
+        } finally {
+            stack.popPose();
+        }
+    }
 
     public FerinRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.context = context;
+        water = context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER_SPIN_ATTACK)
+                .getChild("box");
         shadowRadius = 0.0F;
     }
 
@@ -81,6 +110,13 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
             } finally {
                 poses.popPose();
             }
+        }
+        if (flight && entity.riptide()) {
+            var center = entity.predictedFlightPosition(partialTick);
+            poses.pushPose();
+            poses.translate(center.x - x, center.y - y, center.z - z);
+            drawRiptide(poses, buffers, basis.forward(), age, entity.flightLifetime() - age);
+            poses.popPose();
         }
         VertexConsumer vertices = buffers.getBuffer(RenderType.entityTranslucentEmissive(TEXTURE));
         if (flight

@@ -48,6 +48,8 @@ public final class ClientModEvents {
                                 dev.purifiedundead.slate.SlateContent.MENU.get(),
                                 LilyMemoryScreen<dev.purifiedundead.slate.LilyMemoryMenu>::new));
         event.enqueueWork(()->net.minecraft.client.gui.screens.MenuScreens.register(dev.purifiedundead.blightedarmaments.UltimateContent.MENU.get(), UltimateScreen::new));
+        event.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(
+                dev.purifiedundead.slate.SlateContent.KEEPSAKE.get(), KeepsakeScreen::new));
     }
 
     @SubscribeEvent

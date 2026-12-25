@@ -40,7 +40,9 @@ public final class EleineCombatEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onMagicHurt(LivingHurtEvent event) {
-        if ((!event.getSource().is(ModDamageTypeTags.MAGIC)
+        // Lily inherits offensive magic bonuses without making her blade magic for the victim.
+        boolean lily = event.getSource() instanceof LilyAssistSource;
+        if ((!lily && !event.getSource().is(ModDamageTypeTags.MAGIC)
                         && !(event.getSource().getDirectEntity() instanceof
                                 dev.purifiedundead.blightedarmaments.SporeCloud))
                 || !Float.isFinite(event.getAmount())
@@ -48,7 +50,7 @@ public final class EleineCombatEvents {
             return;
         }
         float amount = event.getAmount();
-        if (event.getEntity() instanceof ServerPlayer target) {
+        if (!lily && event.getEntity() instanceof ServerPlayer target) {
             Equipment targetEquipment = readEquipment(target);
             amount =
                     EleineModel.incomingMagicDamage(

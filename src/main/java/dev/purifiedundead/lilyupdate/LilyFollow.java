@@ -136,9 +136,13 @@ final class LilyFollow {
             if (LilyConnections.wantsCompanion(player)) {
                 if (DISMISSED.contains(player.getUUID())) continue;
                 if (current == null) {
-                    Session session = new Session(player.getUUID());
-                    session.form = LilyForm.NORMAL;
-                    ACTIVE.put(session.owner, session);
+                    current = new Session(player.getUUID());
+                    ACTIVE.put(current.owner, current);
+                }
+                LilyForm desired = LilyConnections.automaticForm(player);
+                if (current.form != desired) {
+                    current.form = desired;
+                    if (current.actor != null) current.actor.shape(desired);
                 }
             } else {
                 DISMISSED.remove(player.getUUID());
@@ -301,7 +305,8 @@ final class LilyFollow {
                 return;
             }
             if (pendingRelease != 0) {
-                if (LilyConnections.accepted(world, pendingRelease, owner)) assist(p);
+                var direction = LilyConnections.release(world, pendingRelease, owner);
+                if (direction != null) actor.summonTowards(direction);
                 pendingRelease = 0;
             }
         }

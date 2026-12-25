@@ -12,11 +12,13 @@ public final class PurifiedUndeadConfig {
     public static final ForgeConfigSpec.BooleanValue SHOW_ECHO, ECHO_SPECIAL_ANIMATIONS;
     public static final ForgeConfigSpec.DoubleValue ECHO_SCALE;
     public static final Values VALUES;
+    public static final dev.purifiedundead.keepsake.KeepsakeConfig KEEPSAKE;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         ForgeConfigSpec.Builder accessories = new ForgeConfigSpec.Builder();
         VALUES = new Values(builder, accessories);
+        KEEPSAKE = new dev.purifiedundead.keepsake.KeepsakeConfig(accessories);
         accessories.push("knightNocturne");
         NOCTURNE_INTERVAL = accessories.comment("Ticks between maid attribute snapshots.")
                 .defineInRange("sampleTicks", 40, 10, 1200);

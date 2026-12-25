@@ -38,7 +38,7 @@ class LilyBoundaryTest {
                 String name = file.getFileName().toString();
                 if (!name.equals("LilyConnections.java")) {
                     for (String dependency : List.of("dev.purifiedundead.content.", "dev.purifiedundead.entity.",
-                            "dev.purifiedundead.combat.", "top.theillusivec4.curios.")) {
+                            "dev.purifiedundead.combat.", "dev.purifiedundead.keepsake.", "top.theillusivec4.curios.")) {
                         assertFalse(source.contains(dependency), name + " imports " + dependency);
                     }
                 }
@@ -76,6 +76,10 @@ class LilyBoundaryTest {
                 assertEquals(LilyClips.LOOP[i], clip.has("loop") && clip.get("loop").getAsBoolean(), name);
                 var animated = clip.getAsJsonObject("bones").keySet();
                 assertTrue(bones.containsAll(animated), id + " " + name);
+                if (LilyClips.NAMES[i].startsWith("pray_") && !LilyClips.NAMES[i].equals("pray_hold")) {
+                    assertTrue(animated.containsAll(List.of("Chest", "Head", "ArmR", "ArmL", "ElbowR", "ElbowL")), name);
+                    assertTrue(java.util.Collections.disjoint(animated, List.of("Root", "Body", "FootR", "FootL")), name);
+                }
                 for (String bone : bones) {
                     if (bone.startsWith("Blight")) assertTrue(animated.contains(bone), name + " " + bone);
                 }

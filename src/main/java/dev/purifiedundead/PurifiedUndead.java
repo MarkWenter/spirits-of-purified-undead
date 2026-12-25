@@ -128,6 +128,8 @@ public final class PurifiedUndead {
         MinecraftForge.EVENT_BUS.register(new FadenAcquisitionEvents());
         MinecraftForge.EVENT_BUS.register(new FadenCombatEvents());
         MinecraftForge.EVENT_BUS.register(new dev.purifiedundead.content.relic.RelicEvents());
+        MinecraftForge.EVENT_BUS.register(new dev.purifiedundead.keepsake.Keepsake());
+        dev.purifiedundead.keepsake.KeepsakeAura.register();
         MinecraftForge.EVENT_BUS.addListener(this::serverStarted);
     }
 

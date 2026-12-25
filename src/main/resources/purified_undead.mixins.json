@@ -7,6 +7,7 @@
     "ChurchRingsMixin",
     "ChurchVegetationMixin",
     "LilyTeleportMixin",
+    "LilyArmorMixin",
     "PurificationEyeMixin",
     "EyeCraftingMixin",
     "BetterCombatSocketMovesetMixin",
