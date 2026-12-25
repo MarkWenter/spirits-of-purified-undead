@@ -1,0 +1,20 @@
+// Opt-in only: runClientSmoke -I scripts/ferin-pair.gradle
+// An optional -Pferin_pair_maid=<development-compatible TLM jar> requires all echo poses.
+gradle.beforeProject { p ->
+    p.pluginManager.withPlugin("java") {
+        if (p.hasProperty("ferin_pair_maid")) {
+            p.dependencies.add("runtimeOnly", p.files(p.property("ferin_pair_maid")))
+        }
+    }
+}
+gradle.projectsEvaluated {
+    rootProject.with {
+        sourceSets.smoke.java.include("**/FerinPairClientSmoke.java")
+        sourceSets.smoke.resources.setSrcDirs([])
+        tasks.withType(JavaExec).configureEach {
+            systemProperty "purified_undead.smoke", "false"
+            systemProperty "purified_undead.ferinPair", "true"
+            systemProperty "purified_undead.requireMaid", rootProject.hasProperty("ferin_pair_maid")
+        }
+    }
+}

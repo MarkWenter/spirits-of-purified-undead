@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import org.joml.Matrix4f;
 
-/** Initial release: only the independent slash mesh is visible; the knight rig is archived. */
+/** Shared 3D blade path with separate colours and a client-only wake for Lily. */
 public final class FerinRenderer extends EntityRenderer<FerinEntity> {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation("purified_undead", "textures/entity/ferin_slash_dynamic.png");
@@ -36,6 +36,7 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
         });
     }
 
+    private final LilyFeatherWake feathers = new LilyFeatherWake();
     private final EntityRendererProvider.Context context;
     private dev.purifiedundead.client.echo.MaidEchoRenderer echoes;
 
@@ -85,6 +86,9 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
             MultiBufferSource buffers,
             int packedLight) {
         double age = entity.level().getGameTime() - entity.getStageStartedAt() + partialTick;
+        if (age < 0 || entity.getStage() < 1 || entity.getStage() > 5) return;
+        boolean lily = entity.lilyAssist();
+        int frame = FerinSlashEffects.frame(age, lily);
         var direction = entity.flightDirection();
         var basis = dev.purifiedundead.combat.FerinFlightMotion.basis(entity.visualHeading(partialTick));
         double x = net.minecraft.util.Mth.lerp(partialTick, entity.xOld, entity.getX());
@@ -93,7 +97,7 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
         boolean flight = entity.flightLifetime() > 0;
         var offset = flight ? launchOffset(entity, age, partialTick) : net.minecraft.world.phys.Vec3.ZERO;
         boolean authoredCut = false;
-        if (flight && age >= 0 && age < dev.purifiedundead.combat.FerinBladeTrajectory.sweepEnd(entity.getStage()) + 2
+        if (flight && !lily && age < dev.purifiedundead.combat.FerinBladeTrajectory.sweepEnd(entity.getStage()) + 2
                 && !echoLinkageFailed && !entity.echoAppearance().isEmpty() && dev.purifiedundead.content.ModItems.KNIGHT_NOCTURNE != null
                 && dev.purifiedundead.config.PurifiedUndeadConfig.SHOW_ECHO.get()) {
             var origin = entity.releasePosition().add(offset);
@@ -118,6 +122,12 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
             drawRiptide(poses, buffers, basis.forward(), age, entity.flightLifetime() - age);
             poses.popPose();
         }
+        double flightAge = Math.min(entity.flightAge() + 2 + partialTick, age);
+        boolean detailed = entity.distanceToSqr(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) < 32 * 32
+                && net.minecraft.client.Minecraft.getInstance().options.particles().get()
+                        != net.minecraft.client.ParticleStatus.MINIMAL;
+        if (flight && lily && detailed)
+            feathers.render(entity, poses, buffers, flightAge, partialTick, x, y, z);
         VertexConsumer vertices = buffers.getBuffer(RenderType.entityTranslucentEmissive(TEXTURE));
         if (flight
                 && age >= 0
@@ -140,7 +150,11 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
                         dev.purifiedundead.combat.FerinFlightMotion.basis(
                                 entity.releaseDirection()),
                         true,
-                        age);
+                        frame,
+                        // A brief pink after-image behind the moving edge.
+                        (float)FerinSlashMesh.smoothPhase(age,
+                                dev.purifiedundead.combat.FerinBladeTrajectory.sweepEnd(entity.getStage()) - 1,
+                                dev.purifiedundead.combat.FerinBladeTrajectory.sweepEnd(entity.getStage()) + 1));
             } finally {
                 poses.popPose();
             }
@@ -168,21 +182,19 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
                             (float)axis.x, (float)axis.y, (float)axis.z));
                 }
             }
-            double flightAge = Math.min(entity.flightAge() + 2 + partialTick, age);
-            if (flight) {
+            if (flight && detailed) {
                 draw(
                         vertices,
                         poses.last().pose(),
                         FerinSlashEffects.trail(
                                 entity.getStage(), flightAge, entity.flightLifetime()),
                         basis,
-                        true,
-                        age);
+                        true, frame, 0);
             }
-            if (flight && flightAge > 0 && flightAge < entity.flightLifetime() + 1) {
+            if (flight && detailed && flightAge > 0 && flightAge < entity.flightLifetime() + 1) {
                 draw(vertices, poses.last().pose(),
                         FerinCrystalModel.sample(entity.getStage(), flightAge, entity.flightLifetime()),
-                        basis, true, age);
+                        basis, true, frame, 0);
             }
             draw(
                     vertices,
@@ -192,8 +204,8 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
                                     entity.getStage(), flightAge, entity.flightLifetime())
                             : FerinSlashMesh.sample(entity.getStage(), age),
                     basis,
-                    flight,
-                    age);
+                    flight, frame,
+                    flight ? (float) FerinSlashMesh.smoothPhase(flightAge, entity.flightLifetime() - 2, entity.flightLifetime() + 1) : 0);
         } finally {
             poses.popPose();
         }
@@ -205,12 +217,12 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
             java.util.List<FerinSlashMesh.Quad> mesh,
             dev.purifiedundead.combat.FerinFlightMotion.Basis basis,
             boolean flight,
-            double age) {
+            int frame, float cooling) {
         for (var quad : mesh) {
-            vertex(vertices, matrix, quad.a(), basis, flight, age);
-            vertex(vertices, matrix, quad.b(), basis, flight, age);
-            vertex(vertices, matrix, quad.c(), basis, flight, age);
-            vertex(vertices, matrix, quad.d(), basis, flight, age);
+            vertex(vertices, matrix, quad.a(), basis, flight, frame, cooling);
+            vertex(vertices, matrix, quad.b(), basis, flight, frame, cooling);
+            vertex(vertices, matrix, quad.c(), basis, flight, frame, cooling);
+            vertex(vertices, matrix, quad.d(), basis, flight, frame, cooling);
         }
     }
 
@@ -220,7 +232,24 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
             FerinSlashMesh.Vertex v,
             dev.purifiedundead.combat.FerinFlightMotion.Basis basis,
             boolean flight,
-            double age) {
+            int frame, float cooling) {
+        boolean lily = frame >= FerinSlashEffects.FRAMES;
+        // Tint both the bevel and faceted shards. The two textured faces
+        // already have their own palettes and take only the cooling tint.
+        int r = v.red(), g = v.green(), b = v.blue();
+        if (lily) {
+            if (!v.texturedFace()) {
+                int light = (r + g + b) / 3;
+                r = 115 + light / 2;
+                g = 146 + light / 3;
+                b = 255;
+            }
+            r -= (int)(45 * cooling);
+            g -= (int)(18 * cooling);
+        } else {
+            g -= (int)(g * .63f * cooling);
+            b -= (int)(b * .58f * cooling);
+        }
         double up = v.up() - (flight ? 1.05 : 0);
         double x =
                 basis.side().x * v.right()
@@ -235,12 +264,8 @@ public final class FerinRenderer extends EntityRenderer<FerinEntity> {
                         + basis.vertical().z * up
                         + basis.forward().z * v.forward();
         out.vertex(matrix, (float) x, (float) y, (float) z)
-                .color(
-                        v.texturedFace() ? 255 : v.red(),
-                        v.texturedFace() ? 255 : v.green(),
-                        v.texturedFace() ? 255 : v.blue(),
-                        v.alpha())
-                .uv(v.texU(), FerinSlashEffects.atlasV(v.texV(), age))
+                .color(r, g, b, v.alpha())
+                .uv(v.texU(), FerinSlashEffects.atlasV(v.texV(), frame))
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(15728880)
                 .normal(0, 1, 0)
