@@ -34,6 +34,8 @@ final class LilyBrain {
     private int age, followingTicks, still, outside, vertical, fast, slow, airTime, blocked, jammed, embedded;
     private int preferred, preferUntil, refresh, cooldown, landing, wet, dry, dive, depth, obstructed;
     private boolean air, swimming, submerged, running, fastFlight, chasing;
+    private Vec3 beforeLongStride;
+    private double strideOffset;
     private double pace;
 
     LilyBrain(LilyGround terrain, ServerPlayer p, Vec3 pos, boolean recovery, Predicate<ServerPlayer> canBoost) {
@@ -118,23 +120,43 @@ final class LilyBrain {
         return v.lengthSqr() > speed * speed ? v.scale(speed / v.length()) : v;
     }
 
-    void observe(ServerPlayer p) {
+    boolean observe(ServerPlayer p) {
         ++age;
         Vec3 now = p.position(), delta = now.subtract(previous);
         previous = now;
         boolean stopped = delta.lengthSqr() < .000225;
         still = stopped ? still + 1 : 0;
-        // Discard old prediction on reversal. Turning in place never rotates the slot.
-        flow = flow.dot(delta) < 0 ? Vec3.ZERO : flow.lerp(limit(delta, 4), stopped ? .68 : .37);
+        // A batched sprint can advance two steps at once and correct back by one.
+        // Keep the heading for that one correction only. The actual feet, collision
+        // checks and distance to the owner still use the latest server position.
+        boolean reverse = flow.dot(delta) < 0;
+        boolean gliding = p.isFallFlying() || p.getAbilities().flying && !p.onGround();
+        boolean water = inWater(ground, p);
+        boolean runningOnLand = running && !air && !swimming && jump == null && burst == 0
+                && !gliding && !water && p.isSprinting() && Math.abs(delta.y) < .02;
+        double groundLimitSq = LilyGait.GROUND_LIMIT * LilyGait.GROUND_LIMIT;
+        double stepSq = delta.horizontalDistanceSqr();
+        boolean correction = beforeLongStride != null && runningOnLand && (stopped || reverse)
+                && stepSq <= groundLimitSq && beforeLongStride.dot(forward(p.yBodyRot)) > 0;
+        if (correction) {
+            // Undo the speed spike too, so repeated pairs cannot trigger flight.
+            flow = beforeLongStride;
+            beforeLongStride = null;
+            strideOffset = Math.min(.45, Math.sqrt(stepSq));
+        } else {
+            strideOffset = runningOnLand && !reverse && !stopped ? Math.max(0, strideOffset - .15) : 0;
+            beforeLongStride = runningOnLand && !reverse && stepSq > groundLimitSq
+                    && stepSq <= 4 * groundLimitSq && pace > .23 && pace <= LilyGait.GROUND_LIMIT
+                    ? flow : null;
+            flow = reverse ? Vec3.ZERO : flow.lerp(limit(delta, 4), stopped ? .68 : .37);
+        }
         pace = flow.horizontalDistance();
-        if (delta.horizontalDistanceSqr() > .0009) {
+        if (!correction && stepSq > .0009) {
             Vec3 travel = flat(delta).normalize();
             Vec3 body = forward(p.yBodyRot);
             if (travel.dot(body) < -.72 && !p.isSprinting() && pace < .25) travel = body;
             direction += Mth.clamp(Mth.wrapDegrees(heading(travel) - direction), -14f, 14f);
         }
-        boolean gliding = p.isFallFlying() || p.getAbilities().flying && !p.onGround();
-        boolean water = inWater(ground, p);
         // Diving and rising can outrun swimming even with no horizontal motion.
         double travelSpeed = water ? flow.length() : pace;
         fast = LilyGait.fast(travelSpeed, delta.lengthSqr(), gliding, water) ? fast + 1 : 0;
@@ -156,6 +178,7 @@ final class LilyBrain {
             head = (head + 1) & 63;
             count = Math.min(64, count + 1);
         }
+        return water;
     }
 
     private Vec3 destination(boolean ownerWet) {
@@ -166,6 +189,9 @@ final class LilyBrain {
         }
         refresh = age + (air || swimming || pace > .23 ? 1 : still > 6 ? 6 : 2);
         Vec3 center = previous.add(limit(flat(flow).scale(1.5), .48));
+        // Ease a corrected slot back over at most three ticks. The actual goal must
+        // still pass the usual separation, floor and clearance tests below.
+        if (strideOffset > 0 && !air && !swimming) center = center.add(flat(flow).normalize().scale(strideOffset));
         Vec3 facing = forward(direction), spare = null;
         double extra = air && chasing ? Mth.clamp(pace * .85, .3, 2.4) : 0;
         for (int i = preferUntil > age ? -1 : 0; i < SLOTS.length; i++) {
@@ -291,7 +317,8 @@ final class LilyBrain {
             if (++dry < 4) return place(f, parked, restMove(at), false);
             swimming = false;
         }
-        Vec3 support = ground.floor(parked, .02, air ? 1.35 : .06);
+        Vec3 support = parked.equals(at) ? ground.floorAtDryPoint(at, .02, air ? 1.35 : .06)
+                : ground.floor(parked, .02, air ? 1.35 : .06);
         if (support == null) {
             takeFlight();
         } else if (air) {
@@ -322,10 +349,9 @@ final class LilyBrain {
     boolean tick(ServerPlayer p, LilyFigure f) {
         Vec3 at = f.position();
         if (!valid(at) || !ground.loaded(at) || at.distanceToSqr(p.position()) > 52 * 52) return false;
-        observe(p);
+        boolean ownerWet = observe(p);
         if (landing > 0) landing--;
         boolean gliding = p.isFallFlying() || p.getAbilities().flying;
-        boolean ownerWet = inWater(ground, p);
         if (!gliding && !ownerWet && !swimming) {
             long dash = LilyConnections.airDashTick(p);
             if (dash != Long.MIN_VALUE && dash != followedDash
@@ -379,7 +405,7 @@ final class LilyBrain {
             } else wet = 0;
         } else if (!swimming) {
             if (deep) enterWater(false);
-            else if (ground.floor(at, .02, .04) == null) takeFlight();
+            else if (ground.floorAtDryPoint(at, .02, .04) == null) takeFlight();
         }
         Vec3 goal = destination(ownerWet);
         if (goal == null) {

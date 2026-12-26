@@ -119,8 +119,24 @@ final class LilyGround implements CollisionGetter {
     boolean deep(Vec3 feet) { return loaded(feet) && wetAt(feet, .70); }
     boolean submerged(Vec3 feet) { return loaded(feet) && wetAt(feet, 1.32); }
 
-    /** Drop a thin foot plate onto the actual shape, including the upper part of stairs. */
     Vec3 floor(Vec3 near, double up, double down) {
+        Vec3 landing = support(near, up, down);
+        return landing != null && standable(landing) ? landing : null;
+    }
+
+    /** The current position was already checked for clearance and depth in this tick.
+     * Still probe the floor every time, including when a supporting block is removed. */
+    Vec3 floorAtDryPoint(Vec3 near, double up, double down) {
+        Vec3 landing = support(near, up, down);
+        return landing != null && (landing.y == near.y || standable(landing)) ? landing : null;
+    }
+
+    boolean standable(Vec3 landing) {
+        return clear(landing) && !wetAt(landing, .70);
+    }
+
+    /** Foot plate only. Check standability before using the result as a destination. */
+    Vec3 support(Vec3 near, double up, double down) {
         if (!(up >= 0 && down >= 0 && up <= 8 && down <= 8) || !loaded(near)) return null;
         double y = near.y + up + EPS;
         double drop = up + down + 2 * EPS;
@@ -128,8 +144,7 @@ final class LilyGround implements CollisionGetter {
         double hit = Shapes.collide(Direction.Axis.Y, foot,
                 getBlockCollisions(null, foot.expandTowards(0, -drop, 0)), -drop);
         if (hit <= -drop) return null;
-        Vec3 landing = new Vec3(near.x, y + hit, near.z);
-        return clear(landing) && !wetAt(landing, .70) ? landing : null;
+        return new Vec3(near.x, y + hit, near.z);
     }
 
     Vec3 step(Vec3 from, Vec3 to) {
@@ -141,8 +156,13 @@ final class LilyGround implements CollisionGetter {
         if (distanceSq > .40 * .40 + EPS
                 && floor(from.add(dx * .5, 0, dz * .5), .60, .68) == null) return null;
         Vec3 levelPoint = new Vec3(to.x, from.y, to.z);
-        Vec3 p = floor(levelPoint, .60, .68);
+        Vec3 p = support(levelPoint, .60, .68);
         if (p == null) return null;
+        // On a level cardinal move the swept box already includes the complete body
+        // at the landing. Keep the separate clearance test for corners and risers.
+        if (p.y == from.y && (dx == 0 || dz == 0))
+            return sweep(from, p) && !wetAt(p, .70) ? p : null;
+        if (!standable(p)) return null;
         if (Math.abs(p.y - from.y) <= EPS) return sweep(from, levelPoint) ? p : null;
         Vec3 corner = p.y > from.y ? new Vec3(from.x, p.y, from.z) : levelPoint;
         return sweep(from, corner) && sweep(corner, p) ? p : null;

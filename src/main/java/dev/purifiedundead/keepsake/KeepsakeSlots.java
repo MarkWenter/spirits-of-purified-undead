@@ -44,9 +44,17 @@ public final class KeepsakeSlots {
 
     /** Return a detached stack. Script callers cannot edit the underlying container. */
     public static ItemStack get(ItemStack stack, int slot) {
-        if (!keepsake(stack) || slot < 0 || slot >= SIZE) return ItemStack.EMPTY;
-        ItemStack item = read(stack).get(slot);
-        return item.getCount() == 1 && accepts(slot, item) ? item : ItemStack.EMPTY;
+        if (slot < 0 || slot >= SIZE || (mask(stack) & (1 << slot)) == 0) return ItemStack.EMPTY;
+        // Forge takes ownership of the supplied tag and ForgeCaps. Detach before invoking
+        // any load hooks, and only construct the requested spirit for scripts and pets.
+        var entries = stack.getTag().getCompound(KEY).getList("Items", Tag.TAG_COMPOUND);
+        for (int i = 0; i < entries.size(); i++) {
+            var entry = entries.getCompound(i);
+            if (entry.getByte("Slot") != slot) continue;
+            ItemStack item = ItemStack.of(entry.copy());
+            return item.getCount() == 1 && accepts(slot, item) ? item : ItemStack.EMPTY;
+        }
+        return ItemStack.EMPTY;
     }
 
     private static final String KEY = "KeepsakeSpirits";
@@ -84,7 +92,7 @@ public final class KeepsakeSlots {
     static NonNullList<ItemStack> read(ItemStack stack) {
         var items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         if (valid(stack) && stack.hasTag()) {
-            ContainerHelper.loadAllItems(stack.getTag().getCompound(KEY), items);
+            ContainerHelper.loadAllItems(stack.getTag().getCompound(KEY).copy(), items);
         }
         return items;
     }

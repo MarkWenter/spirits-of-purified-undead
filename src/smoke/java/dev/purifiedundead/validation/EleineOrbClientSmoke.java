@@ -79,6 +79,10 @@ public final class EleineOrbClientSmoke {
                 && mc.level.getEntity(eleineId) instanceof EleineMagicOrbEntity eleine
                 && mc.level.getEntity(ravenId) instanceof EleineMagicOrbEntity raven
                 && eleine.usesEleineEffect() && !raven.usesEleineEffect()) {
+            replay(eleine, false);
+            replay(eleine, true);
+            follow(.28, true);
+            follow(4.5, false);
             synced = true;
             System.out.println("ELEINE_ORBS_TRACKING_OK");
         }
@@ -94,6 +98,73 @@ public final class EleineOrbClientSmoke {
             mc.level.setRainLevel(0);
             mc.level.setThunderLevel(0);
         }
+    }
+
+    // Replay a regular stream and a one-tick phase change. Compare the old raw render
+    // origin with the current one, using exactly the same tracking packets and physics.
+    private static void replay(EleineMagicOrbEntity tracked, boolean jitter) {
+        var orb = ModEntities.ELEINE_MAGIC_ORB.get().create(tracked.level());
+        orb.getEntityData().assignValues(tracked.getEntityData().getNonDefaultValues());
+        orb.setPos(-9, 235, 0);
+        orb.setDeltaMovement(.55, 0, 0);
+        double worstRaw = 0, worstDisplay = 0, gap = 0;
+        double rawPrevious = -9, visualPrevious = -9;
+        for (int tick = 0; tick < 32; tick++) {
+            int delay = jitter && tick % 8 >= 5 ? 1 : 0;
+            double x = -9 + (tick - delay) * .55;
+            orb.lerpTo(x, 235, 0, 0, 0, 3, false);
+            orb.setOldPosAndRot();
+            orb.tick();
+            if (Math.abs(orb.getDeltaMovement().x - .55) > .00001 || Math.abs(orb.getX() - x - .55) > .00001)
+                throw new AssertionError("Straight shot accelerated or moved by the renderer");
+            for (int sample = 1; sample <= 4; sample++) {
+                float alpha = sample / 4f;
+                double raw = x + alpha * .55;
+                double shown = orb.effectPosition(alpha).x;
+                worstRaw = Math.max(worstRaw, Math.abs(raw - rawPrevious - .55 / 4));
+                worstDisplay = Math.max(worstDisplay, Math.abs(shown - visualPrevious - .55 / 4));
+                rawPrevious = raw;
+                visualPrevious = shown;
+                gap = Math.max(gap, Math.abs(shown - raw));
+            }
+            if (orb.effectPosition(1).distanceTo(orb.position()) > .275001)
+                throw new AssertionError("Excess visual lag");
+        }
+        if (worstDisplay > (jitter ? .08 : .00001) || (jitter && worstRaw < .54))
+            throw new AssertionError("Motion discontinuity " + worstDisplay);
+        orb.lerpTo(-9, 235, 0, 0, 0, 3, true);
+        orb.setOldPosAndRot();
+        orb.tick();
+        if (orb.trailPositions().size() != 1 || Math.abs(orb.effectPosition(0).x + 9) > .00001)
+            throw new AssertionError("Old trail connected through teleport");
+        System.out.println("ELEINE_ORBS_REPLAY_OK jitter=" + jitter + " worstRaw=" + worstRaw
+                + " worstDisplay=" + worstDisplay + " maxOffset=" + gap);
+    }
+
+    private static void follow(double speed, boolean batched) {
+        var figure = dev.purifiedundead.lilyupdate.LilyUpdateContent.FIGURE.get()
+                .create(Minecraft.getInstance().level);
+        figure.setPos(0, 235, 0);
+        double worst = 0;
+        int sent = 0;
+        for (int t = 1; t <= 40; t++) {
+            double last = figure.getX();
+            // Miss one delivery, then receive both targets before the next tick.
+            if (!batched || t < 16 || t % 5 != 1) {
+                while (sent < t) {
+                    figure.lerpTo(++sent * speed, 235, 0, 0, 0, 3, false);
+                }
+            }
+            figure.setOldPosAndRot();
+            figure.tick();
+            figure.finishClientTick();
+            if (t > 12) worst = Math.max(worst, Math.abs(figure.getX() - last - speed));
+        }
+        figure.tick();
+        if (worst > .001 || Math.abs(figure.getX() - speed * 40) > .001)
+            throw new AssertionError("Follow step error=" + worst + " speed=" + speed);
+        System.out.println("ELEINE_ORBS_LILY_OK speed=" + speed + " batched=" + batched
+                + " worstStepError=" + worst);
     }
 
     private static void backdrop(ServerLevel level, boolean show) {
@@ -157,7 +228,7 @@ public final class EleineOrbClientSmoke {
         if (!texture.getPath().endsWith(file) || mc.getResourceManager().getResource(texture).isEmpty())
             throw new AssertionError("Wrong or missing orb texture " + texture);
         mc.getEntityRenderDispatcher().render(orb, relative.x, relative.y, relative.z, 0,
-                0, event.getPoseStack(), mc.renderBuffers().bufferSource(), LightTexture.FULL_BRIGHT);
+                1, event.getPoseStack(), mc.renderBuffers().bufferSource(), LightTexture.FULL_BRIGHT);
     }
 
     @SubscribeEvent

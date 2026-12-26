@@ -27,13 +27,17 @@ final class EleineOrbEffect {
 
     static void draw(EleineMagicOrbEntity orb, float partial, PoseStack poses,
                      MultiBufferSource buffers, Camera camera, Quaternionf rotation) {
-        Vec3 origin = new Vec3(orb.xOld, orb.yOld, orb.zOld).lerp(orb.position(), partial);
+        Vec3 origin = orb.effectPosition(partial);
         Vec3 eye = camera.getPosition().subtract(origin);
         // The projectile spawns just in front of the caster's eyes.
         float visibility = fade((float) eye.length());
         if (visibility <= 0) return;
         poses.pushPose();
         try {
+            // The dispatcher already translated to the raw packet-interpolated position.
+            poses.translate(origin.x - Mth.lerp(partial, orb.xOld, orb.getX()),
+                    origin.y - Mth.lerp(partial, orb.yOld, orb.getY()),
+                    origin.z - Mth.lerp(partial, orb.zOld, orb.getZ()));
             // 1.20's camera has +X to the left. Match the atlas and 1.21's screen-right basis.
             Quaternionf basis = new Quaternionf(rotation).rotateY(Mth.PI);
             poses.mulPose(basis);
@@ -46,11 +50,12 @@ final class EleineOrbEffect {
 
             // The flame's long tongue points back along the projected flight direction.
             Vector3f back = orb.getDeltaMovement().toVector3f().negate().rotate(inverse);
-            float angle = back.x * back.x + back.y * back.y < .001F
-                    ? 0 : (float) Math.atan2(back.y, back.x);
+            float projected = Mth.sqrt(back.x * back.x + back.y * back.y);
             int frame = (int) (age * 1.5F) % 12;
             float radius = .46F * (.6F + .4F * visibility);
-            sprite(out, matrix, 0, 0, 0, radius * Mth.cos(angle), radius * Mth.sin(angle),
+            float dx = projected < .032F ? radius : radius * back.x / projected;
+            float dy = projected < .032F ? 0 : radius * back.y / projected;
+            sprite(out, matrix, 0, 0, 0, dx, dy,
                     (frame % 4) * TILE, (frame / 4) * TILE, visibility);
         } finally {
             poses.popPose();

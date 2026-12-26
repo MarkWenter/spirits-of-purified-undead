@@ -337,6 +337,13 @@ public final class BlightedMobSmoke {
             for (Entity e : fixtures)
                 if (e instanceof BlightedVariant) {
                     var m = (Mob) e;
+                    if (m instanceof dev.purifiedundead.entity.BlightedWarden warden) {
+                        // Wardens inherit vanilla AI without a daylight ignition branch.
+                        // Check the live tick instead of requiring an unused override.
+                        warden.aiStep();
+                        check(!warden.isOnFire(), "warden tick must not ignite");
+                        continue;
+                    }
                     Class<?> owner = m.getClass();
                     var sun = owner.getDeclaredMethod("isSunBurnTick");
                     sun.setAccessible(true);

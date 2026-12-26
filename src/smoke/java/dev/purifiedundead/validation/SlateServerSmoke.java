@@ -105,6 +105,13 @@ public final class SlateServerSmoke {
                             && be.getItem(3).getCount() == 64,
                     "one retained warrior templates 64 products");
             for (var configured : FoundryRecipes.defaults()) {
+                boolean keepsake = configured.output().equals("purified_undead:lost_keepsake");
+                if (keepsake) {
+                    check(configured.result().getMaxStackSize() == 1
+                                    && configured.ticks() == 400 && configured.consumeTop(),
+                            "single keepsake and full casting time");
+                }
+                int batch = keepsake ? 1 : 2;
                 be.clearContent();
                 be.process();
                 be.setItem(
@@ -113,20 +120,20 @@ public final class SlateServerSmoke {
                                 net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                                         net.minecraft.resources.ResourceLocation.parse(
                                                 configured.top())),
-                                configured.topCount() * (configured.consumeTop() ? 2 : 1)));
+                                configured.topCount() * (configured.consumeTop() ? batch : 1)));
                 be.setItem(
                         3,
                         new ItemStack(
                                 net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                                         net.minecraft.resources.ResourceLocation.parse(
                                                 configured.bottom())),
-                                configured.bottomCount() * 2));
-                be.setItem(1, new ItemStack(ModItems.BLIGHTED_SPIRIT.get(), 2));
-                be.setItem(2, new ItemStack(ModItems.PURE_CRYSTAL.get(), 2));
+                                configured.bottomCount() * batch));
+                be.setItem(1, new ItemStack(ModItems.BLIGHTED_SPIRIT.get(), batch));
+                be.setItem(2, new ItemStack(ModItems.PURE_CRYSTAL.get(), batch));
                 for (int n = 0; n < 400; n++) be.process();
                 check(
                         be.getItem(3).is(configured.result().getItem())
-                                && be.getItem(3).getCount() == configured.outputCount() * 2
+                                && be.getItem(3).getCount() == configured.outputCount() * batch
                                 && be.getItem(1).isEmpty()
                                 && be.getItem(2).isEmpty()
                                 && (configured.consumeTop()

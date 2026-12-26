@@ -136,7 +136,11 @@ public final class LilyFigure extends Entity implements GeoEntity {
     @Override public boolean canChangeDimensions() { return false; }
 
     @Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
-        if (!level().isClientSide() || distanceToSqr(x,y,z) > 64) {
+        // The two-step presentation trails the server by one tick during continuous motion.
+        // Compare large corrections with the last packet too, so a fast chase cannot
+        // repeatedly cross the snap threshold just because the display is still catching up.
+        if (!level().isClientSide() || (distanceToSqr(x,y,z) > 64
+                && (lerpSteps == 0 || destination.distanceToSqr(x,y,z) > 64))) {
             lerpSteps = 0;
             super.lerpTo(x,y,z,yaw,pitch,steps, teleport);
             return;

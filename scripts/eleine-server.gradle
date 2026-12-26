@@ -7,7 +7,7 @@ allprojects { afterEvaluate { p ->
     def dir = p.file("build/eleine-smoke/run-" + System.nanoTime())
     if (forge) p.minecraft.runs.server { workingDirectory dir }
     else p.neoForge.runs.server { gameDirectory = dir }
-    p.sourceSets.smoke.java.include("**/EleineOrbSmoke.java", "**/RavenFacingSmoke.java")
+    p.sourceSets.smoke.java.include("**/EleineOrbSmoke.java", "**/RavenFacingSmoke.java", "**/KeepsakeStorageSmoke.java")
     p.sourceSets.smoke.resources.setSrcDirs([])
     p.tasks.withType(JavaExec).configureEach {
         if (name == "runServer") {

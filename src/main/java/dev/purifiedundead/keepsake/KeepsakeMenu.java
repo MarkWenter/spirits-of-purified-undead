@@ -29,6 +29,7 @@ public final class KeepsakeMenu extends AbstractContainerMenu {
     private final Inventory inventory;
     private final ItemStack relic;
     private final int locked;
+    private final boolean loadedAll;
     private final SimpleContainer spirits = new SimpleContainer(SIZE);
 
     public static void open(ServerPlayer player, InteractionHand hand) {
@@ -44,7 +45,16 @@ public final class KeepsakeMenu extends AbstractContainerMenu {
         this.inventory = inventory;
         locked = offHand ? Inventory.SLOT_OFFHAND : inventory.selected;
         relic = inventory.getItem(locked);
+        int expected = KeepsakeSlots.mask(relic);
         var loaded = KeepsakeSlots.read(relic);
+        // A failed load hook can return EMPTY. Never overwrite an unreadable spirit
+        // with an apparently vacant slot when the player edits another entry.
+        int decoded = 0;
+        for (int i = 0; i < SIZE; i++) {
+            ItemStack item = loaded.get(i);
+            if (item.getCount() == 1 && KeepsakeSlots.accepts(i, item)) decoded |= 1 << i;
+        }
+        loadedAll = decoded == expected;
         for (int i = 0; i < SIZE; i++) {
             final int index = i;
             spirits.setItem(i, loaded.get(i));
@@ -79,7 +89,7 @@ public final class KeepsakeMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return player == inventory.player && player.isAlive() && !player.isSpectator()
+        return loadedAll && player == inventory.player && player.isAlive() && !player.isSpectator()
                 && (locked == Inventory.SLOT_OFFHAND || inventory.selected == locked)
                 && inventory.getItem(locked) == relic && KeepsakeSlots.valid(relic);
     }

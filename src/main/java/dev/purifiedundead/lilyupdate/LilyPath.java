@@ -62,7 +62,9 @@ final class LilyPath {
         long start = System.nanoTime();
         long slice = Math.min(Math.min(allowanceNanos, SLICE_NS), TOTAL_NS - used);
         // Retain both the open set and the current neighbour index when a slice ends.
-        for (int work = 0; work < 32 && System.nanoTime() - start < slice; work++) {
+        // Complete small detours without imposing extra idle ticks on a fast server.
+        // Both the per-follower slice and the shared server budget still apply.
+        for (int work = 0; work < 64 && System.nanoTime() - start < slice; work++) {
             if (active < 0) {
                 if (size == 0) {
                     status = Status.FAILED;
@@ -111,7 +113,7 @@ final class LilyPath {
         int x = Mth.floor(p.x) + dx, z = Mth.floor(p.z) + dz;
         if (Math.abs(x - x0) > RADIUS || Math.abs(z - z0) > RADIUS) return;
         // Cardinal edges prevent diagonal corner cutting. A cell can have several floors.
-        Vec3 end = ground.floor(new Vec3(x + .5, p.y, z + .5), 1.22, .68);
+        Vec3 end = ground.support(new Vec3(x + .5, p.y, z + .5), 1.22, .68);
         if (end == null || Math.abs(Mth.floor(end.y) - y0) > VERTICAL) return;
         double dy = end.y - p.y;
         boolean jump = dy > .60001;
@@ -119,6 +121,8 @@ final class LilyPath {
                 + Math.abs(dy) * .25 + (jump ? 1.5 : 0);
         int prior = w.cell[key(end)] - 1;
         if (prior >= 0 && (w.rank[prior] < 0 || g >= w.distance[prior])) return;
+        // Only a candidate that can improve the route needs a full body collision test.
+        if (!ground.standable(end)) return;
         if (jump) {
             // Reserve headroom throughout the single jump. Actual motion rechecks each tick.
             Vec3 up = p.add(0, 1.22, 0), across = new Vec3(end.x, up.y, end.z);

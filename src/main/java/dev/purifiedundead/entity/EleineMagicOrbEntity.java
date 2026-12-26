@@ -40,6 +40,17 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
     private final java.util.List<Vec3> trail = new java.util.ArrayList<>();
     private final java.util.List<Vec3> trailView = java.util.Collections.unmodifiableList(trail);
 
+    // Presentation only. Vanilla moves the projectile immediately when a tracking packet
+    // arrives, sometimes halfway through drawing the current tick.
+    private Vec3 visualEnd;
+
+    public Vec3 effectPosition(float partial) {
+        if (visualEnd == null || trail.isEmpty()) {
+            return new Vec3(xOld, yOld, zOld).lerp(position(), partial);
+        }
+        return trail.get(0).lerp(visualEnd, partial);
+    }
+
     public java.util.List<Vec3> trailPositions() {
         return trailView;
     }
@@ -95,10 +106,17 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
 
     @Override
     public void tick() {
+        Vec3 start = null;
         if (level().isClientSide()) {
-            trail.add(0, position());
+            boolean eleine = usesEleineEffect();
+            if (eleine) start = position();
+            if (!eleine || (visualEnd != null && visualEnd.distanceToSqr(position()) > 1.5 * 1.5)) {
+                if (visualEnd != null) trail.clear();
+                visualEnd = null;
+            }
+            trail.add(0, visualEnd == null ? position() : visualEnd);
             if (trail.size() > 10) trail.remove(trail.size() - 1);
-            if (!usesEleineEffect()) {
+            if (!eleine) {
                 level().addParticle(EMBER, getX(), getY(), getZ(), 0, 0, 0);
             }
         }
@@ -122,6 +140,18 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
             }
         }
         super.tick();
+        if (start != null) {
+            // Keep the actual flight step. Spread only a tracking correction across frames,
+            // with at most half a tick of visual separation. Never change hit detection.
+            double error = visualEnd == null ? 0 : visualEnd.distanceToSqr(start);
+            if (error < 1.0E-7) {
+                visualEnd = position();
+            } else {
+                double keep = Math.min(.65, (SPEED * .5) / Math.sqrt(error));
+                visualEnd = position().add((visualEnd.x - start.x) * keep,
+                        (visualEnd.y - start.y) * keep, (visualEnd.z - start.z) * keep);
+            }
+        }
     }
 
     @Override
