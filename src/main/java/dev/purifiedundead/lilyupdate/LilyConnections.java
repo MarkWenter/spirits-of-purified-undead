@@ -15,10 +15,18 @@ final class LilyConnections {
 
     static void install() {
         Keepsake.bind(new Keepsake.Companion() {
-            @Override public Vec3 position(ServerPlayer player) {
+            private LilyFigure present(ServerPlayer player) {
                 LilyFigure actor = LilyFollow.figure(player);
                 return actor != null && !actor.isRemoved() && actor.level() == player.level()
-                        && actor.ownerId() == player.getId() && !actor.move().warp() ? actor.position() : null;
+                        && actor.ownerId() == player.getId() && !actor.move().warp() ? actor : null;
+            }
+            @Override public Vec3 position(ServerPlayer player) {
+                LilyFigure actor = present(player);
+                return actor == null ? null : actor.position();
+            }
+            @Override public float heading(ServerPlayer player) {
+                LilyFigure actor = present(player);
+                return actor == null ? player.getYRot() : actor.getYRot();
             }
             @Override public void pray(ServerPlayer player) {
                 LilyFigure actor = LilyFollow.figure(player);

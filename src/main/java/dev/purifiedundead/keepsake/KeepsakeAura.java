@@ -94,7 +94,8 @@ public final class KeepsakeAura {
     private void update(Vec3 origin, int mask) {
         this.mask = mask;
         center = origin.add(0, .76, 0);
-        pets.follow(owner, origin, (mask & BIRD) != 0, (mask & HOUND) != 0, bell);
+        boolean bird = (mask & BIRD) != 0;
+        pets.follow(owner, origin, bird ? Keepsake.heading(owner) : owner.getYRot(), bird, (mask & HOUND) != 0, bell);
         int radius = KeepsakeConfig.auraRadius();
         int phase = Math.floorMod(owner.tickCount + owner.getId(), 20);
         if ((mask & CHIEF) != 0) grow(origin, radius, phase);

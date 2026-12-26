@@ -13,6 +13,10 @@ public final class SpiritRetinue {
     private long retryRaven, retryHound;
 
     public void follow(ServerPlayer player, Vec3 center, boolean bird, boolean dog, Supplier<ItemStack> bell) {
+        follow(player, center, player.getYRot(), bird, dog, bell);
+    }
+
+    public void follow(ServerPlayer player, Vec3 center, float yaw, boolean bird, boolean dog, Supplier<ItemStack> bell) {
         var level = player.serverLevel();
         long now = level.getGameTime();
         if (raven != null && (!bird || !raven.isAlive() || raven.level() != level)) {
@@ -24,13 +28,13 @@ public final class SpiritRetinue {
             hound = null;
         }
         if (raven != null) {
-            raven.centerOn(center);
+            raven.centerOn(center, yaw);
             if (raven.distanceToSqr(center) > 16 * 16) raven.anchor(player);
         } else if (bird && now >= retryRaven) {
             retryRaven = now + 20;
             MerchantRaven next = SpiritWeapons.RAVEN.get().create(level);
             if (next != null) {
-                next.centerOn(center);
+                next.centerOn(center, yaw);
                 next.bind(player, bell.get());
                 if (level.addFreshEntity(next) && next.isAlive()) raven = next;
             }

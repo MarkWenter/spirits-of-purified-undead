@@ -1,0 +1,38 @@
+// Opt in with runServer -I <path>/scripts/eleine-server.gradle.
+// Never point the fixture at the normal server. Use brand-new data and the
+// existing development server's EULA only when it has already been accepted.
+allprojects { afterEvaluate { p ->
+    boolean forge = p.plugins.hasPlugin("net.minecraftforge.gradle")
+    if (!forge && !p.plugins.hasPlugin("net.neoforged.moddev")) return
+    def dir = p.file("build/eleine-smoke/run-" + System.nanoTime())
+    if (forge) p.minecraft.runs.server { workingDirectory dir }
+    else p.neoForge.runs.server { gameDirectory = dir }
+    p.sourceSets.smoke.java.include("**/EleineOrbSmoke.java", "**/RavenFacingSmoke.java")
+    p.sourceSets.smoke.resources.setSrcDirs([])
+    p.tasks.withType(JavaExec).configureEach {
+        if (name == "runServer") {
+            systemProperty "purified_undead.eleineServer", "true"
+            systemProperty "purified_undead.eleineDirectory", dir.absolutePath
+            doFirst {
+                def eula = p.file(forge ? "run/server/eula.txt" : "run/eula.txt")
+                if (!eula.isFile() || !eula.readLines().any { it.trim() == "eula=true" })
+                    throw new GradleException("Missing development server EULA acceptance")
+                if (new File(dir, "world").exists())
+                    throw new GradleException("Requires a fresh development world")
+                dir.mkdirs()
+                new File(dir, "eula.txt").bytes = eula.bytes
+                new File(dir, "server.properties").text = """server-ip=127.0.0.1
+server-port=0
+level-type=minecraft:flat
+generator-settings={"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}]}
+level-seed=4517
+difficulty=normal
+view-distance=4
+simulation-distance=4
+enable-query=false
+"""
+                println("Eleine development server " + dir)
+            }
+        }
+    }
+} }

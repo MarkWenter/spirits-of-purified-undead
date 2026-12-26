@@ -3,19 +3,18 @@ package dev.purifiedundead.entity;
 import dev.purifiedundead.combat.ModDamageTypes;
 import dev.purifiedundead.blightedarmaments.SpiritCombat;
 import dev.purifiedundead.blightedarmaments.SpiritConfig;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
-import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.EntityHitResult;
@@ -26,6 +25,12 @@ import java.util.UUID;
 
 /** Visible, finite-life magic orb with mild steering and normal wall collision. */
 public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
+    // Cosmetic only. Both casters have a player owner and the bell stays on the server.
+    private static final EntityDataAccessor<Boolean> ELEINE_EFFECT =
+            SynchedEntityData.defineId(EleineMagicOrbEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final ParticleOptions WISP =
+            new net.minecraft.core.particles.DustParticleOptions(
+                    new org.joml.Vector3f(0.72F, 0.16F, 0.97F), 0.48F);
     private static final ParticleOptions EMBER =
             new net.minecraft.core.particles.DustParticleOptions(
                     new org.joml.Vector3f(0.65F, 0.025F, 0.04F), 0.65F);
@@ -48,7 +53,8 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
     private ItemStack ravenBell = ItemStack.EMPTY;
 
     public void configureRaven(Player owner, LivingEntity target, Vec3 origin, ItemStack bell) {
-        configure(owner, target, SpiritConfig.RAVEN_DAMAGE);
+        entityData.set(ELEINE_EFFECT, false);
+        configureFlight(owner, target, SpiritConfig.RAVEN_DAMAGE);
         ravenBell = bell;
         setPos(origin);
         setDeltaMovement(target.getEyePosition().subtract(origin).normalize().scale(SpiritConfig.RAVEN_SPEED));
@@ -58,7 +64,23 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
         super(type, level);
     }
 
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(ELEINE_EFFECT, false);
+    }
+
+    public boolean usesEleineEffect() {
+        return entityData.get(ELEINE_EFFECT);
+    }
+
     public void configure(Player owner, LivingEntity target, float damage) {
+        entityData.set(ELEINE_EFFECT, true);
+        ravenBell = ItemStack.EMPTY;
+        configureFlight(owner, target, damage);
+    }
+
+    private void configureFlight(Player owner, LivingEntity target, float damage) {
         setOwner(owner);
         targetId = target.getUUID();
         this.damage = damage;
@@ -76,7 +98,9 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
         if (level().isClientSide()) {
             trail.add(0, position());
             if (trail.size() > 10) trail.remove(trail.size() - 1);
-            level().addParticle(EMBER, getX(), getY(), getZ(), 0, 0, 0);
+            if (!usesEleineEffect()) {
+                level().addParticle(EMBER, getX(), getY(), getZ(), 0, 0, 0);
+            }
         }
         if (!level().isClientSide()) {
             if (tickCount >= LIFE_TICKS) {
@@ -153,7 +177,7 @@ public final class EleineMagicOrbEntity extends AbstractHurtingProjectile {
 
     @Override
     protected ParticleOptions getTrailParticle() {
-        return SOOT;
+        return usesEleineEffect() ? WISP : SOOT;
     }
 
     @Override

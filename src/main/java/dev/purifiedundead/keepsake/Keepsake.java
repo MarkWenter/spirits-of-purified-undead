@@ -23,10 +23,11 @@ import top.theillusivec4.curios.api.CuriosApi;
 
 import static dev.purifiedundead.keepsake.KeepsakeConfig.*;
 
-/** The relic owns gameplay. A companion adapter supplies only a world position and a prayer cue. */
+/** The relic owns gameplay. The companion adapter exposes only world position, facing and a prayer cue. */
 public final class Keepsake {
     public interface Companion {
         Vec3 position(ServerPlayer player);
+        default float heading(ServerPlayer player) { return player.getYRot(); }
         void pray(ServerPlayer player);
     }
 
@@ -41,6 +42,10 @@ public final class Keepsake {
 
     public static Vec3 position(ServerPlayer p) {
         return companion == null ? null : companion.position(p);
+    }
+
+    static float heading(ServerPlayer player) {
+        return companion == null ? player.getYRot() : companion.heading(player);
     }
 
     /** Return the first functional slot. Duplicate relics never multiply passives or charges. */
