@@ -42,6 +42,7 @@ public final class BlightedMobSmoke {
         var fixtures = new java.util.ArrayList<Entity>();
         try {
             EntityType<?>[] nativeTypes = {
+                EntityType.WARDEN,
                 EntityType.SPIDER,
                 EntityType.ZOMBIE,
                 EntityType.SKELETON,

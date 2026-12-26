@@ -1,5 +1,7 @@
 package dev.purifiedundead.blightedrain.mob;
 
+import dev.purifiedundead.content.ModEntities;
+import dev.purifiedundead.entity.BlightedWarden;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -7,6 +9,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 /** Shared transaction for environmental and item conversions. Exact vanilla sources only. */
 public final class BlightedMobConversions {
     public static EntityType<?> nativeType(EntityType<?> type) {
+        if (type == ModEntities.BLIGHTED_WARDEN.get()) return EntityType.WARDEN;
         if (type == BlightedMobContent.SPIDER.get()) return EntityType.SPIDER;
         if (type == BlightedMobContent.ZOMBIE.get() || type == BlightedMobContent.ROYAL_KNIGHT.get()) return EntityType.ZOMBIE;
         if (type == BlightedMobContent.SKELETON.get()) return EntityType.SKELETON;
@@ -38,6 +41,7 @@ public final class BlightedMobConversions {
 
     private static EntityType<? extends Mob> target(Mob mob) {
         var type = mob.getType();
+        if (type == EntityType.WARDEN) return ModEntities.BLIGHTED_WARDEN.get();
         if (type == EntityType.SPIDER) return BlightedMobContent.SPIDER.get();
         if (type == EntityType.ZOMBIE) return BlightedMobContent.ZOMBIE.get();
         if (type == EntityType.SKELETON) return BlightedMobContent.SKELETON.get();
@@ -122,6 +126,16 @@ public final class BlightedMobConversions {
         data.putInt("BlightedTraitsVersion", 1);
         data.putInt("BlightedSpiderTraits", 1);
         next.load(data);
+        if (next instanceof BlightedWarden warden) {
+            // Source attributes overwrite the new defaults. The Warden's transient
+            // attack memory, conversely, is not part of the saved brain.
+            var range = warden.getAttribute(Attributes.FOLLOW_RANGE);
+            if (range.getBaseValue() < BlightedWarden.FOLLOW_RANGE)
+                range.setBaseValue(BlightedWarden.FOLLOW_RANGE);
+            var target = original.getTarget();
+            if (target != null && target.isAlive() && warden.canTargetEntity(target))
+                warden.setAttackTarget(target);
+        }
         if (next instanceof RoyalKnightZombie) {
             next.getAttribute(Attributes.MAX_HEALTH).setBaseValue(dev.purifiedundead.blightedarmaments.RoyalKnightSettings.HEALTH);
             next.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(dev.purifiedundead.blightedarmaments.RoyalKnightSettings.DAMAGE);

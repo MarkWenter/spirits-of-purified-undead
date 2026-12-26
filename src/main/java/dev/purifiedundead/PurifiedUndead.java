@@ -217,6 +217,13 @@ public final class PurifiedUndead {
 
     private void createAttributes(final EntityAttributeCreationEvent event) {
         event.put(
+                ModEntities.BLIGHTED_WARDEN.get(),
+                net.minecraft.world.entity.monster.warden.Warden.createAttributes()
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 1000)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE,
+                                dev.purifiedundead.entity.BlightedWarden.FOLLOW_RANGE)
+                        .build());
+        event.put(
                 ModEntities.BLIGHTED_GOLEM.get(),
                 IronGolem.createAttributes()
                         .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 200)
