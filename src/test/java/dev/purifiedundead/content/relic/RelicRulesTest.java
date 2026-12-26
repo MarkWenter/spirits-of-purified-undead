@@ -5,6 +5,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RelicRulesTest {
     @Test
+    void tiredHeartOnlyMultipliesWetHitsAndRespectsRelicScaling() {
+        assertEquals(.45, RelicRules.tiredHeartDamageBonus(), 1e-8);
+        assertEquals(1, RelicRules.tiredHeartMultiplier(0, true, 1));
+        assertEquals(1, RelicRules.tiredHeartMultiplier(1, false, 1));
+        assertEquals(1, RelicRules.tiredHeartMultiplier(1, true, 0));
+        assertEquals(1, RelicRules.tiredHeartMultiplier(1, true, Double.NaN));
+        assertEquals(1.45, RelicRules.tiredHeartMultiplier(1, true, 1), 1e-8);
+        assertEquals(1.90, RelicRules.tiredHeartMultiplier(2, true, 1), 1e-8);
+        assertEquals(1.225, RelicRules.tiredHeartMultiplier(1, true, 0.5), 1e-8);
+    }
+
+    @Test
     void smallExperienceOrbsKeepTheirFractionalBonus() {
         double remainder = 0;
         int total = 0;

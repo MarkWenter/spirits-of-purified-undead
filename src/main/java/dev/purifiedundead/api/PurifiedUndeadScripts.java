@@ -8,6 +8,9 @@ import dev.purifiedundead.keepsake.Keepsake;
 import dev.purifiedundead.keepsake.KeepsakeConfig;
 import dev.purifiedundead.keepsake.KeepsakeSlots;
 import dev.purifiedundead.content.ModItems;
+import dev.purifiedundead.content.item.AncientContractItem;
+import dev.purifiedundead.content.relic.RelicEvents;
+import dev.purifiedundead.content.relic.RelicRules;
 import dev.purifiedundead.content.item.PurificationEyeItem;
 import dev.purifiedundead.foundry.FoundryRecipes;
 import dev.purifiedundead.progress.ContractProgressService;
@@ -27,6 +30,40 @@ import top.theillusivec4.curios.api.CuriosApi;
  */
 public final class PurifiedUndeadScripts {
     private PurifiedUndeadScripts() {}
+
+    public static boolean isTiredHeart(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.is(ModItems.TIRED_HEART.get());
+    }
+
+    /** Physical slot occupancy, independent of weather and the relic master switch. */
+    public static boolean tiredHeartEquipped(ServerPlayer player) {
+        if (player == null) return false;
+        requireServerThread(player.serverLevel());
+        return CuriosApi.getCuriosInventory(player).map(inventory -> {
+            var relics = inventory.getCurios().get(AncientContractItem.WHITE_WITCH_RELIC_SLOT_ID);
+            if (relics == null) return false;
+            var stacks = relics.getStacks();
+            for (int i = 0; i < stacks.getSlots(); i++)
+                if (isTiredHeart(stacks.getStackInSlot(i))) return true;
+            return false;
+        }).orElse(false);
+    }
+
+    /** Per-copy bonus as a fraction, before global scaling. */
+    public static double tiredHeartDamageBonus() {
+        return RelicRules.tiredHeartDamageBonus();
+    }
+
+    /** The complete Tired Heart factor the next player-attributed hit would receive. */
+    public static double tiredHeartDamageMultiplier(ServerPlayer player) {
+        if (player == null) return 1;
+        requireServerThread(player.serverLevel());
+        return RelicEvents.tiredHeartMultiplier(player);
+    }
+
+    public static boolean tiredHeartActive(ServerPlayer player) {
+        return tiredHeartDamageMultiplier(player) > 1;
+    }
 
     public static boolean lostKeepsakeActive(ServerPlayer player) {
         if (player == null) return false;
@@ -87,6 +124,24 @@ public final class PurifiedUndeadScripts {
     public static boolean keepsakeFullBlight() { return KeepsakeConfig.fullBlight(); }
     public static int lilyPrayerCapacity() { return KeepsakeConfig.prayerCapacity(); }
     public static int lilyPrayerInterval() { return KeepsakeConfig.prayerInterval(); }
+
+    public static boolean isUngiftedPainting(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.is(ModItems.UNGIFTED_PAINTING.get());
+    }
+
+    public static boolean ungiftedPaintingEnabled() {
+        return PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.eleineAcquisitionEnabled);
+    }
+
+    public static int ungiftedPaintingKillsRequired() {
+        return PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.eleineDrownedKillsRequired);
+    }
+
+    public static int ungiftedPaintingKills(ServerPlayer player) {
+        if (player == null) return 0;
+        requireServerThread(player.serverLevel());
+        return dev.purifiedundead.progress.ProgressManagement.snapshot(player).eleineDrownedKills();
+    }
 
     public static boolean isPurificationEye(ItemStack stack) {
         return stack != null && !stack.isEmpty() && stack.is(ModItems.EYE_OF_PURIFICATION.get());

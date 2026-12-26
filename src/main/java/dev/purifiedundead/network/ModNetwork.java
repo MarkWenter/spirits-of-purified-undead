@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "18";
+    private static final String PROTOCOL = "19";
     public static final SimpleChannel CHANNEL =
             NetworkRegistry.ChannelBuilder.named(
                             ResourceLocation.fromNamespaceAndPath(PurifiedUndead.MOD_ID, "main"))
@@ -19,6 +19,11 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     public static void register() {
+        CHANNEL.messageBuilder(AccessoryTooltipPacket.class, 7, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(AccessoryTooltipPacket::encode)
+                .decoder(AccessoryTooltipPacket::decode)
+                .consumerMainThread(AccessoryTooltipPacket::handle)
+                .add();
         CHANNEL.messageBuilder(AbilitySettingsPacket.class, 6, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(AbilitySettingsPacket::encode)
                 .decoder(AbilitySettingsPacket::decode)

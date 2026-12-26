@@ -1,6 +1,7 @@
 package dev.purifiedundead.content.item;
 
 import dev.purifiedundead.content.ModItems;
+import dev.purifiedundead.config.AccessoryTooltips;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -61,7 +62,7 @@ public final class FerinWarriorItem extends Item implements ICurioItem {
                 Component.translatable("item.purified_undead.ferin_warrior.summary")
                         .withStyle(ChatFormatting.DARK_PURPLE));
         lines.add(
-                Component.translatable("item.purified_undead.ferin_warrior.effects")
+                AccessoryTooltips.description("ferin_warrior.effects")
                         .withStyle(ChatFormatting.GRAY));
     }
 }

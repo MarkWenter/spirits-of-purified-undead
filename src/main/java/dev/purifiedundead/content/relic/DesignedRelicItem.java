@@ -26,7 +26,7 @@ public final class DesignedRelicItem extends WhiteWitchRelicItem {
     public void appendHoverText(
             ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
         lines.add(
-                Component.translatable("item.purified_undead." + kind.id + ".summary")
+                dev.purifiedundead.config.AccessoryTooltips.relic(kind.id + ".summary")
                         .withStyle(ChatFormatting.GRAY));
     }
 }

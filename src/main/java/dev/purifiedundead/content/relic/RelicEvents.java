@@ -1,16 +1,21 @@
 package dev.purifiedundead.content.relic;
 
+import dev.purifiedundead.blightedrain.BlightedRainData;
+import dev.purifiedundead.blightedrain.RainExposure;
 import dev.purifiedundead.config.PurifiedUndeadConfig;
 import dev.purifiedundead.content.item.AncientContractItem;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -67,6 +72,32 @@ public final class RelicEvents {
         return root.getCompound(DATA);
     }
 
+    private static boolean underwaterOrInRain(ServerPlayer player) {
+        if (player.isEyeInFluid(FluidTags.WATER)) return true;
+        var level = player.serverLevel();
+        if (!level.isRaining()) return false;
+        var feet = player.blockPosition();
+        if (level.isRainingAt(feet)
+                || level.isRainingAt(BlockPos.containing(feet.getX(), player.getBoundingBox().maxY, feet.getZ()))) {
+            return true;
+        }
+        // During Blighted Rain, exposed snowfall belongs to the same event.
+        return level.dimension() == Level.OVERWORLD
+                && BlightedRainData.get(level).isActive()
+                && RainExposure.exposed(player);
+    }
+
+    private static double tiredHeartMultiplier(
+            ServerPlayer player, EnumMap<RelicKind, Integer> items, double scale) {
+        int hearts = count(items, RelicKind.TIRED_HEART);
+        if (hearts == 0 || scale <= 0) return 1;
+        return RelicRules.tiredHeartMultiplier(hearts, underwaterOrInRain(player), scale);
+    }
+
+    public static double tiredHeartMultiplier(ServerPlayer player) {
+        return tiredHeartMultiplier(player, equipped(player), scale());
+    }
+
     // Apply after auxiliary attacks capture their unboosted base, so each hit is boosted once.
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onDamage(LivingHurtEvent event) {
@@ -77,14 +108,15 @@ public final class RelicEvents {
                 event.getSource() instanceof dev.purifiedundead.combat.LilyAssistSource
                         || event.getSource().is(DamageTypeTags.IS_PROJECTILE)
                         || event.getSource().getDirectEntity() instanceof Projectile;
-        event.setAmount(
-                (float)
-                        (event.getAmount()
-                                * RelicRules.damageMultiplier(
-                                        count(items, RelicKind.BLIGHTED_FINGER),
-                                        count(items, RelicKind.ANCIENT_DRAGON_CLAW),
-                                        ranged,
-                                        scale())));
+        double scale = scale();
+        double damage = event.getAmount()
+                * RelicRules.damageMultiplier(
+                        count(items, RelicKind.BLIGHTED_FINGER),
+                        count(items, RelicKind.ANCIENT_DRAGON_CLAW),
+                        ranged,
+                        scale)
+                * tiredHeartMultiplier(player, items, scale);
+        event.setAmount((float) Math.min(Float.MAX_VALUE, damage));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

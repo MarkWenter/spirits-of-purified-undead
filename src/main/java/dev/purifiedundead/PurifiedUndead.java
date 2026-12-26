@@ -87,6 +87,7 @@ public final class PurifiedUndead {
                     if (event.getConfig().getSpec() == PurifiedUndeadConfig.SPEC)
                         PurifiedUndeadConfig.migrateBalanceDefaults();
                 });
+        modBus.addListener(dev.purifiedundead.network.AccessoryTooltipSync::reload);
         dev.purifiedundead.slate.SlateContent.register(modBus);
         dev.purifiedundead.foundry.FoundryContent.register(modBus);
         dev.purifiedundead.blightedrain.BlightedRainContent.register(modBus);
@@ -200,7 +201,7 @@ public final class PurifiedUndead {
             event.accept(ModItems.GUARDIAN_WARRIORS);
             event.accept(ModItems.SNOW_FLOWER);
             event.accept(ModItems.ULV_WARRIOR);
-            event.accept(ModItems.TIRED_HEART);
+            event.accept(ModItems.UNGIFTED_PAINTING);
             event.accept(ModItems.ELEINE_WARRIOR);
             event.accept(ModItems.HOENIR_WARRIOR);
             event.accept(ModItems.FADEN_WARRIOR);
@@ -212,6 +213,7 @@ public final class PurifiedUndead {
             event.accept(ModItems.BLIGHTED_FINGER);
             event.accept(ModItems.KINGS_SHIELD_BADGE);
             event.accept(ModItems.WHITE_PRIESTESS_EARRINGS);
+            event.accept(ModItems.TIRED_HEART);
         }
     }
 

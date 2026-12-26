@@ -4,9 +4,8 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import dev.purifiedundead.progress.WarriorRewardService;
 import dev.purifiedundead.progress.ContractProgressService;
-import dev.purifiedundead.progress.WhiteWitchTalisman;
+import dev.purifiedundead.config.AccessoryTooltips;
 import dev.purifiedundead.content.ContractRoster;
-import dev.purifiedundead.config.PurifiedUndeadConfig;
 import dev.purifiedundead.content.ModEnchantments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -86,17 +85,18 @@ public final class AncientContractItem extends Item implements ICurioItem {
             SlotContext slotContext, UUID uuid, ItemStack stack) {
         Multimap<Attribute, AttributeModifier> modifiers = HashMultimap.create();
         if (SLOT_ID.equals(slotContext.identifier()) && !slotContext.cosmetic()) {
+            boolean client = slotContext.entity() == null || slotContext.entity().level().isClientSide();
             CuriosApi.addSlotModifier(
                     modifiers,
                     FerinWarriorItem.SLOT_ID,
                     uuid,
-                    PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.warriorSlots),
+                    AccessoryTooltips.warriorSlots(client),
                     AttributeModifier.Operation.ADDITION);
             CuriosApi.addSlotModifier(
                     modifiers,
                     WHITE_WITCH_RELIC_SLOT_ID,
                     uuid,
-                    PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.whiteWitchRelicSlots),
+                    AccessoryTooltips.relicSlots(client),
                     AttributeModifier.Operation.ADDITION);
         }
         return modifiers;
@@ -158,7 +158,7 @@ public final class AncientContractItem extends Item implements ICurioItem {
                 Component.translatable(
                                 "item.purified_undead.ancient_contract.talisman",
                                 talismanLevel,
-                                WhiteWitchTalisman.maxLevel())
+                                AccessoryTooltips.talismanCap())
                         .withStyle(ChatFormatting.WHITE));
     }
 

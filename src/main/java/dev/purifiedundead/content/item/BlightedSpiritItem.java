@@ -124,10 +124,7 @@ public final class BlightedSpiritItem extends Item {
                 Component.translatable("item.purified_undead.blighted_spirit.summary")
                         .withStyle(ChatFormatting.DARK_PURPLE));
         lines.add(
-                Component.translatable(
-                                "item.purified_undead.blighted_spirit.use",
-                                WhiteWitchTalisman.spiritsPerLevel(),
-                                WhiteWitchTalisman.spiritsPerLevel())
+                dev.purifiedundead.config.AccessoryTooltips.description("blighted_spirit.use")
                         .withStyle(ChatFormatting.GRAY));
     }
 }

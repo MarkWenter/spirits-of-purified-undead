@@ -10,6 +10,7 @@
     "LilyArmorMixin",
     "PurificationEyeMixin",
     "EyeCraftingMixin",
+    "CursedSleepMixin",
     "BetterCombatSocketMovesetMixin",
     "UltimateScrollLevelMixin",
     "Iron2BookMixin",

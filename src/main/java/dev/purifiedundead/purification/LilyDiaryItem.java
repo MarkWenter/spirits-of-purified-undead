@@ -56,7 +56,7 @@ public final class LilyDiaryItem extends Item implements ICurioItem {
                 Component.translatable("item.purified_undead.lily_diary.memories")
                         .withStyle(net.minecraft.ChatFormatting.GRAY));
         text.add(
-                Component.translatable("item.purified_undead.lily_diary.desc")
+                dev.purifiedundead.config.AccessoryTooltips.description("lily_diary.desc")
                         .withStyle(net.minecraft.ChatFormatting.GRAY));
         text.add(
                 Component.translatable("item.purified_undead.lily_diary.lore")

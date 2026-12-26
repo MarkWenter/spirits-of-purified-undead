@@ -1,0 +1,11 @@
+// Only for the development client with the diary-validation test save.
+gradle.projectsEvaluated {
+    rootProject.with {
+        sourceSets.smoke.java.include("**/PaintingClientSmoke.java", "**/TooltipSmoke.java", "**/TooltipFixture.java")
+        sourceSets.smoke.resources.setSrcDirs([])
+        tasks.withType(JavaExec).configureEach {
+            systemProperty "purified_undead.smoke", "false"
+            systemProperty "purified_undead.paintingClient", "true"
+        }
+    }
+}

@@ -93,6 +93,7 @@ public final class ModAdvancements {
             ModItems.SOILED_SILVER_ROSARY.get(),
             ModItems.WHITE_PRIESTESS_STATUE.get(),
             ModItems.BLIGHTED_FINGER.get(),
+            ModItems.TIRED_HEART.get(),
             ModItems.KINGS_SHIELD_BADGE.get(),
             ModItems.WHITE_PRIESTESS_EARRINGS.get()
         };

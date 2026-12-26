@@ -69,6 +69,7 @@ public final class PurifiedUndeadConfig {
     public static final class Values {
         public final ForgeConfigSpec.DoubleValue shiningGuardianHealthBonus;
         public final ForgeConfigSpec.DoubleValue relicFingerDamage;
+        public final ForgeConfigSpec.DoubleValue relicTiredHeartDamage;
         public final ForgeConfigSpec.DoubleValue relicClawDamage;
         public final ForgeConfigSpec.DoubleValue relicNecklaceHealing;
         public final ForgeConfigSpec.DoubleValue relicRibbonExperience;
@@ -404,6 +405,9 @@ public final class PurifiedUndeadConfig {
                             "shining_guardian_treasure.maxHealthBonus", 1.0D, 0.0D, 10.0D);
             relicFingerDamage =
                     builder.defineInRange("blighted_finger.damageBonus", 0.25D, 0.0D, 10.0D);
+            relicTiredHeartDamage =
+                    builder.comment("疲惫的心：水下或淋雨时的伤害加成，0.45 表示提高 45%，0 禁用。")
+                            .defineInRange("tired_heart.damageBonus", 0.45D, 0.0D, 10.0D);
             relicClawDamage =
                     builder.defineInRange(
                             "ancient_dragon_claw.projectileDamageBonus", 1.35D, 0.0D, 20.0D);

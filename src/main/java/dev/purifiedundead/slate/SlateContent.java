@@ -90,8 +90,8 @@ public final class SlateContent {
                 List<net.minecraft.network.chat.Component> text,
                 TooltipFlag flag) {
             text.add(
-                    net.minecraft.network.chat.Component.translatable(
-                                    "item.purified_undead.blighted_memory_" + key + ".desc")
+                    dev.purifiedundead.config.AccessoryTooltips.description(
+                                    "blighted_memory_" + key + ".desc")
                             .withStyle(net.minecraft.ChatFormatting.GRAY));
         }
     }

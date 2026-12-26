@@ -10,7 +10,6 @@ import dev.purifiedundead.content.item.GuardianWarriorsItem;
 import dev.purifiedundead.content.item.FormerOrnamentItem;
 import dev.purifiedundead.content.item.SnowFlowerItem;
 import dev.purifiedundead.content.item.UlvWarriorItem;
-import dev.purifiedundead.content.item.TiredHeartItem;
 import dev.purifiedundead.content.item.EleineWarriorItem;
 import dev.purifiedundead.content.item.HoenirWarriorItem;
 import dev.purifiedundead.content.item.FadenWarriorItem;
@@ -59,10 +58,18 @@ public final class ModItems {
             ITEMS.register("guardian_warriors", GuardianWarriorsItem::new);
     public static final RegistryObject<Item> SNOW_FLOWER =
             ITEMS.register("snow_flower", SnowFlowerItem::new);
+    public static final RegistryObject<Item> CELESTIAL_SOOTHING_CHA =
+            ITEMS.register("celestial_soothing_cha", dev.purifiedundead.content.item.CelestialSoothingChaItem::new);
     public static final RegistryObject<Item> ULV_WARRIOR =
             ITEMS.register("ulv_warrior", UlvWarriorItem::new);
+    public static final RegistryObject<Item> UNGIFTED_PAINTING =
+            ITEMS.register("ungifted_painting", dev.purifiedundead.content.item.UngiftedPaintingItem::new);
     public static final RegistryObject<Item> TIRED_HEART =
-            ITEMS.register("tired_heart", TiredHeartItem::new);
+            ITEMS.register(
+                    "tired_heart",
+                    () ->
+                            new dev.purifiedundead.content.relic.DesignedRelicItem(
+                                    dev.purifiedundead.content.relic.RelicKind.TIRED_HEART));
     public static final RegistryObject<Item> ELEINE_WARRIOR =
             ITEMS.register("eleine_warrior", EleineWarriorItem::new);
     public static final RegistryObject<Item> HOENIR_WARRIOR =

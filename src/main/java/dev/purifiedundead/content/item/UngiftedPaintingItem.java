@@ -1,5 +1,6 @@
 package dev.purifiedundead.content.item;
 
+import dev.purifiedundead.config.AccessoryTooltips;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -10,16 +11,15 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public final class TiredHeartItem extends Item {
-    public TiredHeartItem() {
+public final class UngiftedPaintingItem extends Item {
+    public UngiftedPaintingItem() {
         super(new Item.Properties().stacksTo(16));
     }
 
     @Override
     public void appendHoverText(
             ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
-        lines.add(
-                Component.translatable("item.purified_undead.tired_heart.summary")
-                        .withStyle(ChatFormatting.GRAY));
+        lines.add(AccessoryTooltips.description("ungifted_painting.summary")
+                .withStyle(ChatFormatting.GRAY));
     }
 }

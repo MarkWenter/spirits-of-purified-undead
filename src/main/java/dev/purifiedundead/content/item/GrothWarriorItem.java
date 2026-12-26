@@ -3,7 +3,7 @@ package dev.purifiedundead.content.item;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import dev.purifiedundead.content.ModItems;
-import dev.purifiedundead.config.PurifiedUndeadConfig;
+import dev.purifiedundead.config.AccessoryTooltips;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -66,8 +66,8 @@ public final class GrothWarriorItem extends Item implements ICurioItem {
                     new AttributeModifier(
                             uuid,
                             "Groth critical damage",
-                            PurifiedUndeadConfig.get(
-                                    PurifiedUndeadConfig.VALUES.grothCriticalDamageBonus),
+                            AccessoryTooltips.criticalDamage(slotContext.entity() == null
+                                    || slotContext.entity().level().isClientSide()),
                             AttributeModifier.Operation.ADDITION));
         }
         return modifiers;
@@ -90,7 +90,7 @@ public final class GrothWarriorItem extends Item implements ICurioItem {
                 Component.translatable("item.purified_undead.groth_warrior.summary")
                         .withStyle(ChatFormatting.DARK_PURPLE));
         lines.add(
-                Component.translatable("item.purified_undead.groth_warrior.effects")
+                AccessoryTooltips.description("groth_warrior.effects")
                         .withStyle(ChatFormatting.GRAY));
     }
 }

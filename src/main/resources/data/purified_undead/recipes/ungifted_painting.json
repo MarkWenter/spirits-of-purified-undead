@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "purified_undead:blighted_spirit" },
+    { "item": "minecraft:painting" }
+  ],
+  "result": {
+    "item": "purified_undead:ungifted_painting",
+    "count": 1
+  }
+}

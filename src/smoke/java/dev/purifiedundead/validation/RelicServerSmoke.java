@@ -189,7 +189,7 @@ public final class RelicServerSmoke {
         System.out.println(
                 "PURIFIED_UNDEAD_BALANCE_SMOKE_OK: actual falls 4/5/6/8 blocks, unequip, migrated drop chance 35 percent");
         System.out.println(
-                "PURIFIED_UNDEAD_RELIC_SMOKE_OK: six recipes, strict potion, XP, health, damage, healing, independent resurrection and bypass");
+                "PURIFIED_UNDEAD_RELIC_SMOKE_OK: seven recipes, strict potion, XP, health, damage, healing, independent resurrection and bypass");
     }
 
     private static void fall(

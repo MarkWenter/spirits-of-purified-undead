@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ContractContentIntegrityTest {
     private static final Path DATA = Path.of("src/main/resources/data");
@@ -46,6 +47,21 @@ class ContractContentIntegrityTest {
 
         JsonObject tag = parse(DATA.resolve("purified_undead/tags/items/accessories.json"));
         assertEquals(expected, strings(tag.getAsJsonArray("values")));
+    }
+
+    @Test
+    void designedRelicsUseTheRelicSlotAndQualifyForItsAdvancement() throws IOException {
+        var relics = strings(parse(DATA.resolve("curios/tags/items/white_witch_relic.json"))
+                .getAsJsonArray("values"));
+        var obtained = strings(parse(DATA.resolve("purified_undead/advancements/journey/witch_relic.json"))
+                .getAsJsonObject("criteria").getAsJsonObject("obtained")
+                .getAsJsonObject("conditions").getAsJsonArray("items")
+                .get(0).getAsJsonObject().getAsJsonArray("items"));
+        for (var kind : dev.purifiedundead.content.relic.RelicKind.values()) {
+            String id = "purified_undead:" + kind.id;
+            assertTrue(relics.contains(id), id);
+            assertTrue(obtained.contains(id), id);
+        }
     }
 
     @Test
