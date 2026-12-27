@@ -28,6 +28,13 @@ public final class LilyDiaryItem extends Item implements ICurioItem {
     }
 
     @Override
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level,
+            net.minecraft.world.entity.Entity owner, int slot, boolean selected) {
+        if (owner instanceof net.minecraft.server.level.ServerPlayer player)
+            dev.purifiedundead.slate.MemoryRewards.inventoryTick(player, stack, slot);
+    }
+
+    @Override
     public boolean canEquip(SlotContext c, ItemStack s) {
         return c.identifier().equals("wanderer_log") && !c.cosmetic();
     }

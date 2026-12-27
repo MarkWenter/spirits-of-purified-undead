@@ -29,31 +29,36 @@ public final class AccessoryConfigMigration {
     public static void prepare(Path directory) {
         Path old = directory.resolve("purified_undead-common.toml");
         Path next = directory.resolve("purified_undead-accessories.toml");
-        if (Files.exists(next) || !Files.isRegularFile(old)) return;
+        Path slate = directory.resolve("purified_undead-slate.toml");
+        if (Files.exists(next)) return;
+        boolean hasCommon = Files.isRegularFile(old);
+        if (!hasCommon && !Files.isRegularFile(slate)) return;
         try {
-            var source =
-                    new com.electronwill.nightconfig.toml.TomlParser().parse(Files.readString(old));
             var migrated = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
-            for (String section : SECTIONS) {
-                if (source.contains(section)) migrated.set(section, source.get(section));
+            if (hasCommon) {
+                var source =
+                        new com.electronwill.nightconfig.toml.TomlParser().parse(Files.readString(old));
+                for (String section : SECTIONS) {
+                    if (source.contains(section)) migrated.set(section, source.get(section));
+                }
             }
-            Path slate = directory.resolve("purified_undead-slate.toml");
             if (Files.isRegularFile(slate)) {
                 var previous =
                         new com.electronwill.nightconfig.toml.TomlParser()
                                 .parse(Files.readString(slate));
                 if (previous.contains("slate.shiningGuardianHealthBonus")) {
-                    migrated.set(
-                            "individual.shining_guardian_treasure.maxHealthBonus",
-                            previous.get("slate.shiningGuardianHealthBonus"));
+                    String key = "individual.shining_guardian_treasure.maxHealthBonus";
+                    if (!migrated.contains(key))
+                        migrated.set(key, previous.get("slate.shiningGuardianHealthBonus"));
                     Path slateBackup =
                             directory.resolve("purified_undead-slate.before-accessories.toml");
                     if (!Files.exists(slateBackup)) Files.copy(slate, slateBackup);
                 }
             }
+            if (migrated.isEmpty()) return;
             String out = new com.electronwill.nightconfig.toml.TomlWriter().writeToString(migrated);
             Path backup = directory.resolve("purified_undead-common.before-accessories.toml");
-            if (!Files.exists(backup)) Files.copy(old, backup);
+            if (hasCommon && !Files.exists(backup)) Files.copy(old, backup);
             Path temporary =
                     Files.createTempFile(directory, "purified-undead-accessories-", ".tmp");
             try {

@@ -1,5 +1,8 @@
 {
   "mappings": {
+    "dev/purifiedundead/mixin/GuardianAttackInvoker": {
+      "startAttack": "m_202354_()Z"
+    },
     "dev/purifiedundead/mixin/MemoryDropChanceMixin": {
       "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z": "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z",
       "Lnet/minecraft/util/RandomSource;nextFloat()F": "Lnet/minecraft/util/RandomSource;m_188501_()F"
@@ -98,6 +101,9 @@
   },
   "data": {
     "searge": {
+      "dev/purifiedundead/mixin/GuardianAttackInvoker": {
+        "startAttack": "m_202354_()Z"
+      },
       "dev/purifiedundead/mixin/MemoryDropChanceMixin": {
         "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z": "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z",
         "Lnet/minecraft/util/RandomSource;nextFloat()F": "Lnet/minecraft/util/RandomSource;m_188501_()F"

@@ -32,6 +32,7 @@ public final class EleineOrbSmoke {
             System.out.println("ELEINE_ORB_OK spawn data, updates, steering, speed and damage");
             RavenFacingSmoke.run(level);
             HoundFormationSmoke.run(level);
+            WarriorCombatSmoke.run(level);
             dev.purifiedundead.keepsake.KeepsakeStorageSmoke.run(level);
             System.out.println("ELEINE_SERVER_OK");
         } finally {

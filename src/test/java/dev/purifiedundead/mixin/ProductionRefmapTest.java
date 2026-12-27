@@ -17,7 +17,10 @@ class ProductionRefmapTest {
                             .getAsJsonObject();
             var mappings = root.getAsJsonObject("mappings");
             assertEquals(mappings, root.getAsJsonObject("data").getAsJsonObject("searge"));
-            assertEquals(24, mappings.size());
+            assertEquals(25, mappings.size());
+            assertEquals("m_202354_()Z",
+                    mappings.getAsJsonObject("dev/purifiedundead/mixin/GuardianAttackInvoker")
+                            .get("startAttack").getAsString());
             String spin =
                     "(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V";
             assertEquals(

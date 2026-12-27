@@ -84,6 +84,13 @@ public final class SlateContent {
         }
 
         @Override
+        public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level,
+                net.minecraft.world.entity.Entity owner, int slot, boolean selected) {
+            if (owner instanceof net.minecraft.server.level.ServerPlayer player)
+                MemoryRewards.inventoryTick(player, stack, slot);
+        }
+
+        @Override
         public void appendHoverText(
                 ItemStack s,
                 net.minecraft.world.level.Level level,

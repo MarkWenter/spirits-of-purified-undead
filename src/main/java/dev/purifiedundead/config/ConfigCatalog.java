@@ -1,48 +1,47 @@
 package dev.purifiedundead.config;
 
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import dev.purifiedundead.slate.SlateConfig;
 import net.minecraftforge.common.ForgeConfigSpec;
-import java.util.*;
+
+import java.util.Collections;
+import java.util.Map;
+import java.util.TreeMap;
 
 /** Read-only catalog of existing keys; does not rewrite files or change client-local settings. */
 public final class ConfigCatalog {
     private static final Map<String, ForgeConfigSpec.ConfigValue<?>> COMMON =
-            collect(PurifiedUndeadConfig.VALUES);
-    private static final Map<String, ForgeConfigSpec.ConfigValue<?>> SLATE =
-            collect(dev.purifiedundead.slate.SlateConfig.class);
+            collect(PurifiedUndeadConfig.SPEC);
+    private static final Map<String, ForgeConfigSpec.ConfigValue<?>> ACCESSORIES =
+            collect(PurifiedUndeadConfig.ACCESSORIES_SPEC);
+    private static final Map<String, ForgeConfigSpec.ConfigValue<?>> SLATE = collect(SlateConfig.SPEC);
 
     private ConfigCatalog() {}
 
-    private static Map<String, ForgeConfigSpec.ConfigValue<?>> collect(Object owner) {
+    // Use the registered files, not field visibility or historical migration sections.
+    private static Map<String, ForgeConfigSpec.ConfigValue<?>> collect(ForgeConfigSpec spec) {
         var result = new TreeMap<String, ForgeConfigSpec.ConfigValue<?>>();
-        Class<?> type = owner instanceof Class<?> c ? c : owner.getClass();
-        for (var field : type.getFields())
-            try {
-                Object value = field.get(owner instanceof Class<?> ? null : owner);
-                if (value instanceof ForgeConfigSpec.ConfigValue<?> v)
-                    result.put(String.join(".", v.getPath()), v);
-            } catch (IllegalAccessException e) {
-                throw new ExceptionInInitializerError(e);
-            }
+        collect(spec.getValues(), result);
         return Collections.unmodifiableMap(result);
+    }
+
+    private static void collect(
+            UnmodifiableConfig section, Map<String, ForgeConfigSpec.ConfigValue<?>> result) {
+        for (var entry : section.entrySet()) {
+            Object value = entry.getValue();
+            if (value instanceof UnmodifiableConfig child) collect(child, result);
+            else if (value instanceof ForgeConfigSpec.ConfigValue<?> v)
+                result.put(String.join(".", v.getPath()), v);
+        }
     }
 
     public static Map<String, ForgeConfigSpec.ConfigValue<?>> values(String file) {
         return switch (file) {
-            case "common" -> filtered(false);
-            case "accessories" -> filtered(true);
-            case "slate" -> {
-                var values = new TreeMap<>(SLATE);
-                values.keySet().removeIf(AccessoryConfigMigration::accessory);
-                yield Collections.unmodifiableMap(values);
-            }
+            case "common" -> COMMON;
+            case "accessories" -> ACCESSORIES;
+            case "slate" -> SLATE;
             default -> throw new IllegalArgumentException("Use common, accessories or slate");
         };
-    }
-
-    private static Map<String, ForgeConfigSpec.ConfigValue<?>> filtered(boolean accessories) {
-        var result = new TreeMap<>(COMMON);
-        result.keySet().removeIf(key -> AccessoryConfigMigration.accessory(key) != accessories);
-        return Collections.unmodifiableMap(result);
     }
 
     public static Object value(String file, String key) {

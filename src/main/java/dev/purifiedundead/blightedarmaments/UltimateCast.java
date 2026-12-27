@@ -315,25 +315,25 @@ public final class UltimateCast extends Entity {
                 continue;
             }
             if (box.minY > pos.y + 2.6 || box.maxY < pos.y - .3) continue;
-            Relation side = relation(p, v);
-            if (side == Relation.UNKNOWN) continue;
-            boolean hostile = side == Relation.OTHER && attackable(p, v);
-            float pulse = v.getMaxHealth() * healFraction;
-            if (enhanced
-                    && (side == Relation.FRIEND
-                            || v instanceof Player && (rank() < 9 || !hostile))) {
-                if (Float.isFinite(pulse)) v.heal(pulse);
-                v.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 1000, 3));
-                continue;
-            }
             double farX = Math.max(Math.abs(box.maxX - pos.x), Math.abs(box.minX - pos.x)),
                     farZ = Math.max(Math.abs(box.maxZ - pos.z), Math.abs(box.minZ - pos.z));
-            if (hostile) {
-                boolean edge = farX * farX + farZ * farZ >= 3.85 * 3.85;
-                float burn = enhanced && rank() >= 9 ? pulse : 0;
-                if (edge || burn > 0) hit(p, v, (edge ? base : 0) + burn);
-            }
+            howlPulse(p, v, farX * farX + farZ * farZ >= 3.85 * 3.85, healFraction);
         }
+    }
+
+    void howlPulse(ServerPlayer p, LivingEntity v, boolean edge, float healFraction) {
+        if (!v.isAlive() || v.isSpectator()) return;
+        var side = SpiritCombat.relation(p, v);
+        float pulse = v.getMaxHealth() * healFraction;
+        if (side == SpiritCombat.Relation.FRIEND && enhanced) {
+            if (Float.isFinite(pulse)) v.heal(pulse);
+            v.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 1000, 3));
+            return;
+        }
+        // PvP protection or unknown ownership does not establish an alliance.
+        if (side != SpiritCombat.Relation.OTHER || !SpiritCombat.attackable(p, v)) return;
+        float burn = enhanced && rank() >= 9 ? pulse : 0;
+        if (edge || burn > 0) hit(p, v, (edge ? base : 0) + burn);
     }
 
     private void needles(ServerPlayer p, int batch) {
@@ -475,11 +475,12 @@ public final class UltimateCast extends Entity {
     private boolean hit(ServerPlayer p, LivingEntity v, float damage) {
         UltimateArt art = art();
         DamageSource source;
+        var mark = art == UltimateArt.THORN_CLEAVE ? HoenirCombatEvents.currentMark(p, v) : null;
         if (art == UltimateArt.THORN_CLEAVE) {
             source = ModDamageTypes.ferinAssist(level(), p);
             if (MemoryEffects.active(p, "ferin"))
                 damage *= 1 + SlateConfig.get(SlateConfig.ferinBonus);
-            damage = HoenirModel.ferinDamage(damage, HoenirCombatEvents.hasMark(p, v));
+            damage = HoenirModel.ferinDamage(damage, mark != null);
             damage = dev.purifiedundead.nocturne.NocturneEffect.damage(p, damage) * critical;
             source = dev.purifiedundead.nocturne.NocturneEffect.source(p, source);
         } else if (art == UltimateArt.BLIGHTED_ORBS)
@@ -514,8 +515,7 @@ public final class UltimateCast extends Entity {
             v.invulnerableTime = Math.max(invulnerable, v.invulnerableTime);
         }
         if (!ok) return false;
-        if (art == UltimateArt.THORN_CLEAVE && HoenirCombatEvents.hasMark(p, v))
-            HoenirCombatEvents.consumeMark(p, v);
+        HoenirCombatEvents.consumeMark(p, v, mark);
         if (art == UltimateArt.BLASPHEMOUS_LANCE && rank() >= 8)
             v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3));
         if (!enhanced) return true;

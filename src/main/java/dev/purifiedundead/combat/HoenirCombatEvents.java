@@ -1,5 +1,6 @@
 package dev.purifiedundead.combat;
 
+import dev.purifiedundead.blightedarmaments.SpiritCombat;
 import dev.purifiedundead.content.ModItems;
 import dev.purifiedundead.content.ModParticles;
 import dev.purifiedundead.config.PurifiedUndeadConfig;
@@ -10,8 +11,6 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
@@ -75,11 +74,11 @@ public final class HoenirCombatEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onLivingDamage(LivingDamageEvent event) {
         DamageSource source = event.getSource();
-        if (event.getAmount() <= 0.0F
+        if (!Float.isFinite(event.getAmount())
+                || event.getAmount() <= 0.0F
                 || !(source.getEntity() instanceof ServerPlayer owner)
-                || !isPlayerAttack(source, owner)
                 || !readEquipment(owner).reversed()
-                || !isLegalTarget(owner, event.getEntity())) {
+                || !SpiritCombat.canHit(owner, event.getEntity())) {
             return;
         }
         long expiry =
@@ -93,7 +92,7 @@ public final class HoenirCombatEvents {
                             existing != null && existing.dimension.equals(owner.level().dimension())
                                     ? existing
                                     : new MarkedTarget(owner.level().dimension());
-                    marked.ownerExpiry.put(owner.getUUID(), expiry);
+                    marked.ownerMarks.put(owner.getUUID(), new Mark(expiry));
                     return marked;
                 });
     }
@@ -119,12 +118,12 @@ public final class HoenirCombatEvents {
         while (iterator.hasNext()) {
             Map.Entry<UUID, MarkedTarget> entry = iterator.next();
             MarkedTarget marked = entry.getValue();
-            marked.ownerExpiry.values().removeIf(expiry -> expiry < now);
+            marked.ownerMarks.values().removeIf(mark -> mark.expiry < now);
             ServerLevel level = event.getServer().getLevel(marked.dimension);
             Entity found = level == null ? null : level.getEntity(entry.getKey());
             if (!(found instanceof LivingEntity target)
                     || !target.isAlive()
-                    || marked.ownerExpiry.isEmpty()) {
+                    || marked.ownerMarks.isEmpty()) {
                 iterator.remove();
                 continue;
             }
@@ -149,8 +148,8 @@ public final class HoenirCombatEvents {
     @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID owner = event.getEntity().getUUID();
-        MARKS.values().forEach(marked -> marked.ownerExpiry.remove(owner));
-        MARKS.values().removeIf(marked -> marked.ownerExpiry.isEmpty());
+        MARKS.values().forEach(marked -> marked.ownerMarks.remove(owner));
+        MARKS.values().removeIf(marked -> marked.ownerMarks.isEmpty());
     }
 
     @SubscribeEvent
@@ -158,22 +157,38 @@ public final class HoenirCombatEvents {
         MARKS.clear();
     }
 
-    public static boolean hasMark(ServerPlayer owner, LivingEntity target) {
+    // Identity matters here. Multiple hits in one tick can have the same expiry,
+    // and hurt() can replace the mark before the consuming attack returns.
+    public static final class Mark {
+        private final long expiry;
+
+        private Mark(long expiry) {
+            this.expiry = expiry;
+        }
+    }
+
+    public static Mark currentMark(ServerPlayer owner, LivingEntity target) {
         MarkedTarget marked = MARKS.get(target.getUUID());
         if (marked == null || !marked.dimension.equals(target.level().dimension())) {
-            return false;
+            return null;
         }
-        Long expiry = marked.ownerExpiry.get(owner.getUUID());
-        return expiry != null && expiry >= owner.serverLevel().getGameTime();
+        Mark mark = marked.ownerMarks.get(owner.getUUID());
+        return mark != null && mark.expiry >= owner.serverLevel().getGameTime() ? mark : null;
+    }
+
+    public static boolean hasMark(ServerPlayer owner, LivingEntity target) {
+        return currentMark(owner, target) != null;
     }
 
     public static void consumeMark(ServerPlayer owner, LivingEntity target) {
+        consumeMark(owner, target, currentMark(owner, target));
+    }
+
+    public static void consumeMark(ServerPlayer owner, LivingEntity target, Mark used) {
+        if (used == null) return;
         MarkedTarget marked = MARKS.get(target.getUUID());
-        if (marked == null) {
-            return;
-        }
-        marked.ownerExpiry.remove(owner.getUUID());
-        if (marked.ownerExpiry.isEmpty()) {
+        if (marked == null || !marked.ownerMarks.remove(owner.getUUID(), used)) return;
+        if (marked.ownerMarks.isEmpty()) {
             MARKS.remove(target.getUUID());
         }
     }
@@ -184,29 +199,6 @@ public final class HoenirCombatEvents {
         } catch (IllegalAccessException exception) {
             throw new IllegalStateException("Could not adjust Hoenir status effect", exception);
         }
-    }
-
-    private static boolean isPlayerAttack(DamageSource source, ServerPlayer player) {
-        return source.getEntity() == player
-                && source.getDirectEntity() != null
-                && !source.is(ModDamageTypes.FERIN_ASSIST)
-                && !source.is(ModDamageTypes.ULV_FOLLOW_UP)
-                && !source.is(ModDamageTypes.ULV_BLIGHT)
-                && !source.is(ModDamageTypes.ELEINE_MAGIC_ORB);
-    }
-
-    private static boolean isLegalTarget(ServerPlayer owner, LivingEntity target) {
-        if (target == owner
-                || !target.isAlive()
-                || !target.isAttackable()
-                || owner.isAlliedTo(target)) {
-            return false;
-        }
-        if (target instanceof Player other && !owner.canHarmPlayer(other)) {
-            return false;
-        }
-        return !(target instanceof OwnableEntity ownable
-                && owner.getUUID().equals(ownable.getOwnerUUID()));
     }
 
     private static Equipment readEquipment(LivingEntity entity) {
@@ -229,7 +221,7 @@ public final class HoenirCombatEvents {
 
     private static final class MarkedTarget {
         private final net.minecraft.resources.ResourceKey<Level> dimension;
-        private final Map<UUID, Long> ownerExpiry = new HashMap<>();
+        private final Map<UUID, Mark> ownerMarks = new HashMap<>();
 
         private MarkedTarget(net.minecraft.resources.ResourceKey<Level> dimension) {
             this.dimension = dimension;

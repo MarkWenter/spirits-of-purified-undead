@@ -15,6 +15,81 @@ public final class SlateServerSmoke {
         if (!ok) throw new IllegalStateException("SLATE_SERVER_FAILED: " + message);
     }
 
+    private static ItemStack memory(String id) {
+        return new ItemStack(SlateContent.MEMORIES.get(id).get());
+    }
+
+    private static void memoryCollection(net.minecraft.server.level.ServerLevel level) {
+        var p = new net.minecraftforge.common.util.FakePlayer(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "MemoryScan"));
+        var inventory = p.getInventory();
+        var data = p.getPersistentData();
+        String mask = "purified_undead:memories_collected";
+        String gift = "purified_undead:ferin_memory_received";
+
+        // Bypass normal inventory ticks to exercise the fallback in isolation. The stack must
+        // remain unseen for 19 idle passes, then be reconciled even without a notification.
+        inventory.setItem(12, memory("groth"));
+        p.tickCount = 40 + Math.floorMod(1 - p.getId(), 20);
+        for (int i = 0; i < 19; i++, p.tickCount++) MemoryEffects.tickPlayer(p);
+        check(data.getInt(mask) == 0, "idle reward passes skip the full inventory");
+        MemoryEffects.tickPlayer(p);
+        check(data.getInt(mask) == 1, "silent direct slot mutation recovered on pass 20");
+        p.tickCount++;
+        var nested = memory("guardians");
+        nested.getItem().inventoryTick(nested, level, p, 12, false);
+        check(data.getInt(mask) == 1, "a nested stack tick is not a player slot");
+        inventory.setItem(12, nested);
+        inventory.tick();
+        check(data.getInt(mask) == 3, "normal inventory tick immediately records loose memory");
+        var book = new ItemStack(ModItems.LILY_DIARY.get());
+        var pages = NonNullList.withSize(8, ItemStack.EMPTY);
+        pages.set(0, memory("julius"));
+        MemoryStorage.write(book, pages);
+        inventory.setItem(12, book);
+        inventory.tick();
+        pages.set(0, memory("ulv"));
+        MemoryStorage.write(book, pages);
+        inventory.tick();
+        check(data.getInt(mask) == 15 && !MemoryEffects.active(p, "ulv"),
+                "same-tick diary changes recorded without activating a carried diary");
+        inventory.setItem(12, ItemStack.EMPTY);
+        p.containerMenu.setCarried(memory("eleine"));
+        MemoryEffects.tickPlayer(p);
+        p.containerMenu.setCarried(ItemStack.EMPTY);
+        check(data.getInt(mask) == 31, "cursor observed outside fallback");
+
+        dev.purifiedundead.purification.PurificationProgress.unlock(p);
+        var curios = CuriosApi.getCuriosInventory(p).orElseThrow(IllegalStateException::new);
+        var slot = curios.getCurios().get("wanderer_log").getStacks();
+        pages.set(0, memory("hoenir"));
+        MemoryStorage.write(book, pages);
+        slot.setStackInSlot(0, book);
+        MemoryEffects.tickPlayer(p);
+        check(data.getInt(mask) == 63 && MemoryEffects.active(p, "hoenir"),
+                "equipped diary observed outside fallback");
+        for (int i = 0; i < 36; i++) inventory.setItem(i, new ItemStack(Items.DIRT, 64));
+        pages.set(0, memory("faden"));
+        MemoryStorage.write(slot.getStackInSlot(0), pages);
+        MemoryEffects.tickPlayer(p);
+        check(!MemoryEffects.active(p, "hoenir") && MemoryEffects.active(p, "faden")
+                        && data.getInt(mask) == 127 && !data.getBoolean(gift),
+                "same-tick equipped edit and full inventory keep the gift pending");
+
+        inventory.setItem(0, ItemStack.EMPTY);
+        p.setHealth(0);
+        MemoryEffects.tickPlayer(p);
+        check(!data.getBoolean(gift), "dead player cannot receive a pending gift");
+        p.setHealth(p.getMaxHealth());
+        MemoryEffects.tickPlayer(p);
+        check(data.getBoolean(gift) && inventory.getItem(0).is(SlateContent.MEMORIES.get("ferin").get()),
+                "pending gift delivered on the first live pass");
+        inventory.setItem(0, ItemStack.EMPTY);
+        MemoryEffects.tickPlayer(p);
+        check(inventory.getItem(0).isEmpty(), "gift cannot be repeated");
+        System.out.println("MEMORY_COLLECTION_OK");
+    }
+
     public static void run(net.minecraft.server.MinecraftServer server) {
         var level = server.overworld();
         var pos = new BlockPos(42, 120, 42);
@@ -26,6 +101,7 @@ public final class SlateServerSmoke {
         p.setPos(42.5, 120, 43.5);
         try {
             CompatibilitySmoke.run(server);
+            memoryCollection(level);
             GuardianWaveSmoke.run(server);
             check(FoundryRecipes.all().size() >= 12, "configured recipes loaded");
             for (var recipe : FoundryRecipes.defaults()) FoundryRecipes.validate(recipe);

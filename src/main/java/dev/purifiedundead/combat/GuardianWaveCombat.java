@@ -56,6 +56,15 @@ public final class GuardianWaveCombat {
     }
 
     public static void swing(ServerPlayer p, int shot) {
+        swing(p, shot, false);
+    }
+
+    /** Server animation start only. Never routed from the client wave packet. */
+    public static void chargedCombo(ServerPlayer p) {
+        swing(p, 0, true);
+    }
+
+    private static void swing(ServerPlayer p, int shot, boolean chargedCombo) {
         if (shot < 0) return;
         if (!p.isAlive()
                 || p.isSpectator()
@@ -64,18 +73,9 @@ public final class GuardianWaveCombat {
                 || p.hasEffect(ModEffects.STUNNED.get())) return;
         long now = p.serverLevel().getGameTime();
         var data = p.getPersistentData();
-        if (data.contains(LAST) && data.getLong(LAST) == now) return;
-        float strength = p.getAttackStrengthScale(0.5F);
-        if (data.contains(LAST) && now >= data.getLong(LAST))
-            strength =
-                    Math.min(
-                            strength,
-                            net.minecraft.util.Mth.clamp(
-                                    (now - data.getLong(LAST) + 0.5F)
-                                            / p.getCurrentItemAttackStrengthDelay(),
-                                    0F,
-                                    1F));
-        data.putLong(LAST, now);
+        long previous = data.contains(LAST) ? data.getLong(LAST) : Long.MIN_VALUE;
+        if (!GuardianCharge.elapsed(previous, now, p.getCurrentItemAttackStrengthDelay())) return;
+        if (!chargedCombo && !GuardianCharge.full(p) && !GuardianCharge.atContact(p)) return;
         float base =
                 (float)
                         p.getAttributeValue(
@@ -84,13 +84,11 @@ public final class GuardianWaveCombat {
         boolean falling = p.fallDistance > 0 && !p.onGround();
         boolean vanillaCrit =
                 falling
-                        && strength > 0.9F
                         && !p.isSprinting()
                         && !p.onClimbable()
                         && !p.isInWater()
                         && !p.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
                         && !p.isPassenger();
-        base *= 0.2F + strength * strength * 0.8F;
         if (vanillaCrit) base *= 1.5F;
         var wave = ModEntities.GUARDIAN_WAVE.get().create(p.serverLevel());
         if (wave != null) {
@@ -99,13 +97,14 @@ public final class GuardianWaveCombat {
                             p,
                             falling,
                             p.isSprinting(),
-                            strength,
+                            1F,
                             base,
                             FerinCombatEvents.rollStageCritical(p).multiplier()),
                     p.getMainHandItem().copy(),
                     shot);
-            if (p.serverLevel().addFreshEntity(wave)
-                    && p.getMainHandItem().is(dev.purifiedundead.content.ModItems.BLIGHTED_GUARDIAN.get())) {
+            if (!p.serverLevel().addFreshEntity(wave)) return;
+            data.putLong(LAST, now);
+            if (p.getMainHandItem().is(ModItems.BLIGHTED_GUARDIAN.get())) {
                 dev.purifiedundead.blightedarmaments.SpiritSounds.wave(p);
             }
         }

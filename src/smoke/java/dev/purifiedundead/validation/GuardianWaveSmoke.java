@@ -42,7 +42,9 @@ public final class GuardianWaveSmoke {
                 new net.minecraftforge.common.util.FakePlayer(
                         l,
                         new com.mojang.authlib.GameProfile(
-                                java.util.UUID.randomUUID(), "GuardianWave"));
+                                java.util.UUID.randomUUID(), "GuardianWave")) {
+                    void charge() { attackStrengthTicker = 100; }
+                };
         p.setPos(50, 160, 50);
         p.setYRot(0);
         p.setXRot(0);
@@ -364,6 +366,15 @@ public final class GuardianWaveSmoke {
                                     p.getBoundingBox().inflate(5),
                                     e -> !e.isRemoved())
                             .size();
+            p.resetAttackStrengthTicker();
+            GuardianWaveCombat.swing(p);
+            check(!p.getPersistentData().contains("purified_undead:guardian_wave_tick"), "uncharged swing rejected");
+            p.charge();
+            p.getPersistentData().putLong("purified_undead:guardian_wave_tick", l.getGameTime() - 1);
+            GuardianWaveCombat.swing(p);
+            check(p.getPersistentData().getLong("purified_undead:guardian_wave_tick") == l.getGameTime() - 1,
+                    "one-tick air spam rejected");
+            p.getPersistentData().remove("purified_undead:guardian_wave_tick");
             GuardianWaveCombat.swing(p);
             GuardianWaveCombat.swing(p);
             check(
@@ -374,6 +385,7 @@ public final class GuardianWaveSmoke {
                                     .size()
                             == count + 1,
                     "air swing accepted and duplicate packet blocked");
+            System.out.println("GUARDIAN_CHARGE_OK: weak and premature swings rejected, full swing accepted once");
             try {
                 GuardianWaveCombat.with(
                         new GuardianWaveCombat.State(p, true, false, 1, 10, 1),

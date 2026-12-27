@@ -712,8 +712,8 @@ public final class FerinCombatEvents {
                                 + dev.purifiedundead.slate.SlateConfig.get(
                                         dev.purifiedundead.slate.SlateConfig.ferinBonus);
             if (!Float.isFinite(amount) || amount < 0) continue;
-            boolean hoenirMarked = HoenirCombatEvents.hasMark(owner, target);
-            amount = HoenirModel.ferinDamage(amount, hoenirMarked);
+            var mark = HoenirCombatEvents.currentMark(owner, target);
+            amount = HoenirModel.ferinDamage(amount, mark != null);
             amount = FerinDamageModel.withCritical(amount,
                     dev.purifiedundead.nocturne.NocturneEffect.damage(owner, amount),
                     runtime.stageCriticalMultiplier);
@@ -729,9 +729,7 @@ public final class FerinCombatEvents {
             }
             if (damaged && target.isDeadOrDying() && target instanceof net.minecraft.world.entity.monster.Enemy)
                 dev.purifiedundead.nocturne.NocturneEffect.kill(owner);
-            if (damaged && hoenirMarked) {
-                HoenirCombatEvents.consumeMark(owner, target);
-            }
+            if (damaged) HoenirCombatEvents.consumeMark(owner, target, mark);
         }
     }
 

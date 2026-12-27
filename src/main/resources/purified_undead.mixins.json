@@ -3,7 +3,9 @@
   "package": "dev.purifiedundead.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "purified_undead.refmap.json",
+  "client": ["GuardianAttackInvoker", "EpicGuardianInputMixin"],
   "mixins": [
+    "EpicGuardianCastMixin",
     "ChurchRingsMixin",
     "ChurchVegetationMixin",
     "LilyTeleportMixin",

@@ -50,8 +50,8 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | ![](src/main/resources/assets/purified_undead/textures/item/julius_warrior.png) | **尤里乌斯** | 佩戴契约击杀秽鬼国王。 | 直接近战最终伤害减少 1 点，疾跑速度降低 20%。 | 攻击距离增加 1 格，疾跑速度提高 20%，获得村庄英雄 III。 |
 | ![](src/main/resources/assets/purified_undead/textures/item/ulv_warrior.png) | **狼** | 夜间主手持雪之花、副手持恶魂之泪，保持到睡满 5 秒并正常醒来。雪之花由兰花和怨念污秽合成。 | 攻速降低 20%，受到实体攻击时额外损失最大生命值的 5%。 | 攻速提高 20%。5 秒内续击，每层提高 10% 近战伤害。叠满 5 层后再命中，追加 50% 伤害并清层。 |
 | ![](src/main/resources/assets/purified_undead/textures/item/eleine_warrior.png) | **伊莱恩** | 副手持疲惫的心，累计击杀 3 只溺尸、秽鬼溺尸或秽鬼女巫。疲惫的心由海洋之心和怨念污秽合成。 | 游泳速度降低 35%。 | 魔法伤害提高 30%，水中获得水肺。近战命中有 30% 概率发射魔弹，基础伤害为该次攻击的 45%。 |
-| ![](src/main/resources/assets/purified_undead/textures/item/hoenir_warrior.png) | **海尼尔** | 自身同时带有至少 3 种负面状态时击杀秽鬼生物。 | 新受到的负面状态等级提高 1 级。 | 新受到的负面状态时长减半，每秒恢复最大生命值的 5%。直接近战或远程命中留下 10 秒标记，自身费林对标记目标增伤 50%。 |
-| ![](src/main/resources/assets/purified_undead/textures/item/faden_warrior.png) | **法腾** | 将僵尸村民或秽鬼村民治愈为普通村民。 | 击退抗性降低 0.15。 | 时运与抢夺的有效等级各增加 1 级。直接近战和远程命中有 20% 概率施加 20 秒中毒 I。 |
+| ![](src/main/resources/assets/purified_undead/textures/item/hoenir_warrior.png) | **海尼尔** | 自身同时带有至少 3 种负面状态时击杀秽鬼生物。 | 新受到的负面状态等级提高 1 级。 | 新受到的负面状态时长减半，每秒恢复最大生命值的 5%。归属于佩戴者的攻击对有效目标留下 10 秒标记，自身费林对标记目标增伤 50%。 |
+| ![](src/main/resources/assets/purified_undead/textures/item/faden_warrior.png) | **法腾** | 将僵尸村民或秽鬼村民治愈为普通村民。 | 击退抗性降低 0.15。 | 时运与抢夺的有效等级各增加 1 级。归属于佩戴者的攻击对有效目标有 20% 概率施加 20 秒中毒 I。 |
 
 #### 白巫女遗物
 
@@ -76,7 +76,7 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | **纯净禁果** | 佩戴契约时食用，永久增加 1 个白巫女遗物槽和 1 个流浪日志槽。每位玩家仅可食用一次。 |
 | **净化弧钢与锻造模板** | 钻石、铁锭和纯净结晶可合成净化弧钢。配合净化弧钢锻造模板升级无垢装备。1.3.0 将甲胄底材改为息金甲胄。 |
 | **无垢甲胄** | 无垢头甲减免 35% 弹射物伤害，胸甲减免 70% 魔法伤害，腿甲减免 35% 火焰伤害，足甲减免 35% 冰冻伤害。 |
-| **纯净触碰与秽鬼之守护** | 净化弧钢、纯净结晶、怨念污秽和下界之星可合成纯净触碰，用于制作秽鬼之守护。主手持剑增加 10 点护甲，挥剑可发出射程 15 格的剑气。 |
+| **纯净触碰与秽鬼之守护** | 净化弧钢、纯净结晶、怨念污秽和下界之星可合成纯净触碰，用于制作秽鬼之守护。主手持剑增加 10 点护甲，满蓄力挥剑发出射程 15 格的剑气，长按攻击键自动挥击。 |
 
 #### 纯化铸造器
 
@@ -118,6 +118,7 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 
 | 类别 | 可调整内容 |
 | --- | --- |
+| **完整配置** | [文件、键名、默认值与范围](docs/CONFIG_REFERENCE.md) · [指令和升级说明](docs/COMMANDS_AND_CONFIG.md) |
 | **获取和装备** | 污秽碎片掉率、战士槽和遗物槽数量、契约与各战士的自然获取开关。 |
 | **战斗和机动** | 诅咒惩罚、伤害、暴击、吸血、攻速、攻击距离、状态触发率与时长、技能冷却、二段跳和冲刺速度。 |
 | **成长和协同** | 护身符等级上限、每次净化的消耗、费林各段伤害与时间、第四段和第五段解锁等级。 |
@@ -160,7 +161,7 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | 生物 | 转化条件与特征 |
 | --- | --- |
 | **雨中转化** | 多数可转化生物露天累计接触污秽降水 10 秒后转化，离开降水后进度逐渐回退。村民与鸡在雨伤致死时转化。 |
-| **秽鬼傀儡、秽鬼国王** | 铁傀儡和唤魔者新增雨中转化途径，保留佩戴契约后使用怨念污秽的方式。两者生命值分别为 200 和 100。 |
+| **秽鬼傀儡、秽鬼国王** | 佩戴契约后使用怨念污秽可转化铁傀儡和唤魔者。1.3.1 起默认免疫雨中转化，整合包可调整。两者生命值分别为 200 和 100。 |
 | **秽鬼僵尸、溺尸、尸壳** | 生命与攻击提高，移动变慢。溺尸攻击附加缓慢，尸壳近战伤害更高。 |
 | **秽鬼骷髅、流浪者、沼骸** | 生命与攻击提高，移动与射击变慢。流浪者保留缓慢箭，沼骸保留中毒箭。沼骸仅限 1.21.1。 |
 | **秽鬼村民** | 转化后敌对。对其使用普通瓶装纯净灵药可启动治愈，基础、延长和强化型均可。喷溅型和滞留型无效。 |
@@ -199,7 +200,7 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | --- | --- |
 | **费林协同攻击** | 五段斩击由随身光点发出，剑气短暂追踪目标，每一段都有独立的动作和轨迹。 |
 | **骑士寂夜** | 联动车万女仆。绑定并由女仆佩戴后，女仆虚影参与费林连斩，攻击属性加成协同伤害。 |
-| **秽鬼之守护** | 重制手持模型与剑气。挥剑时随机发射费林、西丽德、西丽亚、格洛特或尤里乌斯的武器虚影。 |
+| **秽鬼之守护** | 重制手持模型与剑气。满蓄力挥剑时随机发射费林、西丽德、西丽亚、格洛特或尤里乌斯的武器虚影。 |
 | **秽鬼转化** | 佩戴古老民族之契时，可用怨念污秽将符合条件的生物转化为秽鬼。 |
 | **物品与界面** | 重绘材料、饰品、追忆、无垢甲胄和刷怪蛋，更新纯化铸造器模型、Curios 槽位图标及手记配方。 |
 | **Tetra 与 Better Combat** | 纯净触碰可镶嵌至 Tetra 装备并赋予剑气，支持 Better Combat 连续挥击。1.2.1 修复部分改造工具无法触发剑气的问题。 |
@@ -225,7 +226,7 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | **连段判定** | 每段按触发该段时的伤害单独计算，独立判定暴击。后续斩击可以更换目标，飞行中的各段互不覆盖。 |
 | **追忆与标记** | 费林追忆将各段伤害提高至原来的 2.5 倍。海尼尔标记使自身费林对该目标的伤害再提高 50%。 |
 | **秽鬼之守护** | 主手挥击时，从持剑侧随机发出费林的剑、西丽德的链锤、西丽亚的巨锤、格洛特的战锤或尤里乌斯的战枪。五种虚影各占 20%。 |
-| **守护剑气** | 每刻飞行 1 格，射程 15 格。基础伤害为本次攻击基准的 120%，受攻击蓄力与暴击影响，命中可触发费林协同。 |
+| **守护剑气** | 每刻飞行 1 格，射程 15 格。基础伤害为本次攻击基准的 120%，仅满蓄力时释放，保留暴击判定，命中可触发费林协同。 |
 
 #### 骑士寂夜与车万女仆
 
@@ -242,8 +243,9 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | --- | --- |
 | **怨念污秽** | 佩戴契约后，可对符合转化条件的普通生物直接使用怨念污秽，无需等待降雨。生存模式下转化成功消耗 1 份，受归属保护的目标除外。 |
 | **Tetra 纯净触碰** | 在加工台镶嵌纯净触碰消耗 1 点完整度，增加 512 点耐久和 2 点攻击伤害，并赋予「秽鬼守护」剑气。 |
-| **Better Combat** | 开启按住攻击后，秽鬼之守护和已镶嵌纯净触碰的装备均按实际主手出招释放剑气。 |
-| **1.2.1 镶嵌修复** | 已镶嵌的扩展剑、镐、铲和切石刃等可直接生效，无需重新镶嵌。空挥也能释放剑气，伤害随持物攻击力与蓄力变化。取下宝石或物品损坏后失效。 |
+| **Better Combat** | 秽鬼之守护和已镶嵌纯净触碰的装备均在主手满蓄力实际挥出时释放剑气，取消前摇不释放。 |
+| **史诗战斗** | 秽鬼之守护按普通攻击实际出招释放剑气。攻击与固有技能共键时长按优先连挥，固有技能可单独绑键。 |
+| **1.2.1 镶嵌修复** | 已镶嵌的扩展剑、镐、铲和切石刃等可直接生效，无需重新镶嵌。满蓄力空挥也能释放剑气，伤害随持物攻击力变化。取下宝石或物品损坏后失效。 |
 | **装备与模型** | 重绘材料、饰品、莉莉手记、八枚追忆、纯净触碰、纯净禁果及秽鬼刷怪蛋。更新无垢甲胄的图标与穿戴外观、秽鬼之守护的持剑模型与气旋、纯化铸造器的炉腔与悬剑。 |
 | **Curios 与白巫女手记** | 为契约、不死战士、白巫女遗物和流浪日志增加独立空槽图标。手记补全纯化铸造器等配方，新增骑士寂夜条目。 |
 
@@ -376,8 +378,8 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | ![](src/main/resources/assets/purified_undead/textures/item/julius_warrior.png) | **Julius** | Kill a Blighted King while wearing the contract. | −1 final damage on direct melee hits and −20% sprint speed. | +1 block of attack reach, +20% sprint speed and Hero of the Village III. |
 | ![](src/main/resources/assets/purified_undead/textures/item/ulv_warrior.png) | **Ulv** | Sleep at night for at least 5 s and wake normally with a Snow Flower in the main hand and a ghast tear in the offhand. A blue orchid and a Blighted Spirit craft the flower. | −20% attack speed. Hits from entities cost an extra 5% of maximum health. | +20% attack speed. Each stack adds 10% melee damage. Hits within 5 s maintain the combo. The hit after five stacks deals a 50% follow-up and clears the stacks. |
 | ![](src/main/resources/assets/purified_undead/textures/item/eleine_warrior.png) | **Eleine** | With a Tired Heart in the offhand, kill three drowned, Blighted Drowned or Blighted Witches in any combination. A Heart of the Sea and a Blighted Spirit craft the Tired Heart. | −35% swimming speed. | +30% magic damage and Water Breathing underwater. Melee hits have a 30% chance to fire a magic orb for 45% of the hit’s damage. |
-| ![](src/main/resources/assets/purified_undead/textures/item/hoenir_warrior.png) | **Hoenir** | Kill a Blighted creature while affected by at least three different harmful effects. | New harmful effects gain one level. | Halves the duration of new harmful effects and restores 5% of maximum health per second. Direct melee and ranged hits mark targets for 10 s. Ferin deals 50% more damage to the wearer’s marked targets. |
-| ![](src/main/resources/assets/purified_undead/textures/item/faden_warrior.png) | **Faden** | Cure a zombie villager or Blighted Villager. | −0.15 knockback resistance. | +1 effective level of Fortune and Looting. Direct melee and ranged hits have a 20% chance to inflict Poison I for 20 s. |
+| ![](src/main/resources/assets/purified_undead/textures/item/hoenir_warrior.png) | **Hoenir** | Kill a Blighted creature while affected by at least three different harmful effects. | New harmful effects gain one level. | Halves the duration of new harmful effects and restores 5% of maximum health per second. Attacks credited to the wearer mark valid targets for 10 s. Ferin deals 50% more damage to the wearer’s marked targets. |
+| ![](src/main/resources/assets/purified_undead/textures/item/faden_warrior.png) | **Faden** | Cure a zombie villager or Blighted Villager. | −0.15 knockback resistance. | +1 effective level of Fortune and Looting. Attacks credited to the wearer against valid targets have a 20% chance to inflict Poison I for 20 s. |
 
 #### White Witch relics
 
@@ -402,7 +404,7 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | **Pure Forbidden Fruit** | Eating the fruit while wearing the contract permanently adds one relic slot and one Wanderer Log slot. Each player can eat it once. |
 | **Purified Arcsteel and smithing template** | Diamonds, iron ingots and Pure Crystals craft Purified Arcsteel. Its smithing template upgrades equipment to Immaculate gear. Version 1.3.0 changes the armor base to Breathgold. |
 | **Immaculate Armor** | The helmet reduces projectile damage by 35%, the chestplate reduces magic damage by 70%, the leggings reduce fire damage by 35% and the boots reduce freezing damage by 35%. |
-| **Pure Touch and Blighted Guardian** | Purified Arcsteel, Pure Crystals, Blighted Spirits and a nether star craft Pure Touch, a component of Blighted Guardian. The sword grants 10 armor in the main hand and fires a wave up to 15 blocks. |
+| **Pure Touch and Blighted Guardian** | Purified Arcsteel, Pure Crystals, Blighted Spirits and a nether star craft Pure Touch, a component of Blighted Guardian. The sword grants 10 armor in the main hand and fires a wave up to 15 blocks at full charge. Hold attack to repeat. |
 
 #### Purification Foundry
 
@@ -444,6 +446,7 @@ The foundry takes Blighted Spirits on the left and Pure Crystals on the right. E
 
 | Category | Available settings |
 | --- | --- |
+| **Configuration** | [Settings, defaults and ranges](docs/CONFIG_REFERENCE.md) · [Commands and upgrades](docs/COMMANDS_AND_CONFIG.md) |
 | **Acquisition and slots** | Fragment drop rate, warrior and relic slot counts, and individual unlock switches for the contract and warriors. |
 | **Combat and movement** | Curse penalties, damage, critical hits, lifesteal, attack speed, reach, effect chances and durations, cooldowns, jump strength and dash speed. |
 | **Progression and assists** | Talisman level cap, purification cost, Ferin’s damage and timing per strike, and level thresholds for the last two strikes. |
@@ -486,7 +489,7 @@ The foundry takes Blighted Spirits on the left and Pure Crystals on the right. E
 | Mobs | Conversion and traits |
 | --- | --- |
 | **Rain conversion** | Most eligible mobs convert after 10 s of accumulated exposure. Progress decays under cover. Villagers and chickens convert on lethal rain damage. |
-| **Blighted Golem and Blighted King** | Iron golems and evokers can now convert in rain as well as through the contract and a Blighted Spirit. The resulting mobs have 200 and 100 health respectively. |
+| **Blighted Golem and Blighted King** | Use a Blighted Spirit with the contract equipped to convert an iron golem or evoker. From 1.3.1, the default immunity list prevents conversion by rain. The resulting mobs have 200 and 100 health respectively. |
 | **Blighted Zombie, Drowned and Husk** | Higher health and attack damage, with slower movement. Drowned inflict Slowness and husks deal additional melee damage. |
 | **Blighted Skeleton, Stray and Bogged** | Higher health and damage, slower movement and shooting. Strays retain Slowness arrows. Bogged retain poison arrows and are exclusive to 1.21.1. |
 | **Blighted Villager** | Hostile after conversion. A drinkable Pure Elixir starts the cure, including extended and strong variants. Splash and lingering bottles do not work. |
@@ -551,7 +554,7 @@ The foundry takes Blighted Spirits on the left and Pure Crystals on the right. E
 | **Combo hits** | Each strike uses the damage of its own triggering hit and rolls its own critical chance. Later strikes can switch targets while earlier slashes remain in flight. |
 | **Memory and mark** | Ferin’s memory multiplies each strike by 2.5. Hoenir’s mark adds a further 50% against a target marked by the same player. |
 | **Blighted Guardian** | Each main-hand swing launches Ferin’s sword, Siegrid’s flail, Silva’s greathammer, Gerrod’s warhammer or Julius’s lance from the sword side. Each form has a 20% chance. |
-| **Guardian wave** | Travels 1 block per tick for up to 15 blocks. Base damage is 120% of the triggering attack, adjusted for attack charge and critical hits. A hit can trigger Ferin’s assist. |
+| **Guardian wave** | Travels 1 block per tick for up to 15 blocks. Base damage is 120% of the triggering attack, with critical hits applied. Only fully charged swings release waves. A hit can trigger Ferin’s assist. |
 
 #### Knight Nocturne and Touhou Little Maid
 
@@ -568,8 +571,9 @@ The foundry takes Blighted Spirits on the left and Pure Crystals on the right. E
 | --- | --- |
 | **Blighted Spirit** | With the contract equipped, a Blighted Spirit converts eligible mobs without rain. Successful conversions cost one spirit in Survival. Ownership protections still apply. |
 | **Tetra socket** | Socketing Pure Touch at the workbench costs 1 integrity and grants 512 durability, 2 attack damage and the Blighted Guardian wave. |
-| **Better Combat** | With hold-to-attack enabled, Blighted Guardian and socketed equipment release a wave on each main-hand strike. |
-| **1.2.1 socket fix** | Already socketed modular swords, picks, shovels and cutting blades work without resocketing. Swinging at air also fires a wave. Damage scales with held attack damage and charge. Removing the gem or breaking the item disables the effect. |
+| **Better Combat** | Blighted Guardian and socketed equipment release a wave on a fully charged main-hand strike, including held attacks. Feints do not trigger waves. |
+| **Epic Fight** | Blighted Guardian releases waves on actual basic attacks. Holding a shared attack key prioritizes repeated swings. Bind the innate skill separately to use it. |
+| **1.2.1 socket fix** | Already socketed modular swords, picks, shovels and cutting blades work without resocketing. A fully charged air swing also fires a wave. Damage scales with held attack damage. Removing the gem or breaking the item disables the effect. |
 | **Equipment and models** | Redrawn materials, accessories, Lily’s Diary, all eight memories, Pure Touch, Pure Forbidden Fruit and Blighted spawn eggs. Updated Immaculate Armor icons and worn models, the Guardian’s blade and vortex, and the foundry chamber and suspended sword. |
 | **Curios and White Witch’s Diary** | Distinct empty-slot icons identify the contract, warriors, relics and Wanderer Log. The diary adds missing recipes including the foundry, along with a Knight Nocturne entry. |
 

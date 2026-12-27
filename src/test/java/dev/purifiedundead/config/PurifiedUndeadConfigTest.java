@@ -29,6 +29,23 @@ class PurifiedUndeadConfigTest {
     }
 
     @Test
+    void ferinStageListIsValidatedAsOneOrderedGroup() {
+        net.minecraftforge.common.ForgeConfigSpec.ValueSpec stages =
+                PurifiedUndeadConfig.ACCESSORIES_SPEC.getSpec().get("ferin.stageDamageMultipliers");
+        assertTrue(stages.test(List.of(0D, 0.5D, 1D, 1.5D, 20D)));
+        for (var invalid : List.of(
+                List.of(1D, 2D, 3D, 4D),
+                List.of(1D, 2D, 3D, 4D, 5D, 6D),
+                List.of(1D, -0.1D, 3D, 4D, 5D),
+                List.of(1D, 2D, Double.NaN, 4D, 5D),
+                List.of(1D, 2D, 3D, "4", 5D),
+                List.of(1D, 2D, 3D, 4D, 20.1D))) {
+            org.junit.jupiter.api.Assertions.assertFalse(stages.test(invalid));
+            assertEquals(List.of(.75D, .75D, .65D, .65D, 1.25D), stages.correct(invalid));
+        }
+    }
+
+    @Test
     void purificationEyeDefaultsKeepFullProgressRecipeAndNoDelay() {
         var values = PurifiedUndeadConfig.VALUES;
         assertTrue(PurifiedUndeadConfig.get(values.purificationEyeEnabled));
