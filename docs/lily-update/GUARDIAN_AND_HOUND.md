@@ -4,6 +4,8 @@
 
 ## 秽鬼之守护
 
+`1.3.1-lily.13` 校正了第一人称握持。原版铁剑贴图从左下到右上，秽鬼之守护的模型沿局部 Y 轴直立。把原版右手的 25° 减去贴图的 45°，得到直立模型的 −20°。右手使用 `[0, -90, -20]`，左手使用 `[0, 90, 20]`。以握柄为基准，两手平移均为 `[1.13, -0.88, -0.35]`。调试时在相同 FOV 下对比原版铁剑的护手位置和剑身方向，允许加长的剑尖出画。第三人称与剑身比例保持不变。
+
 - 保留物品栏图标、原有伤害、攻击距离与剑气。手持模型使用独立的 64×64 图集 `textures/item/blighted_guardian_hand.png`。红刃和较长的翼钩在同一侧，正反两面的宝石凸出护手。
 - 先修改图集，再在工程根目录用 Python 3 和 Pillow 运行 `python -B scripts/build-guardian-geometry.py`。脚本依据图集各区域的透明边界和截面厚度生成 `geo/item/blighted_guardian.geo.json`。贴图中的透明格会改变轮廓，移动图集分区时也要更新脚本与气旋取色点。
 - 运行 `python -B scripts/export-guardian-blockbench.py` 可导出内嵌贴图的 `outputs/guardian-art/Guardian.bbmodel`。保留单独修改过的工程，重新导出会覆盖该路径。
