@@ -11,6 +11,12 @@ import static dev.purifiedundead.lilyupdate.client.LilyClips.*;
  * All clips keep their authored local movement. World travel comes from LilyFigure only.
  */
 final class LilyMotion implements LilyFigure.Presentation {
+    final LilyRide ride = new LilyRide();
+
+    float riding(LilyFigure figure, float partial) {
+        return ride.weight(figure, partial);
+    }
+
     int active;
     float phase, localY, flash;
     volatile boolean vanish;
@@ -258,6 +264,7 @@ final class LilyMotion implements LilyFigure.Presentation {
     }
 
     @Override public void tick(LilyFigure e) {
+        ride.tick(e);
         inertia(e);
         long now = e.level().getGameTime();
         double dx = e.getX() - e.xo, dz = e.getZ() - e.zo, dy = e.getY() - e.yo;
@@ -429,8 +436,11 @@ final class LilyMotion implements LilyFigure.Presentation {
     private int lastClip = -1, lastOverlay = -1, lastCast;
     private double blendStart, lastFrame;
     private float blendLength;
+    private boolean lastRiding;
 
-    void blend(Object token, float[] pose, double frame) {
+    void blend(Object token, float[] pose, double frame, boolean riding) {
+        boolean dismount = lastRiding && !riding;
+        lastRiding = riding;
         if (rig != token) {
             rig = token;
             lastPose = new float[pose.length];
@@ -439,9 +449,9 @@ final class LilyMotion implements LilyFigure.Presentation {
         }
         if (lastClip < 0 || frame < lastFrame || frame - lastFrame > 4 || teleport(mode)) {
             blendLength = 0;
-        } else if (lastClip != clip || lastOverlay != overlay || lastCast != assist) {
+        } else if (dismount || lastClip != clip || lastOverlay != overlay || lastCast != assist) {
             blendStart = frame;
-            blendLength = mode == LilyMove.LAND || clip == KICK || clip == AIR ? 1.5f : 2.5f;
+            blendLength = dismount || mode == LilyMove.LAND || clip == KICK || clip == AIR ? 1.5f : 2.5f;
             for (int i = 0; i < pose.length; i++) offset[i] = lastPose[i] - pose[i];
         }
         if (blendLength > 0 && frame - blendStart < blendLength) {

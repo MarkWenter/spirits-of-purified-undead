@@ -24,7 +24,7 @@ public final class RavenFacingSmoke {
         var target = EntityType.ZOMBIE.create(level);
         try {
             ordinary.bind(owner, bell);
-            retinue.follow(owner, center, 90, true, false, () -> bell);
+            retinue.follow(owner, center, 90, true, () -> bell);
             var birds = level.getEntitiesOfClass(MerchantRaven.class, AABB.ofSize(center, 8, 8, 8));
             check(birds.size() == 1, "formation spawn");
             var bird = birds.get(0);
@@ -42,7 +42,7 @@ public final class RavenFacingSmoke {
             facing(ordinary, 0);
             facing(bird, 90);
             check(bird.position().distanceTo(perch) < .001, "independent perch");
-            retinue.follow(owner, center, -90, true, false, () -> bell);
+            retinue.follow(owner, center, -90, true, () -> bell);
             for (int i = 0; i < 6; i++) bird.tick();
             facing(bird, -90);
             facing(ordinary, 0);
@@ -50,7 +50,7 @@ public final class RavenFacingSmoke {
 
             var moved = center.add(0, 20, 0);
             owner.setYRot(-90);
-            retinue.follow(owner, moved, 90, true, false, () -> bell);
+            retinue.follow(owner, moved, 90, true, () -> bell);
             facing(bird, 90);
             check(bird.distanceToSqr(moved) < 9, "recall");
 

@@ -31,9 +31,9 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 
 /** Server only. Positions are supplied by the companion adapter, never inferred from rendered bones. */
 public final class KeepsakeAura {
-    private static final int YOUTH = 1, BIRD = 1 << 2, HOUND = 1 << 3, BOW = 1 << 4,
+    private static final int YOUTH = 1, BIRD = 1 << 2, BOW = 1 << 4,
             SUBJECT = 1 << 8, AXE = 1 << 9, CHIEF = 1 << 12, DRAGON = 1 << 15;
-    private static final int ANY = YOUTH | BIRD | HOUND | BOW | SUBJECT | AXE | CHIEF | DRAGON;
+    private static final int ANY = YOUTH | BIRD | BOW | SUBJECT | AXE | CHIEF | DRAGON;
     private static final Map<UUID, KeepsakeAura> ACTIVE = new HashMap<>();
 
     private final ServerPlayer owner;
@@ -95,7 +95,7 @@ public final class KeepsakeAura {
         this.mask = mask;
         center = origin.add(0, .76, 0);
         boolean bird = (mask & BIRD) != 0;
-        pets.follow(owner, origin, bird ? Keepsake.heading(owner) : owner.getYRot(), bird, (mask & HOUND) != 0, bell);
+        pets.follow(owner, origin, bird ? Keepsake.heading(owner) : owner.getYRot(), bird, bell);
         int radius = KeepsakeConfig.auraRadius();
         int phase = Math.floorMod(owner.tickCount + owner.getId(), 20);
         if ((mask & CHIEF) != 0) grow(origin, radius, phase);

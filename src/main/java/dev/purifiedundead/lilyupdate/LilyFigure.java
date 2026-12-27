@@ -25,6 +25,7 @@ public final class LilyFigure extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Long> CAST_TIME = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> PHASING = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> PRAYER = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> RIDING = SynchedEntityData.defineId(LilyFigure.class, EntityDataSerializers.BOOLEAN);
     private float aimYaw;
     private long aimUntil;
     private static final LilyForm[] FORMS = LilyForm.values();
@@ -55,6 +56,8 @@ public final class LilyFigure extends Entity implements GeoEntity {
 
     public LilyForm form() { return FORMS[entityData.get(SHAPE)]; }
     public int ownerId() { return entityData.get(OWNER); }
+    public boolean rideEnabled() { return entityData.get(RIDING); }
+    void rideEnabled(boolean enabled) { if (enabled != rideEnabled()) entityData.set(RIDING, enabled); }
     public LilyMove move() { return MOVES[entityData.get(MOVE)]; }
     public long moveStart() { return entityData.get(SINCE); }
     public int assist() { return entityData.get(CAST); }
@@ -205,6 +208,7 @@ public final class LilyFigure extends Entity implements GeoEntity {
         entityData.define(CAST_TIME, 0L);
         entityData.define(PRAYER, -1L);
         entityData.define(PHASING, false);
+        entityData.define(RIDING, false);
     }
     @Override protected void readAdditionalSaveData(CompoundTag tag) {}
     @Override protected void addAdditionalSaveData(CompoundTag tag) {}

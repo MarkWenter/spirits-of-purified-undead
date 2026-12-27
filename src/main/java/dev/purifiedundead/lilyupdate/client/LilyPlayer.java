@@ -22,7 +22,8 @@ final class LilyPlayer {
     private GeoBone[] parts = {};
     private float[] rest, current, upper, previousUpper, idleBase;
     private GeoBone root;
-    private static final int STRIDE = 9;
+    private LilySeat seat;
+    static final int STRIDE = 9;
     private int pelvis, head, torso, irisL, irisR;
     private Object rigToken;
     private static final int BLINK = find("blink");
@@ -54,13 +55,13 @@ final class LilyPlayer {
         }
     }
 
-    private record Take(Curve[] data) {
+    record Take(Curve[] data) {
         void sample(float[] target, float ticks, float weight) {
             for (Curve c:data) c.write(target,ticks,weight);
         }
     }
 
-    private Curve curve(int base, KeyframeStack<? extends Keyframe<?>> stack) {
+    private static Curve curve(float[] rest, int base, KeyframeStack<? extends Keyframe<?>> stack) {
         var x=stack.xKeyframes();
         var y=stack.yKeyframes();
         var z=stack.zKeyframes();
@@ -83,15 +84,19 @@ final class LilyPlayer {
     private Take take(GeoModel<LilyFigure> model, LilyFigure e, int clip) {
         if (cache[clip]!=null) return cache[clip];
         Animation a=model.getAnimation(e,"animation.lily."+NAMES[clip]);
+        return cache[clip]=bake(a,ids,rest);
+    }
+
+    static Take bake(Animation a, Map<String,Integer> ids, float[] rest) {
         Curve[] out=new Curve[a.boneAnimations().length*3];
         int n=0;
         for (var track:a.boneAnimations()) {
             int index=ids.get(track.boneName())*STRIDE;
-            if ((out[n]=curve(index,track.rotationKeyFrames()))!=null) n++;
-            if ((out[n]=curve(index+3,track.positionKeyFrames()))!=null) n++;
-            if ((out[n]=curve(index+6,track.scaleKeyFrames()))!=null) n++;
+            if ((out[n]=curve(rest,index,track.rotationKeyFrames()))!=null) n++;
+            if ((out[n]=curve(rest,index+3,track.positionKeyFrames()))!=null) n++;
+            if ((out[n]=curve(rest,index+6,track.scaleKeyFrames()))!=null) n++;
         }
-        return cache[clip]=new Take(Arrays.copyOf(out,n));
+        return new Take(Arrays.copyOf(out,n));
     }
 
     private void bind(GeoBone b) {
@@ -103,6 +108,7 @@ final class LilyPlayer {
         ids.clear();
         Arrays.fill(cache,null);
         bind(base);
+        seat = new LilySeat(ids, STRIDE);
         parts=new GeoBone[ids.size()];
         rest=new float[parts.length*STRIDE];
         current=rest.clone();
@@ -181,6 +187,10 @@ final class LilyPlayer {
         single(model,e,m.clip,m.time,current);
         // The live yaw already includes the turn. Keep its steps and relative shoulders.
         if (m.turning) current[pelvis+1]=rest[pelvis+1];
+        // Replace just the ground gait, leaving the cast/prayer and gaze layers above it.
+        float riding = m.riding(e, partial);
+        if (riding > 0) seat.apply(current, riding, m.ride.phase(partial),
+                e.move() == dev.purifiedundead.lilyupdate.LilyMove.RUN);
         if (m.overlay>=0)
             layer(model,e,m.overlay,m.upperTime,SECONDS[m.overlay],current,m.previousOverlay,true);
         if (m.blinking) {
@@ -195,7 +205,7 @@ final class LilyPlayer {
         current[torso+1]+=(float)Math.toRadians(m.chestYaw);
         current[pelvis]+=(float)Math.toRadians(m.inclination);
         current[pelvis+2]+=(float)Math.toRadians(m.bank);
-        m.blend(rigToken,current,e.tickCount+(double)partial);
+        m.blend(rigToken,current,e.tickCount+(double)partial,riding > 0);
         present(m,m.clip,m.time,m.yaw(e,partial));
     }
 

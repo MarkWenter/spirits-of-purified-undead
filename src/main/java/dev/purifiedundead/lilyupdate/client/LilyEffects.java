@@ -35,6 +35,7 @@ final class LilyEffects extends GeoEntityRenderer<LilyFigure> {
                 : super.getRenderType(e, texture, buffers, partial);
     }
     private final Featherlight feathers;
+    private final LilyMount mount = new LilyMount();
 
     // Each form has its own baked skeleton, pose cache and effects.
     private final Map<LilyForm, GeoEntityRenderer<LilyFigure>> variants;
@@ -89,6 +90,11 @@ final class LilyEffects extends GeoEntityRenderer<LilyFigure> {
         float proximity = (float)Math.min(1, (dx*dx + dy*dy + dz*dz) / .81);
         opacity = (1 - .56f * m.veil(partial)) * (.22f + .78f * proximity);
         super.render(e, yaw, partial, stack, source, light);
+        float riding = m.riding(e, partial);
+        if (riding > 0 && !e.isInvisible() && !m.vanish) {
+            GeoBone dog = mount.sample(m.ride, partial);
+            if (dog != null) drawMount(e, m, dog, partial, riding, stack, source, light);
+        }
         if (opacity < .95f || d2 >= 1024 || e.isInvisible() || (m.vanish && m.flash == 0)) return;
         feathers.render(e,stack,source,d2);
         VertexConsumer v = source.getBuffer(GLOW);
@@ -110,6 +116,23 @@ final class LilyEffects extends GeoEntityRenderer<LilyFigure> {
             stack.mulPose(camera.rotation());
             stack.translate(0,0,.43);
             quad(stack,v,BRIGHT,.82f*m.flash,236,253,255,(int)(194*m.flash));
+            stack.popPose();
+        }
+    }
+
+    private void drawMount(LilyFigure e, LilyMotion motion, GeoBone dog, float partial, float weight,
+                           PoseStack stack, MultiBufferSource buffers, int light) {
+        stack.pushPose();
+        try {
+            stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180 - motion.yaw(e, partial)));
+            // Emerge under the rising seat over four ticks. Never carry a fading dog into a jump.
+            float scale = LilyRide.HOUND_SCALE * (.82f + .18f * weight);
+            stack.scale(scale, scale, scale);
+            RenderType type = weight < 1 || opacity < 1 ? RenderType.entityTranslucent(LilyMount.SKIN)
+                    : RenderType.entityCutoutNoCull(LilyMount.SKIN);
+            super.renderRecursively(stack, e, dog, type, buffers, buffers.getBuffer(type), true,
+                    partial, light, OverlayTexture.NO_OVERLAY, 1, 1, 1, weight);
+        } finally {
             stack.popPose();
         }
     }

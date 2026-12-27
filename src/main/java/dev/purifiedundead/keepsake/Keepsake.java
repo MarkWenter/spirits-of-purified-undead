@@ -23,11 +23,12 @@ import top.theillusivec4.curios.api.CuriosApi;
 
 import static dev.purifiedundead.keepsake.KeepsakeConfig.*;
 
-/** The relic owns gameplay. The companion adapter exposes only world position, facing and a prayer cue. */
+/** The relic owns gameplay. Only the adapter knows the companion entity and its movement states. */
 public final class Keepsake {
     public interface Companion {
         Vec3 position(ServerPlayer player);
         default float heading(ServerPlayer player) { return player.getYRot(); }
+        default void riding(ServerPlayer player, boolean enabled) {}
         void pray(ServerPlayer player);
     }
 
@@ -116,6 +117,9 @@ public final class Keepsake {
             modifier(p.getAttribute(Attributes.ARMOR), ARMOR, (equipped & (1 << 1)) != 0 ? armorBonus() : 0);
             modifier(p.getAttribute(net.minecraftforge.common.ForgeMod.STEP_HEIGHT_ADDITION.get()), STEP,
                     (equipped & (1 << 11)) != 0 ? stepBonus() : 0);
+            // The maiden unlocks a visual layer only. Reuse the validated mask, even
+            // when she is the sole socket and there is no gameplay aura to tick.
+            if (companion != null) companion.riding(p, (equipped & (1 << 3)) != 0);
             Vec3 origin = mask >= 0 ? position(p) : null;
             KeepsakeAura.tick(p, origin, mask);
             if (mask < 0) continue;

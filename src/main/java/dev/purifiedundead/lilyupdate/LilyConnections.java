@@ -28,6 +28,11 @@ final class LilyConnections {
                 LilyFigure actor = present(player);
                 return actor == null ? player.getYRot() : actor.getYRot();
             }
+            @Override public void riding(ServerPlayer player, boolean enabled) {
+                LilyFigure actor = LilyFollow.figure(player);
+                if (actor != null && !actor.isRemoved() && actor.level() == player.level()
+                        && actor.ownerId() == player.getId()) actor.rideEnabled(enabled);
+            }
             @Override public void pray(ServerPlayer player) {
                 LilyFigure actor = LilyFollow.figure(player);
                 if (actor != null) actor.pray();
