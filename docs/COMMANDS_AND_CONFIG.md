@@ -1,6 +1,6 @@
 # 配置与管理指令
 
-适用于 1.3.1-lily.14，Forge 1.20.1 与 NeoForge 1.21.1。主指令 `/purifiedundead` 支持 Tab 补全。玩家可查询自己的进度并解除自己的女仆绑定。管理操作及查看其他玩家进度要求权限等级 2。以玩家为执行者的指令不能直接从控制台使用。目标只接受当前在线玩家，支持 `@s`、`@a` 等玩家选择器，不修改离线存档。
+适用于 1.3.1-lily.15，Forge 1.20.1 与 NeoForge 1.21.1。主指令 `/purifiedundead` 支持 Tab 补全。玩家可查询自己的进度并解除自己的女仆绑定。管理操作及查看其他玩家进度要求权限等级 2。以玩家为执行者的指令不能直接从控制台使用。目标只接受当前在线玩家，支持 `@s`、`@a` 等玩家选择器，不修改离线存档。
 
 ## 指令表
 
@@ -48,13 +48,13 @@
 | `purified_undead-accessories.toml` | 护身符、八组战士、遗物、求净之眼、莉莉、骑士寂夜 | 双端同步，重启 |
 | `purified_undead-slate.toml` | 追忆和石板 | 双端同步，重启 |
 | `purified_undead-client.toml` | 骑士寂夜的虚影、动作和显示比例 | 仅客户端。虚影开关也可用按键切换 |
-| `purified_undead-*.properties` | 息金、无秽工具、王城骑士、奥义和三组武装，共七份 | 双端同步，重启 |
+| `purified_undead-*.properties` | 息金、无秽工具、王城骑士、奥义、三组武装及[秽鬼生物](BLIGHTED_MOB_CONFIG.md)，共八份 | 双端同步，重启 |
 | `purified_undead-blighted-rain-immunity.json` | 污秽之雨免疫列表，默认阻止原版唤魔者与铁傀儡在雨中转化 | 服务端或单机实例重启 |
 | `purified_undead-foundry.json` | 铸造和灌注配方 | 管理员重载或重启，同步在线客户端 |
 
 ### 排查数值与描述不一致
 
-先在服务器使用 `/purifiedundead config accessories individual.tired_heart.damageBonus` 查询疲惫的心，或用 `/purifiedundead config accessories knightNocturne.sampleTicks` 查询采样间隔。查询的是加载后的值。客户端提示与移动预测还会读取本地配置，应同步相关文件。服务端查询不包含客户端显示偏好、武装属性或 JSON 文件。
+先在服务器使用 `/purifiedundead config accessories individual.tired_heart.damageBonus` 查询疲惫的心，或用 `/purifiedundead config accessories knightNocturne.sampleTicks` 查询采样间隔。查询的是加载后的值。客户端提示与移动预测还会读取本地配置，应同步相关文件。服务端查询不包含客户端显示偏好、武装和生物属性或 JSON 文件。
 
 ### 升级旧整合包
 

@@ -1,5 +1,6 @@
 package dev.purifiedundead.blightedrain.mob;
 
+import dev.purifiedundead.blightedarmaments.BlightedMobSettings;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.animal.*;
@@ -184,7 +185,8 @@ public final class BlightedMobContent {
         e.put(
                 ZOMBIE.get(),
                 Zombie.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 30)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(ZOMBIE.get()).maxHealth())
                         .add(
                                 net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
                                 0.161)
@@ -192,7 +194,8 @@ public final class BlightedMobContent {
         e.put(
                 SKELETON.get(),
                 AbstractSkeleton.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 30)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(SKELETON.get()).maxHealth())
                         .add(
                                 net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
                                 0.175)
@@ -200,7 +203,8 @@ public final class BlightedMobContent {
         e.put(
                 DROWNED.get(),
                 Zombie.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 30)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(DROWNED.get()).maxHealth())
                         .add(
                                 net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
                                 0.161)
@@ -208,7 +212,8 @@ public final class BlightedMobContent {
         e.put(
                 HUSK.get(),
                 Zombie.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 30)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(HUSK.get()).maxHealth())
                         .add(
                                 net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
                                 0.161)
@@ -216,7 +221,8 @@ public final class BlightedMobContent {
         e.put(
                 STRAY.get(),
                 AbstractSkeleton.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 30)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(STRAY.get()).maxHealth())
                         .add(
                                 net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
                                 0.175)
@@ -224,7 +230,8 @@ public final class BlightedMobContent {
         e.put(
                 VILLAGER.get(),
                 Zombie.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 30)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(VILLAGER.get()).maxHealth())
                         .add(
                                 net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
                                 0.25)
@@ -233,47 +240,56 @@ public final class BlightedMobContent {
                 PILLAGER.get(),
                 Pillager.createAttributes()
                         .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, 3.0)
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 48)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(PILLAGER.get()).maxHealth())
                         .build());
         e.put(
                 VINDICATOR.get(),
                 Vindicator.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 48)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(VINDICATOR.get()).maxHealth())
                         .build());
         e.put(
                 WITCH.get(),
                 Witch.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 52)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(WITCH.get()).maxHealth())
                         .build());
         e.put(
                 PIG.get(),
                 Pig.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 20)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(PIG.get()).maxHealth())
                         .build());
         e.put(
                 COW.get(),
                 Cow.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 20)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(COW.get()).maxHealth())
                         .build());
         e.put(
                 SHEEP.get(),
                 Sheep.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 16)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(SHEEP.get()).maxHealth())
                         .build());
         e.put(
                 CHICKEN.get(),
                 Chicken.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 8)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(CHICKEN.get()).maxHealth())
                         .build());
         e.put(
                 HORSE.get(),
                 AbstractHorse.createBaseHorseAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 106)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(HORSE.get()).maxHealth())
                         .build());
         e.put(
                 DONKEY.get(),
                 AbstractChestedHorse.createBaseChestedHorseAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 106)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(DONKEY.get()).maxHealth())
                         .build());
         e.put(
                 SPIDER.get(),
@@ -281,7 +297,8 @@ public final class BlightedMobContent {
                         .add(
                                 net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
                                 .24)
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 24)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(SPIDER.get()).maxHealth())
                         .build());
     }
 

@@ -1,0 +1,19 @@
+{
+  "name": "Forbidden Experiment Log",
+  "icon": "purified_undead:forbidden_experiment_log",
+  "category": "purified_undead:contract_path",
+  "sortnum": 118,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "A horror born of sculk and Blight dropped this log of mad experiments. With Faden and Eleine’s help, might you glean something a little less mad…?",
+      "item": "purified_undead:forbidden_experiment_log",
+      "title": "Experiment Log",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A material. Could it awaken someone in the Purification Foundry…?$(br2)A Blighted Warden drops one log when defeated."
+    }
+  ]
+}

@@ -2,13 +2,16 @@ package dev.purifiedundead.keepsake;
 
 import com.mojang.authlib.GameProfile;
 import dev.purifiedundead.api.PurifiedUndeadScripts;
+import dev.purifiedundead.config.PurifiedUndeadConfig;
 import dev.purifiedundead.content.ModItems;
+import dev.purifiedundead.content.item.AncientContractItem;
 import java.util.UUID;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.FakePlayer;
+import top.theillusivec4.curios.api.CuriosApi;
 
 /** Single-slot script reads, menu decoding, rejected data and ordinary shift-clicks. */
 public final class KeepsakeStorageSmoke {
@@ -63,6 +66,40 @@ public final class KeepsakeStorageSmoke {
         KeepsakeSlots.write(relic, contents);
         check(new KeepsakeMenu(3, inventory, false).stillValid(player), "reopen after recovery");
         System.out.println("KEEPSAKE_STORAGE_OK detached reads, 16 slots, invalid data and shift-click");
+        unique(player, saved);
+        dev.purifiedundead.combat.LilyAssistSmoke.run(level);
+    }
+
+    private static void unique(FakePlayer player, ItemStack loaded) {
+        // Grow the Curios group, including the visibility data used by insertItem's SlotContext.
+        var group = CuriosApi.getCuriosInventory(player).orElseThrow(IllegalStateException::new)
+                .getCurios().get(AncientContractItem.WHITE_WITCH_RELIC_SLOT_ID);
+        if (group.getSlots() < 2) group.grow(2 - group.getSlots());
+        group.update();
+        var slots = group.getStacks();
+        check(slots.getSlots() >= 2 && group.getRenders().size() >= 2, "two usable relic slots");
+        var switchValue = PurifiedUndeadConfig.VALUES.allowDuplicateWhiteWitchRelics;
+        boolean initial = switchValue.get();
+        try {
+            var empty = new ItemStack(ModItems.LOST_KEEPSAKE.get());
+            for (boolean allow : new boolean[]{true, false}) {
+                switchValue.set(allow);
+                check(slots.insertItem(0, loaded.copy(), false).isEmpty(), "equip first keepsake");
+                check(slots.isItemValid(0, empty), "replace in same slot");
+                check(!slots.isItemValid(1, empty)
+                        && !slots.insertItem(1, empty.copy(), false).isEmpty()
+                        && slots.getStackInSlot(1).isEmpty(), "deny second keepsake");
+                check(ItemStack.matches(loaded, slots.extractItem(0, 1, false)), "keep all sixteen items");
+                check(slots.isItemValid(1, empty), "equip elsewhere after removal");
+                var heart = new ItemStack(ModItems.TIRED_HEART.get());
+                slots.setStackInSlot(0, heart);
+                check(slots.isItemValid(1, heart.copy()) == allow, "ordinary duplicate rule");
+                slots.setStackInSlot(0, ItemStack.EMPTY);
+            }
+            System.out.println("KEEPSAKE_UNIQUE_OK Curios insert, replace, remove and duplicate settings");
+        } finally {
+            switchValue.set(initial);
+        }
     }
 
     private static void rename(ItemStack item, String value) {

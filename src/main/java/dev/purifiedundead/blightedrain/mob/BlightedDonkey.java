@@ -29,6 +29,6 @@ public final class BlightedDonkey extends Donkey implements BlightedVariant {
     protected void randomizeAttributes(net.minecraft.util.RandomSource random) {
         super.randomizeAttributes(random);
         var health = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
-        health.setBaseValue(health.getBaseValue() * 2);
+        health.setBaseValue(health.getBaseValue() * BlightedMobRules.healthFactor(this));
     }
 }

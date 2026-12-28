@@ -1,5 +1,6 @@
 package dev.purifiedundead.progress;
 
+import dev.purifiedundead.blightedarmaments.BlightedMobSettings;
 import dev.purifiedundead.content.ModEntities;
 import dev.purifiedundead.entity.BlightedKingEntity;
 import dev.purifiedundead.entity.BlightedHealth;
@@ -38,7 +39,8 @@ public final class JuliusAcquisitionEvents {
         CompoundTag data = original.saveWithoutId(new CompoundTag());
         data.remove("UUID");
         king.load(data);
-        king.getAttribute(Attributes.MAX_HEALTH).setBaseValue(BlightedKingEntity.MAX_HEALTH);
+        king.getAttribute(Attributes.MAX_HEALTH)
+                .setBaseValue(BlightedMobSettings.of(king.getType()).maxHealth());
         king.setHealth(
                 BlightedHealth.rescale(previousHealth, previousMaximum, king.getMaxHealth()));
         king.getPersistentData().putBoolean(BLIGHTED_KING_KEY, true);

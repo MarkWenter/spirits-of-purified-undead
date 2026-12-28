@@ -2,6 +2,7 @@ package dev.purifiedundead.entity;
 
 import static dev.purifiedundead.entity.BlightedWardenCombat.*;
 
+import dev.purifiedundead.blightedarmaments.BlightedMobSettings;
 import dev.purifiedundead.blightedrain.mob.BlightedVariant;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -19,7 +20,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.ai.behavior.warden.SonicBoom;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.warden.AngerLevel;
@@ -35,10 +40,12 @@ public final class BlightedWarden extends Warden implements BlightedVariant {
     public static final double FOLLOW_RANGE = 40;
     public static final int IDLE = 0, LEAP = 1, WHIP = 2;
     private static final int IMPACT = 3;
+    private static final String HEALTH_VERSION = "PurifiedUndeadWardenHealth";
     private static final String QUARRY = "PurifiedUndeadQuarry";
     private static final EntityDataAccessor<Long> MOTION =
             SynchedEntityData.defineId(BlightedWarden.class, EntityDataSerializers.LONG);
 
+    private final AttributeInstance maxHealthAttribute;
     private final VibrationSystem.User hearing = new Hearing(super.getVibrationUser());
     private UUID restoring;
     private int restoreTicks;
@@ -49,7 +56,36 @@ public final class BlightedWarden extends Warden implements BlightedVariant {
 
     public BlightedWarden(EntityType<? extends Warden> type, Level level) {
         super(type, level);
+        // Materialize the syncable attribute even with low server-side settings.
+        maxHealthAttribute = getAttribute(Attributes.MAX_HEALTH);
         setPersistenceRequired();
+    }
+
+    // LivingEntity.getMaxHealth() delegates here on both sides. Only compensate
+    // for this mob's capped value. Never change the global vanilla attribute.
+    @Override
+    public double getAttributeValue(Attribute key) {
+        double value = super.getAttributeValue(key);
+        if (key != Attributes.MAX_HEALTH || !(key instanceof RangedAttribute range)
+                || value != range.getMaxValue() || value >= 1_000_000) return value;
+        // LivingEntity calls getMaxHealth before attribute owners are bound by
+        // Apothic Attributes. Read the supplier without creating an instance.
+        if (maxHealthAttribute == null)
+            return Math.max(value, Math.min(getAttributes().getBaseValue(key), 1_000_000));
+        double base = maxHealthAttribute.getBaseValue();
+        // Match AttributeInstance's flat, multiplied-base, then multiplied-total order.
+        var modifiers = maxHealthAttribute.getModifiers();
+        for (var modifier : modifiers)
+            if (modifier.getOperation() == AttributeModifier.Operation.ADDITION)
+                base += modifier.getAmount();
+        double result = base;
+        for (var modifier : modifiers)
+            if (modifier.getOperation() == AttributeModifier.Operation.MULTIPLY_BASE)
+                result += base * modifier.getAmount();
+        for (var modifier : modifiers)
+            if (modifier.getOperation() == AttributeModifier.Operation.MULTIPLY_TOTAL)
+                result *= 1 + modifier.getAmount();
+        return Double.isFinite(result) ? Math.max(value, Math.min(result, 1_000_000)) : value;
     }
 
     @Override
@@ -155,6 +191,7 @@ public final class BlightedWarden extends Warden implements BlightedVariant {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putInt(HEALTH_VERSION, 1);
         LivingEntity target = getTarget();
         if (target != null && target.isAlive()) tag.putUUID(QUARRY, target.getUUID());
         else if (restoring != null) tag.putUUID(QUARRY, restoring);
@@ -163,12 +200,31 @@ public final class BlightedWarden extends Warden implements BlightedVariant {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        migrateHealth(tag);
         setPersistenceRequired();
         restoring = tag.hasUUID(QUARRY) ? tag.getUUID(QUARRY) : null;
         restoreTicks = 200;
         // Never replay a partially committed impact from disk.
         begin(IDLE);
         jump = null;
+    }
+
+    private void migrateHealth(CompoundTag tag) {
+        // Conversions explicitly drop the source UUID. Only upgrade old saved
+        // Wardens using the previous default. Keep command/mod-edited bases.
+        if (tag.contains(HEALTH_VERSION) || !tag.hasUUID("UUID") || !tag.contains("Health", 99)) return;
+        var health = getAttribute(Attributes.MAX_HEALTH);
+        if (health.getBaseValue() != 1000) {
+            // Older fresh spawns could omit unchanged attributes from their save.
+            var attributes = tag.getList("Attributes", 10);
+            for (int i = 0; i < attributes.size(); i++)
+                if ("minecraft:generic.max_health".equals(attributes.getCompound(i).getString("Name")))
+                    return;
+            health.setBaseValue(1000);
+        }
+        float oldMax = getMaxHealth();
+        health.setBaseValue(BlightedMobSettings.of(getType()).maxHealth());
+        setHealth(BlightedHealth.rescale(tag.getFloat("Health"), oldMax, getMaxHealth()));
     }
 
     @Override
@@ -321,7 +377,8 @@ public final class BlightedWarden extends Warden implements BlightedVariant {
             server.sendParticles(ParticleTypes.CRIMSON_SPORE, getX() + 5*x, getY() + 1.25,
                     getZ() + 5*z, 10, .75, .5, .75, 0);
         }
-        float damage = (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * (slam ? 1 : .4));
+        float damage = (float) (getAttributeValue(Attributes.ATTACK_DAMAGE)
+                * BlightedMobSettings.wardenStrike(slam));
         for (var victim : server.getEntitiesOfClass(LivingEntity.class,
                 getBoundingBox().inflate(range, 2, range), this::canTargetEntity)) {
             double dx = victim.getX() - getX(), dz = victim.getZ() - getZ();

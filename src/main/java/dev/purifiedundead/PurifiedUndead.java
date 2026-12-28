@@ -1,5 +1,6 @@
 package dev.purifiedundead;
 
+import dev.purifiedundead.blightedarmaments.BlightedMobSettings;
 import com.mojang.logging.LogUtils;
 
 import dev.purifiedundead.combat.ContractCurseIntegrityEvents;
@@ -221,19 +222,22 @@ public final class PurifiedUndead {
         event.put(
                 ModEntities.BLIGHTED_WARDEN.get(),
                 net.minecraft.world.entity.monster.warden.Warden.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 1000)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(ModEntities.BLIGHTED_WARDEN.get()).maxHealth())
                         .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE,
                                 dev.purifiedundead.entity.BlightedWarden.FOLLOW_RANGE)
                         .build());
         event.put(
                 ModEntities.BLIGHTED_GOLEM.get(),
                 IronGolem.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 200)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(ModEntities.BLIGHTED_GOLEM.get()).maxHealth())
                         .build());
         event.put(
                 ModEntities.BLIGHTED_KING.get(),
                 net.minecraft.world.entity.monster.Evoker.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 100)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(ModEntities.BLIGHTED_KING.get()).maxHealth())
                         .build());
     }
 

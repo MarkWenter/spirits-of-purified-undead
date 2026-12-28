@@ -156,6 +156,8 @@ public final class MemoryEffects {
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void outgoing(LivingHurtEvent e) {
+        // Lily samples this multiplier on release, before the blade reaches its target.
+        if (e.getSource() instanceof dev.purifiedundead.combat.LilyAssistSource) return;
         if (!(e.getSource().getEntity() instanceof ServerPlayer p)
                 || e.getAmount() <= 0
                 || !active(p, "julius")

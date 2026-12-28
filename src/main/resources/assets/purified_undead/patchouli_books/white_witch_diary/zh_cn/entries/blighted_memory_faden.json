@@ -22,7 +22,9 @@
     {
       "type": "purified_undead:memory_crafting",
       "tablet": "purified_undead:forged_slate_faden",
-      "memory": "purified_undead:blighted_memory_faden"
+      "memory": "purified_undead:blighted_memory_faden",
+      "heading": "无序合成",
+      "description": "将两件材料放入工作台的任意两格。合成后，铸造的石板残片会留在工作台中。"
     }
   ]
 }

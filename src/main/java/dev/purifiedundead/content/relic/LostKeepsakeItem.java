@@ -15,6 +15,12 @@ public final class LostKeepsakeItem extends WhiteWitchRelicItem {
         super(new Properties().rarity(net.minecraft.world.item.Rarity.RARE));
     }
 
+    // One companion and one prayer pool per wearer, even when other relics can stack.
+    @Override
+    protected boolean allowsDuplicates() {
+        return false;
+    }
+
     @Override
     public ResourceLocation relicId() {
         return ResourceLocation.fromNamespaceAndPath("purified_undead", "lost_keepsake");

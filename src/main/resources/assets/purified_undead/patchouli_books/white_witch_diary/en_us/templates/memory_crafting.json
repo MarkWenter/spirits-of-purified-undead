@@ -4,7 +4,7 @@
       "type": "patchouli:header",
       "x": -1,
       "y": -1,
-      "text": "无序合成"
+      "text": "#heading"
     },
     {
       "type": "patchouli:separator",
@@ -44,7 +44,7 @@
       "type": "patchouli:text",
       "x": 0,
       "y": 91,
-      "text": "将两件材料放入工作台的任意两格。合成后，铸造的石板残片会留在工作台中。"
+      "text": "#description"
     }
   ]
 }

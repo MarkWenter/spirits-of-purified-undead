@@ -1,14 +1,14 @@
 {
-  "name": "纯净触碰",
+  "name": "Pure Touch",
   "icon": "purified_undead:pure_touch",
   "category": "purified_undead:purified_items",
   "sortnum": 41,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "以污秽与净化交织而成，少女的意志陪伴她和他们走过了边陲之国的旅途。",
+      "text": "Woven of blight and purification, the girl’s resolve saw her and her companions through their journey across Land’s End.",
       "item": "purified_undead:pure_touch",
-      "title": "纯净触碰",
+      "title": "Pure Touch",
       "link_recipe": false
     },
     {

@@ -1,14 +1,14 @@
 {
-  "name": "西丽亚与西丽德",
+  "name": "Silva & Siegrid",
   "icon": "purified_undead:guardian_warriors",
   "category": "purified_undead:ancient_contract",
   "sortnum": 9,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "净化曾经的羽饰后获得。可反转守护者的污秽的效果。",
+      "text": "Purify the Former Ornament to obtain Silva and Siegrid. They reverse the Guardians’ Blight.",
       "item": "purified_undead:guardian_warriors",
-      "title": "西丽亚与西丽德",
+      "title": "Silva & Siegrid",
       "link_recipe": true
     }
   ]

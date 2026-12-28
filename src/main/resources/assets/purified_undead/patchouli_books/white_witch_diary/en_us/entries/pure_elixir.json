@@ -1,19 +1,19 @@
 {
-  "name": "纯净灵药",
+  "name": "Pure Elixir",
   "icon": "minecraft:potion{Potion:\"purified_undead:pure_elixir\"}",
   "category": "purified_undead:purified_items",
   "sortnum": 32,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "使用纯净结晶炼制的药水，饮下后会提供1:30的抗性提升2、力量2和伤害吸收2的效果。可以通过各类物品强化效果。",
+      "text": "Brewed from Pure Crystals, it grants Resistance II, Strength II and Absorption II for 1:30. Other ingredients can enhance it.",
       "item": "minecraft:potion{Potion:\"purified_undead:pure_elixir\"}",
-      "title": "纯净灵药",
+      "title": "Pure Elixir",
       "link_recipe": false
     },
     {
       "type": "patchouli:text",
-      "text": "粗制的药水加入纯净结晶酿造。红石将时间延长至4分钟；萤石粉将三个效果提升至III级、持续45秒。火药与龙息可转换瓶型。"
+      "text": "Brew an Awkward Potion with a Pure Crystal. Redstone extends the effects to four minutes. Glowstone Dust raises all three to level III for 45 seconds. Gunpowder and Dragon’s Breath change the bottle type."
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "name": "禁区试验日志",
+  "icon": "purified_undead:forbidden_experiment_log",
+  "category": "purified_undead:contract_path",
+  "sortnum": 118,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "幽匿与污秽交织的恐怖生物身上掉落的日志，上面满满记载了极端疯狂的实验记录。借助法腾与伊莱恩的知识，或许可以解读出一些没那么疯狂的知识……？",
+      "item": "purified_undead:forbidden_experiment_log",
+      "title": "禁区试验日志",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "材料物品，可用于在纯化铸造器上唤醒某位……？$(br2)击败秽鬼监守者后掉落一份。"
+    }
+  ]
+}

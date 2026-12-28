@@ -1,0 +1,39 @@
+{
+  "name": "What Was Once Lost",
+  "icon": "purified_undead:lost_keepsake",
+  "category": "purified_undead:relics",
+  "sortnum": 25,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "$(#777777)A white flower ornament from the White Priestess of the Fount. When the Blight left her unable to move or see the others, she still thought of them and made these gifts for them.$()",
+      "item": "purified_undead:lost_keepsake",
+      "title": "What Was Once Lost",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A little White Priestess dwells in this ornament. How lucky she was to open her eyes and find one of her own beside her. To answer her wish, purify the Blight together. Even if it stains you.$(br2)Wear it, and little Lily will join you and offer her aid."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "When Ferin comes to your aid, Lily also calls on the spirits, sending out an extra sword wave. Its base damage is low, but it benefits from every type of damage bonus.",
+      "title": "Aid in Battle"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "When your health is low or you are about to die, Lily prays to restore your health. She can store up to three prayers, which replenish over time.",
+      "title": "Prayer"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Open What Was Once Lost to place Blighted Armaments inside. Each one grants additional aid to Lily or to you.",
+      "title": "Purification"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Place a Forbidden Experiment Log in the upper slot of the Purification Foundry and a White Priestess Vessel in the lower slot.",
+      "title": "Purification Foundry"
+    }
+  ]
+}

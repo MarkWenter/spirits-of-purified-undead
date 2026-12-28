@@ -30,7 +30,50 @@ public final class BlightedMobSmoke {
         return m;
     }
 
+    private static void verifyWardenHealth(ServerLevel level) {
+        var type = dev.purifiedundead.content.ModEntities.BLIGHTED_WARDEN.get();
+        var warden = type.create(level);
+        check(warden.getMaxHealth() == 2000 && warden.getHealth() == 2000
+                        && warden.getAttributeValue(Attributes.MAX_HEALTH) == 2000,
+                "new Warden starts at 2000 instead of vanilla's 1024 ceiling");
+        check(warden.hurt(level.damageSources().generic(), 40)
+                        && warden.getHealth() < 2000 && warden.getHealth() > 1024,
+                "real damage leaves health above 1024");
+        warden.heal(50);
+        check(warden.getHealth() == 2000, "heals to the new cap");
+        var vanilla = EntityType.WARDEN.create(level);
+        check(vanilla.getMaxHealth() == 500, "vanilla Warden is unchanged");
+
+        var hp = warden.getAttribute(Attributes.MAX_HEALTH);
+        hp.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                java.util.UUID.randomUUID(), "warden_health", .25,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+        check(warden.getMaxHealth() == 2500, "health modifier preserved above vanilla cap");
+        hp.removeModifiers();
+        warden.setHealth(1512);
+        var restored = type.create(level);
+        restored.load(warden.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+        check(restored.getMaxHealth() == 2000 && restored.getHealth() == 1512,
+                "health above the vanilla ceiling survives save/load");
+        hp.setBaseValue(1000);
+        warden.setHealth(375);
+        var legacy = warden.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        legacy.remove("PurifiedUndeadWardenHealth");
+        restored.load(legacy);
+        check(restored.getMaxHealth() == 2000 && restored.getHealth() == 750,
+                "old default is migrated with its health ratio");
+        restored.load(restored.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+        check(restored.getMaxHealth() == 2000 && restored.getHealth() == 750, "migrate only once");
+        hp.setBaseValue(800);
+        var custom = warden.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        custom.remove("PurifiedUndeadWardenHealth");
+        restored.load(custom);
+        check(restored.getMaxHealth() == 800 && restored.getHealth() == 375, "custom old base kept");
+        System.out.println("BLIGHTED_MOB_SETTINGS_OK: Warden HP, damage, healing, modifiers and saves");
+    }
+
     public static void run(net.minecraft.server.MinecraftServer server) throws Exception {
+        verifyWardenHealth(server.overworld());
         BlightedMaterialLootSmoke.run(server.overworld());
         RoyalKnightSmoke.run(server.overworld());
         RainFixSmoke.run(server);

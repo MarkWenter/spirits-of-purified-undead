@@ -1,0 +1,19 @@
+{
+  "name": "White Priestess Vessel",
+  "icon": "purified_undead:white_priestess_vessel",
+  "category": "purified_undead:purified_items",
+  "sortnum": 50,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "A dormant copy of a White Priestess, made in secret in Land’s End. The White Priestess of the Fount, mother to them all, wished only to see them grow up.",
+      "item": "purified_undead:white_priestess_vessel",
+      "title": "White Priestess Vessel",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A material. Use the Forbidden Experiment Log in the Purification Foundry to awaken her.$(br2)Take the vessel from the central pedestal at the starting altar in the White Church Ruins."
+    }
+  ]
+}

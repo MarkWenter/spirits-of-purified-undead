@@ -448,7 +448,9 @@ public final class FerinCombatEvents {
             return;
         }
         boolean eligible =
-                isDirectPlayerMelee(source, player) || source.is(ModDamageTypes.FERIN_ASSIST);
+                isDirectPlayerMelee(source, player)
+                        || source.is(ModDamageTypes.FERIN_ASSIST)
+                        || source instanceof LilyAssistSource;
         if (!eligible) {
             return;
         }

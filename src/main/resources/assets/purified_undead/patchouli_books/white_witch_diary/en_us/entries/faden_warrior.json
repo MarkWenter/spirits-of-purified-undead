@@ -1,14 +1,14 @@
 {
-  "name": "法腾",
+  "name": "Faden",
   "icon": "purified_undead:faden_warrior",
   "category": "purified_undead:ancient_contract",
   "sortnum": 14,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "Obtained by curing a Zombie Villager or Blighted Villager. Reverses the blight of the Heretic.",
+      "text": "Cure a Zombie Villager or Blighted Villager to obtain Faden. He reverses the Heretic’s Blight.",
       "item": "purified_undead:faden_warrior",
-      "title": "法腾",
+      "title": "Faden",
       "link_recipe": true
     }
   ]

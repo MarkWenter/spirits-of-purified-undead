@@ -1,6 +1,7 @@
 """Check one edition with python scripts/validate-diary.py [project-directory]."""
 
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -18,6 +19,10 @@ recipes = data / ('recipe' if neo else 'recipes')
 
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
+
+
+def recipes_in(entry):
+    return [(page['recipe'], page.get('flag')) for page in entry['pages'] if 'recipe' in page]
 
 
 definition = read(data / 'patchouli_books' / book / 'book.json')
@@ -86,10 +91,30 @@ for kind in ('smelting', 'blasting'):
     expected['breathgold_ingot_from_' + kind] = 'breathgold_ingot'
 assert len(expected) == 51
 
+lily_entries = {
+    'contract_path': {'ungifted_painting', 'forbidden_experiment_log'},
+    'purified_items': {'white_priestess_vessel', 'eye_of_purification'},
+    'relics': {'tired_heart', 'lost_keepsake'},
+    'ancient_contract': {'eleine_warrior'},
+}
+eye_gate = 'journey/dawn_prayer'
+assert (data / ('advancement' if neo else 'advancements') / (eye_gate + '.json')).is_file()
+for key in ('ungifted_painting', 'tired_heart', 'eye_of_purification'):
+    expected[key] = key
+
+# Patchouli shares templates from en_us. All user-visible strings in them must
+# either be translatable or supplied by the entry in the active language.
+for path in (root / 'en_us').rglob('*.json'):
+    assert not re.search('[一-龥]', path.read_text(encoding='utf-8')), path
+english = read(assets / 'lang/en_us.json')
+for key, value in english.items():
+    if key.startswith('book.purified_undead.white_witch_diary.'):
+        assert value and not re.search('[一-龥]', value), key
+
 for lang in ('zh_cn', 'en_us'):
     categories = {p.stem: read(p) for p in (root / lang / 'categories').glob('*.json')}
     entries = {p.stem: read(p) for p in (root / lang / 'entries').glob('*.json')}
-    assert len(categories) == 8 and len(entries) == 116, lang
+    assert len(categories) == 8 and len(entries) == 121, lang
     assert max(categories, key=lambda k: categories[k]['sortnum']) == 'future'
     assert len({c['name'] for c in categories.values()}) == len(categories)
     assert len({e['name'] for e in entries.values()}) == len(entries)
@@ -115,6 +140,25 @@ for lang in ('zh_cn', 'en_us'):
         phrase = f'基础冷却 {seconds} 秒' if lang == 'zh_cn' else f'Base cooldown: {seconds}s'
         assert phrase in text, key
 
+    names = read(assets / 'lang' / (lang + '.json'))
+    if lang == 'zh_cn':
+        chinese = entries
+    else:
+        assert set(entries) == set(chinese)
+        for key, entry in entries.items():
+            for field in ('category', 'icon', 'sortnum', 'advancement', 'secret'):
+                assert entry.get(field) == chinese[key].get(field), (key, field)
+            assert recipes_in(entry) == recipes_in(chinese[key]), key
+    for category, keys in lily_entries.items():
+        for key in keys:
+            e = entries[key]
+            assert e['category'] == ns + category and e['icon'] == ns + key, key
+            assert e['pages'][0]['item'] == ns + key and e['name'] == names['item.purified_undead.' + key], key
+    eye = entries['eye_of_purification']
+    assert eye['advancement'] == ns + eye_gate and eye['secret'] is True
+    assert entries['broken_knight_sword']['sortnum'] < entries['forbidden_experiment_log']['sortnum'] < entries['breathgold_ore']['sortnum']
+    assert entries['ungifted_painting']['name'] in entries['eleine_warrior']['pages'][0]['text']
+    assert entries['lost_keepsake']['pages'][0]['text'].startswith('$(#777777)')
     seen = set()
     for key, entry in entries.items():
         assert entry['category'].removeprefix(ns) in categories and entry['pages'], key
@@ -151,4 +195,4 @@ for lang in ('zh_cn', 'en_us'):
     assert seen == set(expected), set(expected) - seen
 
 print(('NeoForge 1.21.1' if neo else 'Forge 1.20.1') +
-      ' diary OK: zh_cn + en_us, 8 chapters, 116 entries, 50 new items, 51 recipe IDs, 8 cooldowns')
+      ' diary OK: zh_cn + en_us, 8 chapters, 121 entries, 54 recipe IDs, 8 cooldowns, Lily entries and eye gate')

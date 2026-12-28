@@ -1,14 +1,14 @@
 {
-  "name": "伊莱恩",
+  "name": "Eleine",
   "icon": "purified_undead:eleine_warrior",
   "category": "purified_undead:ancient_contract",
   "sortnum": 12,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "净化疲惫的心后获得。可反转黑色魔女的污秽的效果。",
+      "text": "Obtained by purifying the Ungifted Painting. Reverses the effects of the Dark Witch’s Blight.",
       "item": "purified_undead:eleine_warrior",
-      "title": "伊莱恩",
+      "title": "Eleine",
       "link_recipe": true
     }
   ]

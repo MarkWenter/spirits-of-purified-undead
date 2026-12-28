@@ -1,5 +1,6 @@
 package dev.purifiedundead.entity;
 
+import dev.purifiedundead.blightedarmaments.BlightedMobSettings;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.animal.IronGolem;
@@ -30,7 +31,7 @@ public final class BlightedGolemEntity extends IronGolem {
         if (tag.getInt("purified_undead:blighted_stats_version") < 1) {
             float previousMaximum = getMaxHealth(), previousHealth = getHealth();
             getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)
-                    .setBaseValue(MAX_HEALTH);
+                    .setBaseValue(BlightedMobSettings.of(getType()).maxHealth());
             setHealth(BlightedHealth.rescale(previousHealth, previousMaximum, getMaxHealth()));
         }
     }

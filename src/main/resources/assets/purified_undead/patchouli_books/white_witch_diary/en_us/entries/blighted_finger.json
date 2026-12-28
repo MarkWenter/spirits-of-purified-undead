@@ -1,14 +1,14 @@
 {
-  "name": "秽鬼之指",
+  "name": "Blighted Finger",
   "icon": "purified_undead:blighted_finger",
   "category": "purified_undead:relics",
   "sortnum": 21,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "装备者造成的伤害增加25%。使用八个怨念污秽和一个腐肉合成。",
+      "text": "Deal 25% more damage while wearing it. Craft with eight Blighted Spirits and one Rotten Flesh.",
       "item": "purified_undead:blighted_finger",
-      "title": "秽鬼之指",
+      "title": "Blighted Finger",
       "link_recipe": true
     },
     {

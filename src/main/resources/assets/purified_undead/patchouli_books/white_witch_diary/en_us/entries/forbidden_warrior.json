@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Carry the claws in your main hand to jump again in mid-air. They take sword enchantments."
+      "text": "These claws handle like an iron sword.$(br)Hold them in your main hand to jump again in mid-air.$(br)They take sword enchantments."
     },
     {
       "type": "patchouli:text",

@@ -1,14 +1,14 @@
 {
-  "name": "狼",
+  "name": "Ulv",
   "icon": "purified_undead:ulv_warrior",
   "category": "purified_undead:ancient_contract",
   "sortnum": 11,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "净化雪之花后获得。可反转狂骑士的污秽的效果。",
+      "text": "Purify the Snow Flower to obtain Ulv. He reverses the Mad Knight’s Blight.",
       "item": "purified_undead:ulv_warrior",
-      "title": "狼",
+      "title": "Ulv",
       "link_recipe": true
     }
   ]

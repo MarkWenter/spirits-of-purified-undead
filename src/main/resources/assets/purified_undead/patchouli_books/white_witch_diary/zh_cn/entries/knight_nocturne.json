@@ -7,12 +7,14 @@
     {
       "type": "purified_undead:nocturne_intro",
       "flag": "!mod:touhou_little_maid",
-      "description": "此物是用以承载不死战士力量的特殊物品，你似乎还没有这样一位伴侣可以承载这份力量……"
+      "description": "此物是用以承载不死战士力量的特殊物品，你似乎还没有这样一位伴侣可以承载这份力量……",
+      "heading": "骑士寂夜"
     },
     {
       "type": "purified_undead:nocturne_intro",
       "flag": "mod:touhou_little_maid",
-      "description": "此物是用以承载不死战士力量的特殊物品，你可以让你最贴心的女仆佩戴此物，使其成为你契约的骑士。"
+      "description": "此物是用以承载不死战士力量的特殊物品，你可以让你最贴心的女仆佩戴此物，使其成为你契约的骑士。",
+      "heading": "骑士寂夜"
     },
     {
       "type": "patchouli:text",

@@ -32,6 +32,7 @@ public final class WardenClientSmoke {
     private static final int COUNT = NAMES.length;
     private static boolean loading, rendered;
     private static int ticks, frame;
+    private static volatile int syncedId = -1;
 
     @SuppressWarnings("unchecked")
     private static void pose(BlightedWarden mob, int state, int age) {
@@ -70,7 +71,32 @@ public final class WardenClientSmoke {
                 player.onUpdateAbilities();
                 server.overworld().setWeatherParameters(6000, 0, false, false);
                 server.overworld().setDayTime(12400);
+                // Real server spawn, off camera. Both the base and current health
+                // must reach the client without either being clamped to 1024.
+                var mob = ModEntities.BLIGHTED_WARDEN.get().create(server.overworld());
+                if (mob.getMaxHealth() != 2000 || mob.getHealth() != 2000)
+                    throw new AssertionError("wrong server Warden health");
+                mob.setPos(1, 225, -6);
+                mob.setNoAi(true);
+                mob.setNoGravity(true);
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)
+                        .setBaseValue(2200);
+                mob.setHealth(1725);
+                if (!server.overworld().addFreshEntity(mob)) throw new AssertionError("Warden spawn");
+                syncedId = mob.getId();
             });
+        }
+        if (ticks == 70) {
+            int tracked = syncedId;
+            if (!(mc.level.getEntity(tracked) instanceof BlightedWarden mob)
+                    || mob.getMaxHealth() != 2200 || mob.getHealth() != 1725)
+                throw new AssertionError("Warden health sync failed");
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                if (server.overworld().getEntity(tracked) instanceof BlightedWarden warden)
+                    warden.discard();
+            });
+            System.out.println("WARDEN_HEALTH_CLIENT_OK: synced 1725/2200");
         }
         if (ticks > 20) {
             mc.options.hideGui = true;

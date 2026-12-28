@@ -148,8 +148,9 @@ public final class BlightedMobConversions {
                 next.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(3.0);
             var attr = next.getAttribute(Attributes.MAX_HEALTH);
             var originalAttr = original.getAttribute(Attributes.MAX_HEALTH);
+            double factor = BlightedMobRules.healthFactor(next);
             attr.removeModifiers();
-            attr.setBaseValue(originalAttr.getBaseValue() * BlightedMobRules.healthFactor(next));
+            attr.setBaseValue(originalAttr.getBaseValue() * factor);
             for (var modifier : originalAttr.getModifiers())
                 attr.addPermanentModifier(
                         new net.minecraft.world.entity.ai.attributes.AttributeModifier(
@@ -159,7 +160,7 @@ public final class BlightedMobConversions {
                                         * (modifier.getOperation()
                                                         == net.minecraft.world.entity.ai.attributes
                                                                 .AttributeModifier.Operation.ADDITION
-                                                ? BlightedMobRules.healthFactor(next)
+                                                ? factor
                                                 : 1),
                                 modifier.getOperation()));
         }

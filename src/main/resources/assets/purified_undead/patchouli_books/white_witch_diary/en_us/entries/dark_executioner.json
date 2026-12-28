@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Hold Use to charge this axe. Release to strike behind the nearest visible foe in front of you. Axe enchantments apply."
+      "text": "This axe handles like an iron axe.$(br)Hold Use to charge. Release to strike from behind the nearest visible foe in front of you.$(br)Axe enchantments apply."
     },
     {
       "type": "patchouli:text",

@@ -1,0 +1,21 @@
+{
+  "name": "Eye of Purification",
+  "icon": "purified_undead:eye_of_purification",
+  "category": "purified_undead:purified_items",
+  "sortnum": 49,
+  "advancement": "purified_undead:journey/dawn_prayer",
+  "secret": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "An eye steeped in Blight. It longs for the place that once purified it. What might you find if you follow it…?$(br2)It points to the White Church Ruins.",
+      "item": "purified_undead:eye_of_purification",
+      "title": "Eye of Purification",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:eye_of_purification"
+    }
+  ]
+}

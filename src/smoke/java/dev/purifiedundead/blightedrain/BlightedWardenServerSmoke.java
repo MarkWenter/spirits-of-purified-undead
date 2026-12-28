@@ -103,6 +103,7 @@ public final class BlightedWardenServerSmoke {
         var entities = level.getEntitiesOfClass(BlightedWarden.class, old.getBoundingBox().inflate(.25));
         check(old.isRemoved() && entities.size() == 1, "one replacement");
         var mob = entities.get(0);
+        check(mob.getMaxHealth() == 2000, "2000 HP on conversion");
         check(mob.getType().is(BlightedMobRules.BLIGHTED)
                 && BlightedMobConversions.nativeType(mob.getType()) == EntityType.WARDEN
                 && RainEffects.damageImmune(mob), "blighted tags and immunity");
@@ -233,11 +234,18 @@ public final class BlightedWardenServerSmoke {
             System.out.println("WARDEN_RAIN_OK: real tick 199/200, shelter control");
             jumper = fighter(39);
             landing = dummy(49.5, 39);
+            // The first sensor sweep has a random phase. Start both special-attack
+            // controls outside the vanilla sniff window; we force targets before
+            // the first brain tick instead of waiting for a natural acquisition.
+            jumper.getBrain().setMemoryWithExpiry(
+                    MemoryModuleType.SNIFF_COOLDOWN, net.minecraft.util.Unit.INSTANCE, 60L);
             jumper.setAttackTarget(landing);
             spinner = fighter(55);
             front = dummy(42.5, 55);
             behind = dummy(33.5, 55);
             lastHealth = front.getHealth();
+            spinner.getBrain().setMemoryWithExpiry(
+                    MemoryModuleType.SNIFF_COOLDOWN, net.minecraft.util.Unit.INSTANCE, 60L);
             spinner.setAttackTarget(front);
         }
         if (frame > 278 && frame <= 338) {

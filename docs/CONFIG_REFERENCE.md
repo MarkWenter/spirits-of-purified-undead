@@ -1,13 +1,14 @@
-# 涤净亡魂配置索引 · 1.3.1-lily.14
+# 涤净亡魂配置索引 · 1.3.1-lily.15
 
 适用于 Forge 1.20.1 和 NeoForge 1.21.1。所有路径均相对游戏或服务端的 `config/`。先看[修改步骤与指令](COMMANDS_AND_CONFIG.md)。
 
-四份 TOML 共 153 键，七份武装属性文件共 170 键，另有两份独立 JSON。表中使用新实例启动完成后的默认值，已迁移的旧存档可以不同。20 游戏刻通常为 1 秒，概率 0.2 表示 20%。`倍率` 1.2 表示乘以 1.2，`加成` 0.2 表示增加 20%。
+四份 TOML 共 153 键，七份武装属性文件共 170 键，另有一份[秽鬼生物属性文件](BLIGHTED_MOB_CONFIG.md)（Forge 34 键、NeoForge 36 键）和两份独立 JSON。表中使用新实例启动完成后的默认值，已迁移的旧存档可以不同。20 游戏刻通常为 1 秒，概率 0.2 表示 20%。`倍率` 1.2 表示乘以 1.2，`加成` 0.2 表示增加 20%。
 
 ## 常用位置
 
 | 想改的内容 | 文件与设置 |
 | --- | --- |
+| 秽鬼生物生命与伤害 | [秽鬼生物配置表](BLIGHTED_MOB_CONFIG.md)中的 `blighted_warden.maxHealth` 默认 2000，王城骑士沿用独立配置 |
 | 莉莉随行和满槽外观 | `accessories.toml` 的 `whiteWitchRelics.keepsakeFollow` 和 `lostKeepsake.fullBlight` |
 | 祈祷次数和恢复间隔 | `accessories.toml` 的 `lostKeepsake.prayerCapacity` 和 `lostKeepsake.prayerInterval` |
 | 骑士寂夜的虚影和伤害来源 | 显示读 `client.toml`，采样和伤害归属读 `accessories.toml` 的 `knightNocturne` |
@@ -154,7 +155,7 @@
 | `whiteWitchRelics.purificationEyeCooldownTicks` | `0` | 0–72000 | 求净之眼投掷成功后的冷却（刻）。0 无冷却。 |
 | `whiteWitchRelics.purificationEyeRadius` | `625` | 1–1024 | 求净之眼搜索半径（区块）。实际至少 625，同心环布局遍历所有候选点。 |
 | `whiteWitchRelics.enabled` | `true` | 布尔 | 白巫女遗物装备效果总开关，包含曾经失去的东西。 |
-| `whiteWitchRelics.allowDuplicates` | `false` | 布尔 | 是否允许佩戴重复的白巫女遗物。 |
+| `whiteWitchRelics.allowDuplicates` | `false` | 布尔 | 是否允许佩戴重复的白巫女遗物。曾经失去的东西始终只能佩戴一件。 |
 | `whiteWitchRelics.globalEffectScale` | `1.0` | 0.0–100.0 | 遗物伤害、治疗、经验及最大生命加成的全局倍率，不改变保命冷却。 |
 | `whiteWitchRelics.globalCooldownScale` | `1.0` | 0.01–100.0 | 雕像和耳环保命冷却的全局倍率。结果四舍五入，至少 1 刻。 |
 

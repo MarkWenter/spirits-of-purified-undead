@@ -25,17 +25,17 @@
     },
     {
       "type": "patchouli:text",
-      "text": "With Iron’s Spells ’n Spellbooks, the recipe and controls change. Without it, put a Book and Quill in the centre, paper in the top corners and netherite ingots along the bottom.",
+      "text": "Iron’s Spells ’n Spellbooks changes the recipe and controls.$(br2)Without it, place a Book and Quill in the centre, paper in the top corners and netherite ingots across the bottom. Fill the other three slots with Blighted Spirits.",
       "flag": "!mod:irons_spellbooks"
     },
     {
       "type": "patchouli:text",
-      "text": "Use the spell selection and casting controls from Iron’s Spells ’n Spellbooks. Place a Ruined Book in the middle, netherite below it and Bloody Vellum in each corner.",
+      "text": "Use the casting controls in Iron’s Spells ’n Spellbooks. Place a Ruined Book in the centre, a netherite ingot below and Bloody Vellum in each corner. Fill the other three slots with Blighted Spirits.",
       "flag": "&mod:irons_spellbooks,!purified_undead:paper_grimoire"
     },
     {
       "type": "patchouli:text",
-      "text": "Use the spell selection and casting controls from Iron’s Spells ’n Spellbooks. This version uses paper in the corners, a Ruined Book in the middle and netherite below it.",
+      "text": "Use the casting controls in Iron’s Spells ’n Spellbooks. Without Bloody Vellum, put paper in each corner, a Ruined Book in the centre and a netherite ingot below. Fill the other three slots with Blighted Spirits.",
       "flag": "&mod:irons_spellbooks,purified_undead:paper_grimoire"
     },
     {

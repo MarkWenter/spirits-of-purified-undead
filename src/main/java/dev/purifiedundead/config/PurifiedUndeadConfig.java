@@ -512,7 +512,7 @@ public final class PurifiedUndeadConfig {
                             "Master switch for White Witch Relic equipment effects.")
                             .define("enabled", true);
             allowDuplicateWhiteWitchRelics =
-                    builder.comment("是否允许佩戴重复的白巫女遗物。")
+                    builder.comment("是否允许佩戴重复的白巫女遗物。曾经失去的东西始终只能佩戴一件。")
                             .define("allowDuplicates", false);
             whiteWitchRelicEffectScale =
                     builder.comment("遗物伤害、治疗、经验及最大生命加成的全局倍率，不改变保命冷却。")

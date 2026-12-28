@@ -6,14 +6,14 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "Ferin’s art. A single stroke cleaves tangled thorns as if they were air. The blow benefits from Ferin’s assist damage.$(br2)$(l)Base cooldown: 3s$()",
+      "text": "Ferin’s art. Cut tangled thorns as easily as air. Damage counts as Ferin’s assist.$(br2)$(l)Base cooldown: 3s$()",
       "item": "purified_undead:thorn_cleave",
       "title": "Thorn Cleave",
       "link_recipe": false
     },
     {
       "type": "patchouli:text",
-      "text": "Strike down in front of you. Each effective level above V shortens the cooldown by 0.5 seconds, down to a minimum of 0.5 seconds.",
+      "text": "A vertical slash flashes before you. Thorns bloom as the blade touches the ground.$(br2)Each effective level above V shortens the cooldown by 0.5 seconds, to a minimum of 0.5 seconds.",
       "title": "Casting the art"
     },
     {

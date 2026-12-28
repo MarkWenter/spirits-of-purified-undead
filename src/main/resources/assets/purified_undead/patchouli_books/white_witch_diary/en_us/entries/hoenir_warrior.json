@@ -1,14 +1,14 @@
 {
-  "name": "海尼尔",
+  "name": "Hoenir",
   "icon": "purified_undead:hoenir_warrior",
   "category": "purified_undead:ancient_contract",
   "sortnum": 13,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "Obtained by killing any blighted creature while suffering at least three harmful effects. Reverses the blight of the Abyss Guardian.",
+      "text": "Slay any blighted creature while under at least three harmful effects to obtain Hoenir. He reverses the Abyss Guardian’s Blight.",
       "item": "purified_undead:hoenir_warrior",
-      "title": "海尼尔",
+      "title": "Hoenir",
       "link_recipe": true
     }
   ]
