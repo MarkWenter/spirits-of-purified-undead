@@ -10,7 +10,7 @@
 
 Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDER LILIES: Quietus of the Knights**. It adapts the game’s warriors and abilities into a system of reversible curses, coordinated attacks and movement skills.
 
-[中文](#中文) · [English](#english) · [版权声明](#同人声明素材与使用权限) · [Credits and permissions](#fan-project-credits-and-permissions)
+[1.3.1 莉莉更新 / Lily Update](docs/lily-update/README.md) · [中文](#中文) · [English](#english) · [版权声明](#同人声明素材与使用权限) · [Credits and permissions](#fan-project-credits-and-permissions)
 
 | Minecraft | 加载器 / Loader | Java | Curios API | GeckoLib | Patchouli |
 | --- | --- | --- | --- | --- | --- |
@@ -18,6 +18,23 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | 1.21.1 | NeoForge 21.1.219+ | 21 | 9.4.2+（不含 / except 9.5.0） | 4.8.2+ | 92+ NeoForge |
 
 ## 中文
+
+### 1.3.1 · 莉莉更新
+
+**莉莉可以成为你的旅伴。** 佩戴「曾经失去的东西」，她会跟随探索，与费林一同出剑，并在你命悬一线时祈祷。
+
+| 步骤 | 默认玩法 |
+| --- | --- |
+| 寻找白教会 | 古老民族之契净化满级后，将末影珍珠与污秽碎片无序合成求净之眼。飞行结束后可以拾回。直接探索遗址没有等级要求。 |
+| 取回素体 | 白教会遗址位于主世界新生成的区域。绕至后门，前往地下初始祭坛。右键置台取走白巫女素体，同一座遗址的素体由所有玩家共享。 |
+| 取得日志 | 佩戴契约后对监守者使用怨念污秽，或让它在露天经历污秽之雨。击败秽鬼监守者，正常掉落中有一份禁区试验日志。 |
+| 铸造遗物 | 在纯化铸造器中，上放日志、下放素体、左放怨念污秽、右放纯净结晶，各一件。铸造耗时 20 秒。 |
+| 与莉莉同行 | 遗物只能佩戴一个，空槽即可生效。手持右键打开 16 格白羽螺旋，按剪影装入物品。装满后默认呈现半秽变形态。 |
+| 并肩战斗 | 每段费林协同都会得到莉莉的剑气呼应。莉莉的伤害与击杀归属于玩家。随行每 90 秒积攒一次祈祷，最多三次，可在生命低于 45% 或遭受致命伤害时使用。 |
+
+**旧存档提示**　伊莱恩改用未赠出的画，原击杀进度保留。疲惫的心成为白巫女遗物，佩戴时在水下或露天淋雨可提高 45% 伤害。更新前请备份存档并移除独立的 `lily_preview` 演示包。
+
+[六类更新详情](docs/lily-update/README.md) · [安装与迁移](docs/RELEASE_V131.md) · [十六格效果与祈祷](docs/lily-update/KEEPSAKE.md) · [参考模型与致谢](docs/licenses/LILY_MODEL.md)
 
 ### 1.0 · 本体内容
 
@@ -53,7 +70,7 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | ![](src/main/resources/assets/purified_undead/textures/item/guardian_warriors.png) | **西丽亚与西丽德** | 佩戴契约，在缓降状态下任一手持曾经的羽饰。羽毛与怨念污秽可合成羽饰。 | 护甲先扣 5 点，再降低 10%。护甲韧性降低 10%。 | 护甲先加 5 点，再提高 10%。韧性提高 10%。获得二段跳和空中冲刺，安全落差增加 2 格，摔伤减半。 |
 | ![](src/main/resources/assets/purified_undead/textures/item/julius_warrior.png) | **尤里乌斯** | 佩戴契约击杀秽鬼国王。 | 直接近战最终伤害减少 1 点，疾跑速度降低 20%。 | 攻击距离增加 1 格，疾跑速度提高 20%，获得村庄英雄 III。 |
 | ![](src/main/resources/assets/purified_undead/textures/item/ulv_warrior.png) | **狼** | 夜间主手持雪之花、副手持恶魂之泪，保持到睡满 5 秒并正常醒来。雪之花由兰花和怨念污秽合成。 | 攻速降低 20%，受到实体攻击时额外损失最大生命值的 5%。 | 攻速提高 20%。5 秒内续击，每层提高 10% 近战伤害。叠满 5 层后再命中，追加 50% 伤害并清层。 |
-| ![](src/main/resources/assets/purified_undead/textures/item/eleine_warrior.png) | **伊莱恩** | 副手持疲惫的心，累计击杀 3 只溺尸、秽鬼溺尸或秽鬼女巫。疲惫的心由海洋之心和怨念污秽合成。 | 游泳速度降低 35%。 | 魔法伤害提高 30%，水中获得水肺。近战命中有 30% 概率发射魔弹，基础伤害为该次攻击的 45%。 |
+| ![](src/main/resources/assets/purified_undead/textures/item/eleine_warrior.png) | **伊莱恩** | 副手持未赠出的画，累计击杀 3 只溺尸、秽鬼溺尸或秽鬼女巫。未赠出的画由画和怨念污秽无序合成。 | 游泳速度降低 35%。 | 魔法伤害提高 30%，水中获得水肺。近战命中有 30% 概率发射魔弹，基础伤害为该次攻击的 45%。 |
 | ![](src/main/resources/assets/purified_undead/textures/item/hoenir_warrior.png) | **海尼尔** | 自身同时带有至少 3 种负面状态时击杀秽鬼生物。 | 新受到的负面状态等级提高 1 级。 | 新受到的负面状态时长减半，每秒恢复最大生命值的 5%。归属于佩戴者的攻击对有效目标留下 10 秒标记，自身费林对标记目标增伤 50%。 |
 | ![](src/main/resources/assets/purified_undead/textures/item/faden_warrior.png) | **法腾** | 将僵尸村民或秽鬼村民治愈为普通村民。 | 击退抗性降低 0.15。 | 时运与抢夺的有效等级各增加 1 级。归属于佩戴者的攻击对有效目标有 20% 概率施加 20 秒中毒 I。 |
 
@@ -189,7 +206,7 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 
 | 项目 | 变化 |
 | --- | --- |
-| **伊莱恩** | 副手持疲惫的心时，秽鬼溺尸和秽鬼女巫也计入 3 次击杀，可与普通溺尸混合累计。 |
+| **伊莱恩** | 副手持未赠出的画时，秽鬼溺尸和秽鬼女巫也计入 3 次击杀，可与普通溺尸混合累计。 |
 | **海尼尔** | 身负至少 3 种负面状态时，击杀目标改为任意秽鬼生物，普通僵尸不再计入。 |
 | **法腾** | 在原有治愈僵尸村民的条件外，新增治愈秽鬼村民的获取方式。 |
 | **技能与配置** | 费林协同攻击、二段跳与空中冲刺分别提供开关键，技能默认开启，按键默认未绑定。战士与遗物参数迁入独立的饰品配置。 |
@@ -229,7 +246,7 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | **出剑与追踪** | 佩戴契约与费林后，近战命中可触发协同。剑气从随身光点飞出，逐段追踪目标。目标消失后，已发出的剑气沿当前方向继续飞行。 |
 | **连段判定** | 每段按触发该段时的伤害单独计算，独立判定暴击。后续斩击可以更换目标，飞行中的各段互不覆盖。 |
 | **追忆与标记** | 费林追忆将各段伤害提高至原来的 2.5 倍。海尼尔标记使自身费林对该目标的伤害再提高 50%。 |
-| **秽鬼之守护** | 主手挥击时，从持剑侧随机发出费林的剑、西丽德的链锤、西丽亚的巨锤、格洛特的战锤或尤里乌斯的战枪。五种虚影各占 20%。 |
+| **秽鬼之守护** | 主手满蓄力挥击时，从持剑侧随机发出费林的剑、西丽德的链锤、西丽亚的巨锤、格洛特的战锤或尤里乌斯的战枪。五种虚影各占 20%。 |
 | **守护剑气** | 每刻飞行 1 格，射程 15 格。基础伤害为本次攻击基准的 120%，仅满蓄力时释放，保留暴击判定，命中可触发费林协同。 |
 
 #### 骑士寂夜与车万女仆
@@ -347,6 +364,23 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 
 ## English
 
+### 1.3.1 · Lily Update
+
+**Lily can now travel with you.** Equip **What Was Once Lost** to have her follow you, strike alongside Ferin and pray when your life is in danger.
+
+| Step | Default rules |
+| --- | --- |
+| Find the church | At maximum Ancient Contract purification, craft an Eye of Purification with an ender pearl and a Blight Fragment. Pick it up after its flight. You can also discover the ruins at any level. |
+| Recover the vessel | Look in newly generated Overworld terrain. Enter through the back and descend to the starting altar. Right-click the pedestal to claim the White Priestess Vessel. All players share one vessel per ruin. |
+| Obtain the log | With the contract equipped, use a Blighted Spirit on a Warden, or expose a Warden to Blighted Rain under open sky. Defeat the Blighted Warden for one Forbidden Experiment Log under normal loot rules. |
+| Forge the relic | Place the log at the top of the Purification Foundry, the vessel at the bottom, a Blighted Spirit on the left and a Pure Crystal on the right. Use one of each and wait 20 seconds. |
+| Travel with Lily | Only one relic can be worn. It works even when empty. Right-click it in hand to open the 16-slot menu. Match items to the silhouettes to unlock Lily’s half-blighted form by default. |
+| Fight together | Lily echoes each of Ferin’s strikes. Her damage and kills count as yours. She gains a prayer every 90 seconds by your side, up to three. Prayer can trigger below 45% health or on a lethal hit. |
+
+**Existing worlds**　Eleine now requires an Ungifted Painting. Your kill progress carries over. Tired Heart is now a White Priestess relic that increases damage by 45% when submerged or exposed to rain. Back up your world and remove the standalone `lily_preview` demo before updating.
+
+[Full changelog](docs/lily-update/README.md) · [Installation and migration](docs/RELEASE_V131.md) · [Model credits](docs/licenses/LILY_MODEL.md)
+
 ### 1.0 · Base mod
 
 | Feature | Summary |
@@ -381,7 +415,7 @@ Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDE
 | ![](src/main/resources/assets/purified_undead/textures/item/guardian_warriors.png) | **Silva & Siegrid** | While wearing the contract and under Slow Falling, hold a Former Ornament in either hand. It is crafted from a feather and a Blighted Spirit. | Armor loses 5 points, then 10%. Toughness falls by 10%. | Armor gains 5 points, then 10%. Toughness rises by 10%. Grants a double jump, an air dash, 2 extra blocks of safe fall distance and half fall damage. |
 | ![](src/main/resources/assets/purified_undead/textures/item/julius_warrior.png) | **Julius** | Kill a Blighted King while wearing the contract. | −1 final damage on direct melee hits and −20% sprint speed. | +1 block of attack reach, +20% sprint speed and Hero of the Village III. |
 | ![](src/main/resources/assets/purified_undead/textures/item/ulv_warrior.png) | **Ulv** | Sleep at night for at least 5 s and wake normally with a Snow Flower in the main hand and a ghast tear in the offhand. A blue orchid and a Blighted Spirit craft the flower. | −20% attack speed. Hits from entities cost an extra 5% of maximum health. | +20% attack speed. Each stack adds 10% melee damage. Hits within 5 s maintain the combo. The hit after five stacks deals a 50% follow-up and clears the stacks. |
-| ![](src/main/resources/assets/purified_undead/textures/item/eleine_warrior.png) | **Eleine** | With a Tired Heart in the offhand, kill three drowned, Blighted Drowned or Blighted Witches in any combination. A Heart of the Sea and a Blighted Spirit craft the Tired Heart. | −35% swimming speed. | +30% magic damage and Water Breathing underwater. Melee hits have a 30% chance to fire a magic orb for 45% of the hit’s damage. |
+| ![](src/main/resources/assets/purified_undead/textures/item/eleine_warrior.png) | **Eleine** | With an Ungifted Painting in the offhand, kill three drowned, Blighted Drowned or Blighted Witches in any combination. Craft an Ungifted Painting with a painting and a Blighted Spirit. | −35% swimming speed. | +30% magic damage and Water Breathing underwater. Melee hits have a 30% chance to fire a magic orb for 45% of the hit’s damage. |
 | ![](src/main/resources/assets/purified_undead/textures/item/hoenir_warrior.png) | **Hoenir** | Kill a Blighted creature while affected by at least three different harmful effects. | New harmful effects gain one level. | Halves the duration of new harmful effects and restores 5% of maximum health per second. Attacks credited to the wearer mark valid targets for 10 s. Ferin deals 50% more damage to the wearer’s marked targets. |
 | ![](src/main/resources/assets/purified_undead/textures/item/faden_warrior.png) | **Faden** | Cure a zombie villager or Blighted Villager. | −0.15 knockback resistance. | +1 effective level of Fortune and Looting. Attacks credited to the wearer against valid targets have a 20% chance to inflict Poison I for 20 s. |
 
@@ -517,7 +551,7 @@ The foundry takes Blighted Spirits on the left and Pure Crystals on the right. E
 
 | Feature | Change |
 | --- | --- |
-| **Eleine** | With a Tired Heart in the offhand, Blighted Drowned and Blighted Witches now count alongside ordinary drowned toward the three kills. |
+| **Eleine** | With an Ungifted Painting in the offhand, Blighted Drowned and Blighted Witches now count alongside ordinary drowned toward the three kills. |
 | **Hoenir** | While affected by three or more harmful effects, killing any Blighted creature qualifies. Ordinary zombies no longer count. |
 | **Faden** | Curing a Blighted Villager now also qualifies alongside curing a zombie villager. |
 | **Abilities and settings** | Separate toggles control Ferin’s assists and the double jump/air dash pair. Both are enabled with unbound keys by default. Warrior and relic settings move to a dedicated accessory configuration. |
@@ -532,7 +566,7 @@ The foundry takes Blighted Spirits on the left and Pure Crystals on the right. E
 | --- | --- |
 | **Ferin’s follow-up attacks** | The companion wisp launches a five-hit combo. Each slash has its own animation and flight path and briefly tracks its target. |
 | **Knight Nocturne** | With Touhou Little Maid, a maid wearing the bound charm joins Ferin’s combo as an apparition. Her attack stats increase follow-up damage. |
-| **Blighted Guardian** | Reworks the held model and sword waves. Each swing launches a random spectral weapon belonging to Ferin, Siegrid, Silva, Gerrod or Julius. |
+| **Blighted Guardian** | Reworks the held model and sword waves. Each fully charged swing launches a random spectral weapon belonging to Ferin, Siegrid, Silva, Gerrod or Julius. |
 | **Blighted conversion** | Wearing the Ancient Contract allows a Blighted Spirit to transform eligible mobs into Blighted variants. |
 | **Items and interface** | Updates material, charm, memory, armor and spawn egg textures, the foundry model, Curios slot icons and Diary recipes. |
 | **Tetra and Better Combat** | Pure Touch grants sword waves to socketed Tetra gear and supports repeated swings with Better Combat. Version 1.2.1 fixes missing waves on modified tools. |
@@ -557,7 +591,7 @@ The foundry takes Blighted Spirits on the left and Pure Crystals on the right. E
 | **Launch and tracking** | While the contract and Ferin are equipped, melee hits can trigger assists. Each slash launches from the orbiting wisp and tracks its target. If the target disappears, the slash continues in its current direction. |
 | **Combo hits** | Each strike uses the damage of its own triggering hit and rolls its own critical chance. Later strikes can switch targets while earlier slashes remain in flight. |
 | **Memory and mark** | Ferin’s memory multiplies each strike by 2.5. Hoenir’s mark adds a further 50% against a target marked by the same player. |
-| **Blighted Guardian** | Each main-hand swing launches Ferin’s sword, Siegrid’s flail, Silva’s greathammer, Gerrod’s warhammer or Julius’s lance from the sword side. Each form has a 20% chance. |
+| **Blighted Guardian** | Each fully charged main-hand swing launches Ferin’s sword, Siegrid’s flail, Silva’s greathammer, Gerrod’s warhammer or Julius’s lance from the sword side. Each form has a 20% chance. |
 | **Guardian wave** | Travels 1 block per tick for up to 15 blocks. Base damage is 120% of the triggering attack, with critical hits applied. Only fully charged swings release waves. A hit can trigger Ferin’s assist. |
 
 #### Knight Nocturne and Touhou Little Maid
@@ -675,6 +709,8 @@ The foundry takes Blighted Spirits on the left and Pure Crystals on the right. E
 
 ## 同人声明、素材与使用权限
 
+莉莉模型制作参考了奶油桃（NaytoTime）公开的 YSM 模型。模组作者本人对原作者开源的精神深感钦佩，再次特表感谢。[完整署名与许可](docs/licenses/LILY_MODEL.md)
+
 《涤净亡魂》是向《ENDER LILIES: Quietus of the Knights》致敬的非官方同人模组。项目与原作开发商、发行商及其他权利人无官方隶属、合作、授权或背书关系。原作名称、角色、世界观、音乐及其他相关内容的权利均归各自权利人所有。作者无意冒用官方身份、侵犯原作权利或替代原作游戏。
 
 | 项目 | 说明 |
@@ -686,6 +722,8 @@ The foundry takes Blighted Spirits on the left and Pure Crystals on the right. E
 | 权利人联系 | 如相关权利人对内容使用有疑问，作者愿意沟通，并根据具体情况修改或移除相关内容。 |
 
 ## Fan project, credits and permissions
+
+Special thanks to 奶油桃 (NaytoTime) and 龙某兄 for sharing the YSM model and animations we studied while creating Lily. [Credits and license](docs/licenses/LILY_MODEL.md)
 
 Spirits of Purified Undead is an unofficial fan tribute to **ENDER LILIES: Quietus of the Knights**. It has no official affiliation, partnership, authorization or endorsement from the developers, publishers or other rights holders. The original game’s name, characters, setting, music and related content belong to their respective rights holders. The author has no intention of impersonating the creators, infringing their rights or replacing the original game.
 
@@ -699,4 +737,4 @@ Spirits of Purified Undead is an unofficial fan tribute to **ENDER LILIES: Quiet
 
 ---
 
-[1.3.0 更新说明 / Release notes](docs/RELEASE_V130.md) · [早期版本 / Earlier releases](docs/HISTORY.md) · [配置 / Configuration](docs/COMMANDS_AND_CONFIG.md) · [API](docs/ADDON_API.md) · [许可与署名 / Credits and licenses](NOTICE.md)
+[1.3.1 安装与更新 / Release guide](docs/RELEASE_V131.md) · [1.3.0 更新说明 / Release notes](docs/RELEASE_V130.md) · [早期版本 / Earlier releases](docs/HISTORY.md) · [配置 / Configuration](docs/COMMANDS_AND_CONFIG.md) · [API](docs/ADDON_API.md) · [许可与署名 / Credits and licenses](NOTICE.md)

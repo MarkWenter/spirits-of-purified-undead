@@ -15,7 +15,7 @@
 
 求净之眼使用服务端当前净化等级和配置上限判定合成资格，背包与工作台共用。没有玩家上下文的自动合成无法通过。满级限制仅作用于合成。使用时在主世界定位 `#purified_undead:purification_eye_located` 中最近的目标。此标签只含 `white_church_ruins`。[白教会遗址](WHITE_CHURCH.md)已接入自然生成，初始祭坛固定放置一份白巫女素体。没有目标时只提示，不消耗。找到目标后生存模式投出一枚，飞行结束掉回物品。原版末影之眼的碎裂规则保持原样。
 
-禁区试验日志的生存来源待定。默认每次铸造消耗日志与素体各一，左侧 `blighted_spirit` 和右侧 `pure_crystal` 各一，耗时 400 刻，产出一件遗物。旧版 `purified_undead-foundry.json` 首次加载时按产物或相同输入检查重复，再补配方并标记 `lostKeepsake`。此后可自定义或删除该配方。
+击败[秽鬼监守者](BLIGHTED_WARDEN.md)可获得禁区试验日志。默认每次铸造消耗日志与素体各一，左侧 `blighted_spirit` 和右侧 `pure_crystal` 各一，耗时 400 刻，产出一件遗物。旧版 `purified_undead-foundry.json` 首次加载时按产物或相同输入检查重复，再补配方并标记 `lostKeepsake`。此后可自定义或删除该配方。
 
 求净之眼可独立配置投掷、内置合成与成功投掷后的冷却。三种物品的判断接口、投掷示例和材料用量见[配置与 KubeJS](ITEM_SCRIPTS.md)。
 

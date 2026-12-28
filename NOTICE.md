@@ -23,3 +23,7 @@ Forge 开发模板的 LICENSE 和 CREDITS 保留于 `docs/licenses/`；Gradle Wr
 Forge 0.56.0 起在本体内以 Jar-in-Jar 附带官方 MixinExtras 0.5.3 基础库（MIT），未修改其代码，许可见 `docs/licenses/MIXINEXTRAS_LICENSE.txt`。NeoForge 使用加载器自带版本。该库不属于本项目原创内容。
 
 污秽之雨新增秽鬼纹理基于 Minecraft 原版实体贴图使用内置 imagegen 重绘，再提取纹路并逐像素校准，保留原版模型与图集坐标；Minecraft 原版素材归 Mojang/Microsoft 所有。项目作者提供的参考画集页面未随公开源码分发。
+
+## 莉莉模型 / Lily model
+
+1.3.1 莉莉模型制作参考了奶油桃（NaytoTime）的 YSM 模型。动画作者为龙某兄、奶油桃。原参考作品采用 CC BY 4.0。[完整版权声明与致谢 / Full model credits and thanks](docs/licenses/LILY_MODEL.md)
