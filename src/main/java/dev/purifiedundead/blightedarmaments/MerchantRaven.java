@@ -45,6 +45,7 @@ public final class MerchantRaven extends SpiritCompanion implements GeoEntity {
     private Vec3 velocity = Vec3.ZERO;
     private int lookTicks;
     private float attackYaw;
+    private float formationYaw;
     ItemStack bell = ItemStack.EMPTY;
     private int cooldown;
     private LivingEntity aim;
@@ -62,13 +63,22 @@ public final class MerchantRaven extends SpiritCompanion implements GeoEntity {
     }
 
     private Vec3 above(Player p) {
-        return p.position().add(0, p.getBbHeight() + .55, 0);
+        return center(p).add(0, hasFormation() ? 1.95 : p.getBbHeight() + .55, 0);
     }
 
     void bind(ServerPlayer p, ItemStack stack) {
         caster = p;
         bell = stack.copy();
         anchor(p);
+    }
+
+    void centerOn(Vec3 point, float yaw) {
+        centerOn(point);
+        formationYaw = yaw;
+    }
+
+    private float followYaw(Player owner) {
+        return hasFormation() ? formationYaw : owner.getYRot();
     }
 
     private Vec3 perch(Vec3 owner, float yaw) {
@@ -84,8 +94,9 @@ public final class MerchantRaven extends SpiritCompanion implements GeoEntity {
         previous = above(p);
         velocity = Vec3.ZERO;
         lookTicks = 0;
-        setPos(perch(previous, p.getYRot()));
-        setYRot(p.getYRot());
+        float yaw = followYaw(p);
+        setPos(perch(previous, yaw));
+        setYRot(yaw);
     }
 
     // Raven-only damped pursuit. Retain momentum through short stops and changes of heading.
@@ -96,7 +107,7 @@ public final class MerchantRaven extends SpiritCompanion implements GeoEntity {
             anchor(caster);
             return;
         }
-        Vec3 offset = perch(here, caster.getYRot()).subtract(position());
+        Vec3 offset = perch(here, followYaw(caster)).subtract(position());
         Vec3 wanted = offset.scale(.31).add(travel.scale(.72));
         velocity = velocity.lerp(wanted, .38);
         double limit = Math.max(.68, travel.length() + .2);
@@ -140,7 +151,7 @@ public final class MerchantRaven extends SpiritCompanion implements GeoEntity {
             if (lookTicks > 0) {
                 lookTicks--;
                 face(attackYaw);
-            } else face(caster.getYRot());
+            } else face(followYaw(caster));
             return;
         }
         Vec3 delta = aim.getEyePosition().subtract(getEyePosition());

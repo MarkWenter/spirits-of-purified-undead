@@ -1,14 +1,14 @@
 {
-  "name": "闪耀的守护宝具",
+  "name": "Guardian Treasure",
   "icon": "purified_undead:shining_guardian_treasure",
   "category": "purified_undead:slate_enhancement",
   "sortnum": 13,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "将全部的铸造石板残片合成而得，佩戴时，玩家获得额外的100%生命值。",
+      "text": "Combine all the Forged Tablet Fragments to craft this treasure. Wearing it increases your maximum health by 100%.",
       "item": "purified_undead:shining_guardian_treasure",
-      "title": "闪耀的守护宝具",
+      "title": "Guardian Treasure",
       "link_recipe": false
     },
     {

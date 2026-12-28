@@ -1,14 +1,14 @@
 {
-  "name": "费林",
+  "name": "Ferin",
   "icon": "purified_undead:ferin_warrior",
   "category": "purified_undead:ancient_contract",
   "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "佩戴上古老民族之契后即刻获得。可反转古老的污秽的效果。",
+      "text": "Equip the Ancient Contract to receive Ferin at once. He reverses the Ancient Blight.",
       "item": "purified_undead:ferin_warrior",
-      "title": "费林",
+      "title": "Ferin",
       "link_recipe": true
     }
   ]

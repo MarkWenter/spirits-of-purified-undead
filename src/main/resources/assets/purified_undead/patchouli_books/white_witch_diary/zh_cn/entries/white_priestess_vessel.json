@@ -1,0 +1,19 @@
+{
+  "name": "白巫女素体",
+  "icon": "purified_undead:white_priestess_vessel",
+  "category": "purified_undead:purified_items",
+  "sortnum": 50,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "边陲之国暗中研究的白巫女的复制体，还没有激活。可说是她们母亲的泉之白巫女只希望她们能够顺利长大。$(br2)材料物品，可用禁区试验日志铸造以将其孵化。",
+      "item": "purified_undead:white_priestess_vessel",
+      "title": "白巫女素体",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在白教会遗址的初始祭坛，与正中的置物台交互即可取得。"
+    }
+  ]
+}

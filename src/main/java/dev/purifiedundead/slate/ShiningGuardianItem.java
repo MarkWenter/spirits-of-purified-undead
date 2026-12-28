@@ -19,8 +19,7 @@ public final class ShiningGuardianItem
             java.util.List<net.minecraft.network.chat.Component> lines,
             net.minecraft.world.item.TooltipFlag flag) {
         lines.add(
-                net.minecraft.network.chat.Component.translatable(
-                                "item.purified_undead.shining_guardian_treasure.desc")
+                dev.purifiedundead.config.AccessoryTooltips.relic("shining_guardian_treasure.desc")
                         .withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 }

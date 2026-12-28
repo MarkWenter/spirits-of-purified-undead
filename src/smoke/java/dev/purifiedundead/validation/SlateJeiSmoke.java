@@ -24,6 +24,11 @@ public final class SlateJeiSmoke {
         if (!ok) throw new IllegalStateException("SLATE_JEI_FAILED: " + why);
     }
 
+    private static FoundryRecipes.Recipe customRecipe() {
+        return recipes.stream().filter(r -> r.top().equals("minecraft:copper_ingot"))
+                .findFirst().orElseThrow();
+    }
+
     public static void tick() {
         var mc = Minecraft.getInstance();
         try {
@@ -43,8 +48,11 @@ public final class SlateJeiSmoke {
                 var manager = runtime.getRecipeManager();
                 recipes = manager.createRecipeLookup(SlateJeiPlugin.FOUNDRY).get().toList();
                 check(
-                        recipes.size() == 13,
-                        "12 defaults plus server custom recipe: " + recipes.size());
+                        recipes.size() == FoundryRecipes.defaults().size() + 2,
+                        "defaults plus beacon and custom server recipe: " + recipes.size());
+                check(
+                        recipes.stream().anyMatch(r -> r.output().equals("purified_undead:lost_keepsake")),
+                        "lost keepsake visible");
                 check(
                         recipes.equals(FoundryClientRecipes.all()),
                         "JEI uses server synchronized list");
@@ -80,7 +88,7 @@ public final class SlateJeiSmoke {
                                                                     new ItemStack(fuel))))
                                             .get()
                                             .count()
-                                    == 13,
+                                    == recipes.size(),
                             "fuel usages find all recipes");
                 check(
                         manager.createRecipeCatalystLookup(SlateJeiPlugin.FOUNDRY)
@@ -307,34 +315,34 @@ public final class SlateJeiSmoke {
                             layout.getRecipeSlotsView().findSlotByName("output").isPresent(),
                             "output visible");
                 }
-                FoundryClientRecipes.accept(List.of(recipes.get(12)));
+                FoundryClientRecipes.accept(List.of(customRecipe()));
                 check(
                         manager.createRecipeLookup(SlateJeiPlugin.FOUNDRY).get().count() == 1,
                         "late sync hides stale recipes");
                 FoundryClientRecipes.accept(recipes);
                 check(
-                        manager.createRecipeLookup(SlateJeiPlugin.FOUNDRY).get().count() == 13,
+                        manager.createRecipeLookup(SlateJeiPlugin.FOUNDRY).get().count() == recipes.size(),
                         "refresh restores exact set");
                 for (int repeat = 0; repeat < 40; repeat++) {
-                    FoundryClientRecipes.accept(List.of(recipes.get(12)));
+                    FoundryClientRecipes.accept(List.of(customRecipe()));
                     FoundryClientRecipes.accept(recipes);
                 }
                 var registered = SlateJeiPlugin.class.getDeclaredField("registered");
                 registered.setAccessible(true);
                 check(
-                        ((java.util.Map<?, ?>) registered.get(null)).size() == 13,
-                        "repeated sync retains only 13 distinct JEI recipe identities");
+                        ((java.util.Map<?, ?>) registered.get(null)).size() == recipes.size(),
+                        "repeated sync retains only distinct JEI recipe identities");
                 check(
-                        manager.createRecipeLookup(SlateJeiPlugin.FOUNDRY).get().count() == 13,
+                        manager.createRecipeLookup(SlateJeiPlugin.FOUNDRY).get().count() == recipes.size(),
                         "repeated sync does not multiply visible recipes");
                 System.out.println(
-                        "JEI_COMPATIBILITY_OK: 80 refreshes, 13 registered identities and 13 visible recipes");
+                        "JEI_COMPATIBILITY_OK: 80 refreshes, all recipe identities and visible recipes");
                 checked = true;
                 mc.setScreen(null);
                 runtime.getRecipesGui()
                         .showRecipes(
                                 category,
-                                List.of(recipes.get(0), recipes.get(5), recipes.get(12)),
+                                List.of(recipes.get(0), recipes.get(5), customRecipe()),
                                 List.of());
             } else {
                 after++;
@@ -379,7 +387,7 @@ public final class SlateJeiSmoke {
                             mc.getMainRenderTarget(),
                             m -> {});
                     System.out.println(
-                            "SLATE_JEI_OK: 20 indexed items, normal crafting, 12 defaults + custom server recipe, both fuel usages, retained templates, 7 memory recipes, live refresh and displayed layouts");
+                            "SLATE_JEI_OK: 20 indexed items, normal crafting, defaults + beacon + custom server recipe, both fuel usages, retained templates, 7 memory recipes, live refresh and displayed layouts");
                     mc.stop();
                 }
             }

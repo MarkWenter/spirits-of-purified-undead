@@ -1,14 +1,14 @@
 {
-  "name": "脏污的银念珠",
+  "name": "Soiled Silver Rosary",
   "icon": "purified_undead:soiled_silver_rosary",
   "category": "purified_undead:relics",
   "sortnum": 19,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "装备者的最大生命值增加5%。使用三个铁粒和两个污秽碎片合成。",
+      "text": "Gain 5% more maximum health while wearing it. Craft with three Iron Nuggets and two Blight Fragments.",
       "item": "purified_undead:soiled_silver_rosary",
-      "title": "脏污的银念珠",
+      "title": "Soiled Silver Rosary",
       "link_recipe": true
     },
     {

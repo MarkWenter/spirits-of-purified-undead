@@ -19,6 +19,8 @@ import java.util.zip.GZIPInputStream;
 final class SpiritEffectRenderer<T extends Entity> extends EntityRenderer<T> {
     private static final ResourceLocation SURFACE = id("textures/effect/spirit_palette.png");
     private final UltimateMesh[] meshes;
+    private final net.minecraft.world.item.ItemStack arrow =
+            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW);
     private final Matrix4f composed = new Matrix4f(), local = new Matrix4f();
 
     SpiritEffectRenderer(EntityRendererProvider.Context context, String... clips) {
@@ -63,7 +65,16 @@ final class SpiritEffectRenderer<T extends Entity> extends EntityRenderer<T> {
         try {
             var s = (PhantomStrike) e;
             float age = s.elapsed(partial);
-            if (s.form() == PhantomStrike.SWORD) {
+            if (s.form() == PhantomStrike.ARROW) {
+                p.mulPose(Axis.YP.rotationDegrees(-s.getYRot()));
+                p.mulPose(Axis.XP.rotationDegrees(s.getXRot()));
+                p.translate(0, 0, s.size() * Math.min(1F, age / 2.5F));
+                p.mulPose(Axis.YP.rotationDegrees(-90));
+                p.mulPose(Axis.ZP.rotationDegrees(-45));
+                Minecraft.getInstance().getItemRenderer().renderStatic(null, arrow,
+                        net.minecraft.world.item.ItemDisplayContext.NONE, false, p, buffers, e.level(),
+                        LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, e.getId());
+            } else if (s.form() == PhantomStrike.SWORD) {
                 float t = Math.min(1, age / PhantomStrike.FLIGHT);
                 p.mulPose(Axis.YP.rotationDegrees(-s.getYRot()));
                 p.mulPose(Axis.XP.rotationDegrees(s.getXRot()));

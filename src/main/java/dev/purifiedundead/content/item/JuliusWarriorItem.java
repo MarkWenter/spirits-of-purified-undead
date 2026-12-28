@@ -1,6 +1,7 @@
 package dev.purifiedundead.content.item;
 
 import dev.purifiedundead.content.ModItems;
+import dev.purifiedundead.config.AccessoryTooltips;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -59,7 +60,7 @@ public final class JuliusWarriorItem extends Item implements ICurioItem {
                 Component.translatable("item.purified_undead.julius_warrior.summary")
                         .withStyle(ChatFormatting.DARK_PURPLE));
         lines.add(
-                Component.translatable("item.purified_undead.julius_warrior.effects")
+                AccessoryTooltips.description("julius_warrior.effects")
                         .withStyle(ChatFormatting.GRAY));
     }
 }

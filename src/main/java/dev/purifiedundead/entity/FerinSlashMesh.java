@@ -7,35 +7,10 @@ import java.util.List;
 
 /** Continuous fan/ring: shared collision curve, emissive blade, colored wake and fine filaments. */
 public final class FerinSlashMesh {
-    private static final double[] RADII = {
-        0.08, 0.22, 0.35, 0.44, 0.54, 0.65, 0.76, 0.87, 0.935, 0.965, 0.98, 1.0, 1.025
-    };
-    private static final int[][] COLORS = {
-        {65, 12, 105, 0},
-        {83, 18, 145, 28},
-        {105, 22, 185, 65},
-        {125, 25, 212, 105},
-        {114, 35, 224, 145},
-        {119, 48, 231, 170},
-        {158, 57, 230, 190},
-        {198, 77, 225, 200},
-        {232, 120, 212, 205},
-        {243, 177, 201, 215},
-        {239, 109, 143, 180},
-        {218, 47, 78, 130},
-        {180, 24, 72, 0}
-    };
-    private static final double[] EDGE = {-1, -0.7, -0.25, -0.07, 0.07, 0.25, 0.7, 1};
-    private static final int[][] EDGE_COLORS = {
-        {70, 20, 170, 0},
-        {88, 35, 192, 45},
-        {142, 57, 210, 100},
-        {200, 99, 220, 130},
-        {225, 144, 209, 140},
-        {216, 96, 179, 120},
-        {210, 47, 89, 65},
-        {180, 25, 65, 0}
-    };
+    // Four broad UV strips replace the old per-colour geometry. The centre
+    // of the hot edge (row 57) is exactly on the authoritative swept tip.
+    private static final int[] ROW = {0, 24, 44, 57, 62};
+    private static final int STRIDE = ROW.length + 3;
 
     public static double faceTiltDegrees(int stage) {
         return stage == 2 ? -8 : 8;
@@ -152,130 +127,101 @@ public final class FerinSlashMesh {
                         * Math.min(1, FerinBladeTrajectory.activeEnd(stage) + 1 - age);
         if (flying) fade *= flightFade;
         int segments = Math.max(4, (int) Math.ceil(progress * (stage >= 4 ? 144 : 80)));
-        List<Quad> result = new ArrayList<>(segments * 23 + 18);
-        Vertex[] leftFace = new Vertex[RADII.length], rightFace = new Vertex[RADII.length];
-        Vertex[] leftEdge = new Vertex[EDGE.length], rightEdge = new Vertex[EDGE.length];
-        Section left = section(stage, 0, travel);
-        for (int band = 0; band < RADII.length; band++)
-            leftFace[band] =
-                    vertex(
-                            stage,
-                            progress,
-                            left,
-                            0,
-                            band,
-                            fade,
-                            flying ? effectAge : age,
-                            flying);
-        for (int band = 0; band < EDGE.length; band++)
-            leftEdge[band] = edge(stage, progress, left, 0, band, fade);
-        for (int i = 0; i < segments; i++) {
-            double a = i / (double) segments, b = (i + 1.0) / segments;
-            Section right = section(stage, progress * b, travel);
-            for (int band = 0; band < RADII.length; band++)
-                rightFace[band] =
-                        vertex(
-                                stage,
-                                progress,
-                                right,
-                                b,
-                                band,
-                                fade,
-                                flying ? effectAge : age,
-                                flying);
-            for (int band = 0; band < EDGE.length; band++)
-                rightEdge[band] = edge(stage, progress, right, b, band, fade);
-            for (int band = 0; band < RADII.length - 1; band++)
-                result.add(
-                        new Quad(
-                                leftFace[band],
-                                rightFace[band],
-                                rightFace[band + 1],
-                                leftFace[band + 1]));
-            // A second cross-section gives the blade real thickness when seen edge-on.
-            for (int band = 0; band < EDGE.length - 1; band++)
-                result.add(
-                        new Quad(
-                                leftEdge[band],
-                                rightEdge[band],
-                                rightEdge[band + 1],
-                                leftEdge[band + 1]));
-            // Two narrow, interrupted pink/violet filaments inside the broad wake.
-            for (int streak = 0; streak < 4; streak++) {
-                if ((i + streak * 3) % 17 > 11) continue;
-                double r =
-                        0.43
-                                + streak * 0.13
-                                + 0.035 * Math.sin(a * 27 + streak * 4 - effectAge * 0.8);
-                int alpha =
-                        (int)
-                                (95
-                                        * fade
-                                        * directionalWeight((a + b) / 2)
-                                        * Math.pow(Math.sin(Math.PI * (a + b) / 2), 0.4));
-                result.add(
-                        new Quad(
-                                at(stage, left, r, 166, 60, 219, alpha),
-                                at(stage, right, r, 166, 60, 219, alpha),
-                                at(stage, right, r + 0.015, 212, 119, 228, alpha),
-                                at(stage, left, r + 0.015, 212, 119, 228, alpha)));
-            }
+        List<Quad> result = new ArrayList<>(segments * (STRIDE - 2) + 12);
+        double time = flying ? effectAge : 0;
+        Vertex[] left = new Vertex[STRIDE], right = new Vertex[STRIDE];
+        strip(left, stage, progress, 0, time, fade, section(stage, 0, travel));
+        for (int i = 1; i <= segments; i++) {
+            double u = i / (double) segments;
+            strip(right, stage, progress, u, time, fade, section(stage, progress * u, travel));
+            for (int k = 0; k < ROW.length - 1; k++)
+                result.add(new Quad(left[k], right[k], right[k + 1], left[k + 1]));
+            // Two narrow bevels share the same hot ridge, even seen edge-on.
+            for (int k = ROW.length; k < STRIDE - 1; k++)
+                result.add(new Quad(left[STRIDE - 1], right[STRIDE - 1], right[k], left[k]));
+            Vertex[] swap = left;
             left = right;
-            Vertex[] swap = leftFace;
-            leftFace = rightFace;
-            rightFace = swap;
-            swap = leftEdge;
-            leftEdge = rightEdge;
-            rightEdge = swap;
+            right = swap;
         }
-        // Small outward sparks follow the arc; no camera-facing oversized particles.
-        for (int i = 1; i < 18; i++) {
-            double p = i / 18.0;
-            if (p > progress) break;
-            double burst = Math.max(0, (age - 1) - p * (FerinBladeTrajectory.sweepEnd(stage) - 1));
-            if (burst > 3) continue;
-            double r = 1 + burst * 0.025;
-            int alpha = (int) (140 * fade * (1 - burst / 3));
-            double size = 0.007;
-            Section center = section(stage, p, travel);
-            result.add(
-                    new Quad(
-                            at(stage, section(stage, p - size, travel), r, 170, 100, 255, 0),
-                            at(stage, center, r + 0.026, 229, 148, 198, alpha),
-                            at(stage, section(stage, p + size, travel), r, 255, 94, 160, 0),
-                            at(stage, center, r - 0.026, 230, 121, 255, alpha)));
+        // Flecks peel away along the tangent only after the blade has passed.
+        for (int i = 0; i < 12; i++) {
+            double p = .04 + .92 * ((i * .618034 + stage * .17) % 1);
+            if (p > progress) continue;
+            double passed = (1 - Math.sqrt(1 - p)) * (FerinBladeTrajectory.sweepEnd(stage) - 1);
+            double t = ((flying ? time : age - 1) - passed) / 3.2;
+            if (t <= 0 || t >= 1) continue;
+            Section s = section(stage, p, travel);
+            double dx = s.dx / s.bladeLength, dy = s.dy / s.bladeLength, dz = s.dz / s.bladeLength;
+            double inv = 1 / Math.max(1e-9, s.normalLength);
+            double tx = (s.ny * dz - s.nz * dy) * inv;
+            double ty = (s.nz * dx - s.nx * dz) * inv;
+            double tz = (s.nx * dy - s.ny * dx) * inv;
+            double f = t * (.24 + (i % 4) * .16), r = t * (.13 + (i % 3) * .16);
+            double x = s.tip.right() + tx*f + dx*r;
+            double y = s.tip.up() + ty*f + dy*r - .16*t*t;
+            double z = s.tip.forward() + tz*f + dz*r;
+            double h = (.15 + .04*(i%3)) * (1-t), w = .059 * (1-t);
+            int a = (int) (225 * fade * (1-t*t));
+            result.add(new Quad(
+                    new Vertex(x-tx*h, y-ty*h, z-tz*h, 215, 89, 240, 0),
+                    new Vertex(x+dx*w, y+dy*w, z+dz*w, 255, 188, 167, a),
+                    new Vertex(x+tx*h, y+ty*h, z+tz*h, 255, 244, 208, a),
+                    new Vertex(x-dx*w, y-dy*w, z-dz*w, 255, 133, 164, a)));
         }
         return result;
     }
 
-    private static Vertex vertex(
-            int stage,
-            double progress,
-            Section section,
-            double u,
-            int band,
-            double fade,
-            double age,
-            boolean dynamic) {
-        int[] c = COLORS[band];
-        double taper = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.28);
-        // Preserve the full ring near closure; otherwise taper the two ends sharply.
-        if (stage >= 4 && progress > 0.99) taper = 0.65 + 0.35 * taper;
-        double waveTime = dynamic ? age : 0;
-        double tooth =
-                band < 7
-                        ? 0.05
-                                * Math.sin(u * 73 + band * 0.8 - waveTime * 0.9)
-                                * Math.sin(u * 31 + waveTime * 0.55)
-                        : 0;
-        double radius = 1 - (1 - RADII[band]) * taper + tooth * taper;
-        double wake = stage <= 2 ? directionalWeight(u) : 0.70 + 0.30 * u;
-        double ripple = band < 6 ? 0.70 + 0.30 * Math.sin(u * 47 - age * 3 + band) : 1;
-        int alpha = (int) Math.round(c[3] * fade * taper * wake * ripple);
-        // Anchor the tiled grain to the swept angle so it uncovers as the blade forms.
-        float texU = (float) (progress * u * (stage >= 4 ? 2 : 1));
-        float texV = (float) ((0.5 + 126 * RADII[band] / 1.025) / 128);
-        return at(stage, section, radius, c[0], c[1], c[2], alpha, texU, texV);
+    private static void strip(Vertex[] dst, int stage, double progress, double u,
+            double time, double fade, Section s) {
+        double p = progress * u;
+        double head = smoothPhase(u, 0, .58);
+        double taper = Math.sqrt(head * (1 - smoothPhase(u, .84, 1)));
+        double weight = stage <= 2 ? .42 + .58 * directionalWeight(u) : .31 + .69 * head;
+        double turns = stage == 5 ? 1.25 : 1;
+        if (stage >= 4) {
+            // Wrap the leading edge smoothly when a ring closes. The final
+            // quarter turn of the finisher runs over its first quarter.
+            double close = smoothPhase(progress, stage == 4 ? .87 : .71, stage == 4 ? 1 : .80);
+            taper += (.78 - taper) * close;
+            double leading = .70 + .30 * Math.cos(2 * Math.PI * (p - progress) * turns);
+            weight += (leading - weight) * close;
+            if (stage == 5 && progress > .80) {
+                // The same angle is swept twice, at p and p + 360/450.
+                // Crossfade over the last 36 degrees of overlap. Square-root
+                // coverage limits the dip from compositing translucent faces.
+                double overlap = progress - .80;
+                double span = Math.min(.08, overlap);
+                weight *= Math.sqrt(smoothPhase(p, overlap - span, overlap)
+                        * (1 - smoothPhase(p, progress - span, progress)));
+            }
+        }
+        double angleAlongCut = 2 * Math.PI * turns * p;
+        double wave = Math.sin(6 * angleAlongCut - time * 1.3) * Math.cos(3 * angleAlongCut + time * .46);
+        double width = taper * (stage < 4 ? .46 : .32);
+        double shine = Math.min(1, fade * weight * Math.min(1, taper * 3));
+        double inv = 1 / Math.max(1e-9, s.normalLength);
+        double angle = Math.toRadians(faceTiltDegrees(stage));
+        double bevel = (stage == 2 ? -1 : 1) * s.bladeLength * Math.sin(angle) * inv;
+        double cos = Math.cos(angle);
+        float texU = (float)(p * turns * (stage >= 4 ? 2 : 1));
+        for (int k = 0; k < ROW.length; k++) {
+            double depth = (57 - ROW[k]) / 57.0;
+            double inset = width * depth * (1 + .23 * Math.max(0, depth) * wave);
+            double normal = bevel * inset;
+            int alpha = (int)(shine * (k == 0 ? 0 : k == 1 ? 194 : k == 2 ? 239 : 255));
+            dst[k] = new Vertex(
+                    s.tip.right() - s.dx * inset * cos + s.nx * normal,
+                    s.tip.up() - s.dy * inset * cos + s.ny * normal,
+                    s.tip.forward() - s.dz * inset * cos + s.nz * normal,
+                    255, 255, 255, alpha, texU, (ROW[k] + .5f) / 64);
+        }
+        dst[STRIDE - 1] = new Vertex(s.tip.right(), s.tip.up(), s.tip.forward(),
+                255, 212, 183, (int)(220 * shine));
+        for (int side = 0; side < 2; side++) {
+            double h = (side == 0 ? -.159 : .159) * taper * inv;
+            dst[ROW.length + side] = new Vertex(s.tip.right()+s.nx*h,
+                    s.tip.up()+s.ny*h, s.tip.forward()+s.nz*h, 245, 128, 184, 0);
+        }
     }
 
     // The pose and its two tangent samples are common to every vertex at this angle.
@@ -300,57 +246,7 @@ public final class FerinSlashMesh {
                 Math.sqrt(nx * nx + ny * ny + nz * nz), Math.sqrt(dx * dx + dy * dy + dz * dz));
     }
 
-    private static Vertex edge(
-            int stage, double progress, Section s, double u, int band, double fade) {
-        double length = s.normalLength < 1e-9 ? 1 : s.normalLength;
-        double taper = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.3);
-        if (stage >= 4 && progress > 0.99) taper = 0.65 + 0.35 * taper;
-        double offset = EDGE[band] * 0.22 * taper / length;
-        int[] c = EDGE_COLORS[band];
-        return new Vertex(
-                s.root.right() + s.dx * .975 + s.nx * offset,
-                s.root.up() + s.dy * .975 + s.ny * offset,
-                s.root.forward() + s.dz * .975 + s.nz * offset,
-                c[0],
-                c[1],
-                c[2],
-                (int) (c[3] * fade * taper * (stage <= 2 ? directionalWeight(u) : 1)));
-    }
-
-    private static Vertex at(
-            int stage, Section section, double radius, int r, int g, int b, int alpha) {
-        return at(stage, section, radius, r, g, b, alpha, 0.5F, SOLID_V);
-    }
-
-    private static Vertex at(
-            int stage,
-            Section s,
-            double radius,
-            int r,
-            int g,
-            int b,
-            int alpha,
-            float texU,
-            float texV) {
-        // Reverse traversal also reverses the normal; preserve the authored bevel on the return cut.
-        double sign = stage == 2 ? -1 : 1;
-        double angle = Math.toRadians(faceTiltDegrees(stage));
-        if (stage >= 4) radius = 1 - (1 - radius) * 0.42;
-        double inward = (1 - radius) * Math.cos(angle);
-        double bevel = s.normalLength < 1e-9 ? 0 : sign * (1 - radius) * s.bladeLength * Math.sin(angle) / s.normalLength;
-        return new Vertex(
-                s.tip.right() - s.dx * inward + s.nx * bevel,
-                s.tip.up() - s.dy * inward + s.ny * bevel,
-                s.tip.forward() - s.dz * inward + s.nz * bevel,
-                r,
-                g,
-                b,
-                alpha,
-                texU,
-                texV);
-    }
-
-    private static final float SOLID_V = 127.5F / 128;
+    private static final float SOLID_V = 63.5F / 64;
 
     public record Vertex(
             double right,

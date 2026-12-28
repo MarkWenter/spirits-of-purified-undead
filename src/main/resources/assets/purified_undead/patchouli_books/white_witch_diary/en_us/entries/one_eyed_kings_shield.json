@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Use the greatsword in mid-air to crash down. The farther you fall, the greater the damage and area. Sword enchantments apply."
+      "text": "This greatsword handles like a netherite sword.$(br)Use it in mid-air to plunge down. The farther you fall, the more damage you deal around you.$(br)Sword enchantments apply."
     },
     {
       "type": "patchouli:text",

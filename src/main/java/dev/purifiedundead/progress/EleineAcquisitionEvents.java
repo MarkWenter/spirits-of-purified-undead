@@ -7,7 +7,7 @@ import net.minecraft.world.entity.monster.Drowned;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** Tracks three player-owned drowned or blighted-witch kills while the Tired Heart is held in the offhand. */
+/** The painting uses the existing Eleine progress, including pre-update kills and pending rewards. */
 public final class EleineAcquisitionEvents {
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
@@ -17,7 +17,7 @@ public final class EleineAcquisitionEvents {
                                 == dev.purifiedundead.blightedrain.mob.BlightedMobContent.WITCH
                                         .get())
                 || !(event.getSource().getEntity() instanceof ServerPlayer player)
-                || !player.getOffhandItem().is(ModItems.TIRED_HEART.get())) {
+                || !player.getOffhandItem().is(ModItems.UNGIFTED_PAINTING.get())) {
             return;
         }
         if (WarriorRewardService.recordEleineDrownedKill(player)

@@ -1,0 +1,10 @@
+{
+  "type": "purified_undead:white_church_ruins",
+  "biomes": "#purified_undead:has_structure/white_church_ruins",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "spawn_clearance": 2000,
+  "avoidance_chunks": 7,
+  "relief": 13
+}

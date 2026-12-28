@@ -10,6 +10,21 @@ public abstract class SpiritCompanion extends SpiritEntity {
         super(type, level);
     }
 
+    // Optional server-side formation centre. Damage, allegiance and pet orders still belong to caster.
+    private Vec3 formation;
+
+    final void centerOn(Vec3 point) {
+        formation = point;
+    }
+
+    protected final boolean hasFormation() {
+        return formation != null;
+    }
+
+    protected final Vec3 center(net.minecraft.world.entity.player.Player owner) {
+        return formation == null ? owner.position() : formation;
+    }
+
     private int lerpSteps;
     private Vec3 packetPosition = Vec3.ZERO;
     private float previousHeading;

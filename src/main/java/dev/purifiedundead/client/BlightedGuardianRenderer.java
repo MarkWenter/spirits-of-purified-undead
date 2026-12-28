@@ -51,10 +51,13 @@ public final class BlightedGuardianRenderer extends GeoItemRenderer<BlightedGuar
         // Submit the translucent subtree only after the steel and its foil have finished using their buffers.
         pose.pushPose();
         try {
-            if (applyVisibleParents(pose, vortex.getParent())) {
+            if (!vortex.isHidden() && applyVisibleParents(pose, vortex.getParent())) {
                 RenderType translucent = RenderType.entityTranslucentCull(getTextureLocation(sword));
-                super.renderRecursively(pose, sword, vortex, translucent, buffers, buffers.getBuffer(translucent),
+                VertexConsumer wind = buffers.getBuffer(translucent);
+                super.renderRecursively(pose, sword, vortex, translucent, buffers, wind,
                         true, partialTick, light, overlay, red, green, blue, alpha);
+                RenderUtils.prepMatrixForBone(pose, vortex);
+                GuardianVortex.draw(pose.last().pose(), wind, light, overlay);
             }
         } finally {
             pose.popPose();

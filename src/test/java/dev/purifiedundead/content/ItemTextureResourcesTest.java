@@ -51,11 +51,13 @@ class ItemTextureResourcesTest {
                     "blight_fragment",
                     "snow_flower",
                     "former_ornament",
+                    "celestial_soothing_cha",
                     "tired_heart");
 
     @Test
     void formalItemTexturesAreMinecraftSizedAndUseTransparency() throws Exception {
         checkTextures(ACCESSORIES, 64);
+        checkTextures(Set.of("ungifted_painting"), 64);
         checkTextures(SMALL_ITEMS, 32);
     }
 

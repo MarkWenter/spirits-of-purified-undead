@@ -8,7 +8,8 @@ public enum RelicKind {
     WHITE_PRIESTESS_STATUE("white_priestess_statue"),
     BLIGHTED_FINGER("blighted_finger"),
     KINGS_SHIELD_BADGE("kings_shield_badge"),
-    WHITE_PRIESTESS_EARRINGS("white_priestess_earrings");
+    WHITE_PRIESTESS_EARRINGS("white_priestess_earrings"),
+    TIRED_HEART("tired_heart");
 
     public final String id;
 

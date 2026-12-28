@@ -79,22 +79,23 @@ public final class MemoryEffects {
                                         PurifiedUndeadConfig.VALUES.whiteWitchRelicEffectScale)
                         : 0);
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+        int equipped = living ? MemoryStorage.equippedMask(p) : 0;
         attribute(
                 p.getAttribute(net.minecraftforge.common.ForgeMod.SWIM_SPEED.get()),
                 SWIM,
-                active(p, "eleine") ? SlateConfig.get(SlateConfig.swimBonus) : 0);
-        WallGrip.tick(p);
+                (equipped & MemoryStorage.bit("eleine")) != 0 ? SlateConfig.get(SlateConfig.swimBonus) : 0);
+        WallGrip.tick(p, (equipped & MemoryStorage.bit("ulv")) != 0);
         if (!living) return;
-        if (p.tickCount % 100 == 0 && active(p, "ulv")) {
+        if (p.tickCount % 100 == 0 && (equipped & MemoryStorage.bit("ulv")) != 0) {
             var food = p.getFoodData();
             food.setFoodLevel(Math.min(20, food.getFoodLevel() + 4));
             food.setSaturation(Math.min(food.getFoodLevel(), food.getSaturationLevel() + 4));
         }
-        if (p.tickCount % 100 == 0 && active(p, "faden"))
+        if (p.tickCount % 100 == 0 && (equipped & MemoryStorage.bit("faden")) != 0)
             p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false, true));
         boolean low = p.getHealth() < p.getMaxHealth() * .3;
         if (low
-                && active(p, "guardians")
+                && (equipped & MemoryStorage.bit("guardians")) != 0
                 && !p.getPersistentData().getBoolean(LOW)
                 && p.server.overworld().getGameTime() >= p.getPersistentData().getLong(COOLDOWN)) {
             p.getPersistentData()
@@ -113,7 +114,7 @@ public final class MemoryEffects {
                                 effect, SlateConfig.get(SlateConfig.sistersTicks), 2));
         }
         p.getPersistentData().putBoolean(LOW, low);
-        MemoryRewards.scan(p);
+        MemoryRewards.tick(p, equipped);
     }
 
     private static void attribute(AttributeInstance a, UUID id, double amount) {
@@ -155,6 +156,8 @@ public final class MemoryEffects {
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void outgoing(LivingHurtEvent e) {
+        // Lily samples this multiplier on release, before the blade reaches its target.
+        if (e.getSource() instanceof dev.purifiedundead.combat.LilyAssistSource) return;
         if (!(e.getSource().getEntity() instanceof ServerPlayer p)
                 || e.getAmount() <= 0
                 || !active(p, "julius")
@@ -242,6 +245,11 @@ public final class MemoryEffects {
     public static void login(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer p)
             dev.purifiedundead.foundry.FoundryRecipes.sync(p);
+    }
+
+    @SubscribeEvent
+    public static void curioChanged(top.theillusivec4.curios.api.event.CurioChangeEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) MemoryRewards.record(p, e.getTo());
     }
 
     @SubscribeEvent

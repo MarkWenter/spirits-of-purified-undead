@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Draw the bow fully to fire a vertical line of seven arrows. All bow enchantments apply."
+      "text": "Draw the bow fully to fire a vertical line of seven arrows.$(br)Bow enchantments apply."
     },
     {
       "type": "patchouli:text",

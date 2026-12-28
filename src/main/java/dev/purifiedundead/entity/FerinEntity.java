@@ -56,6 +56,14 @@ public final class FerinEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<CompoundTag> ECHO =
             SynchedEntityData.defineId(FerinEntity.class, EntityDataSerializers.COMPOUND_TAG);
 
+    // 0 = player, 1 = Lily, 2 = Lily with the riptide effect. Appended to preserve old IDs.
+    private static final EntityDataAccessor<Byte> ASSIST =
+            SynchedEntityData.defineId(FerinEntity.class, EntityDataSerializers.BYTE);
+
+    public void setLilyAssist(boolean riptide) { entityData.set(ASSIST, (byte) (riptide ? 2 : 1)); }
+    public boolean lilyAssist() { return entityData.get(ASSIST) != 0; }
+    public boolean riptide() { return entityData.get(ASSIST) == 2; }
+
     public CompoundTag echoAppearance() { return entityData.get(ECHO); }
 
     public void setEchoAppearance(CompoundTag appearance) { entityData.set(ECHO, appearance); }
@@ -168,6 +176,7 @@ public final class FerinEntity extends Entity implements GeoEntity {
         entityData.define(RELEASE_CELL, net.minecraft.core.BlockPos.ZERO);
         entityData.define(RELEASE_OFFSET, new org.joml.Vector3f());
         entityData.define(RELEASE_DIRECTION, new org.joml.Vector3f(0, 0, 1));
+        entityData.define(ASSIST, (byte) 0);
     }
 
     public Optional<UUID> getOwnerUuid() {

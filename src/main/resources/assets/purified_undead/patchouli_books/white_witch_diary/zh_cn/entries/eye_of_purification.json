@@ -1,0 +1,21 @@
+{
+  "name": "求净之眼",
+  "icon": "purified_undead:eye_of_purification",
+  "category": "purified_undead:purified_items",
+  "sortnum": 49,
+  "advancement": "purified_undead:journey/dawn_prayer",
+  "secret": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "一颗被污秽浸染了的眼睛，渴求着曾经给予净化的处所。如果尝试跟随它，或许能找到什么……$(br2)使用后会指向白教会遗址结构。",
+      "item": "purified_undead:eye_of_purification",
+      "title": "求净之眼",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "purified_undead:eye_of_purification"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package dev.purifiedundead.slate;
 
 import dev.purifiedundead.PurifiedUndead;
+import dev.purifiedundead.keepsake.KeepsakeMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.*;
@@ -35,6 +36,9 @@ public final class SlateContent {
             MENUS.register(
                     "lily_memories",
                     () -> new MenuType<>(LilyMemoryMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final Supplier<MenuType<KeepsakeMenu>> KEEPSAKE =
+            MENUS.register("keepsake", () -> net.minecraftforge.common.extensions.IForgeMenuType.create(
+                    (id, inv, data) -> new KeepsakeMenu(id, inv, data != null && data.readBoolean())));
     public static final Supplier<RecipeSerializer<MemoryRecipe>> MEMORY_RECIPE =
             RECIPES.register(
                     "memory", () -> new SimpleCraftingRecipeSerializer<>(MemoryRecipe::new));
@@ -80,14 +84,21 @@ public final class SlateContent {
         }
 
         @Override
+        public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level,
+                net.minecraft.world.entity.Entity owner, int slot, boolean selected) {
+            if (owner instanceof net.minecraft.server.level.ServerPlayer player)
+                MemoryRewards.inventoryTick(player, stack, slot);
+        }
+
+        @Override
         public void appendHoverText(
                 ItemStack s,
                 net.minecraft.world.level.Level level,
                 List<net.minecraft.network.chat.Component> text,
                 TooltipFlag flag) {
             text.add(
-                    net.minecraft.network.chat.Component.translatable(
-                                    "item.purified_undead.blighted_memory_" + key + ".desc")
+                    dev.purifiedundead.config.AccessoryTooltips.description(
+                                    "blighted_memory_" + key + ".desc")
                             .withStyle(net.minecraft.ChatFormatting.GRAY));
         }
     }

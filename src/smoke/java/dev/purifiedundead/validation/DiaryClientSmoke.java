@@ -15,6 +15,9 @@ public final class DiaryClientSmoke {
     private static int ticks, step, delay;
     private static boolean loading, ready;
     private static Object book;
+    private static int gateStage;
+    private static final boolean TEST_GATE = Boolean.getBoolean("purified_undead.diaryEyeGate");
+    private static final int PAGE_TICKS = Math.max(2, Integer.getInteger("purified_undead.diaryPageTicks", 8));
     private static final List<Object[]> spreads = new ArrayList<>();
 
     @SubscribeEvent
@@ -34,6 +37,12 @@ public final class DiaryClientSmoke {
             if (mc.level == null || mc.player == null || mc.getOverlay() != null) return;
             if (!ready) {
                 if (++delay < 80) return;
+                if (TEST_GATE && gateStage == 0) {
+                    setEyeProgress(mc, false);
+                    gateStage++;
+                    delay = 45;
+                    return;
+                }
                 var cls = Class.forName("vazkii.patchouli.common.book.BookRegistry");
                 book =
                         ((Map<?, ?>) cls.getField("books").get(cls.getField("INSTANCE").get(null)))
@@ -41,12 +50,16 @@ public final class DiaryClientSmoke {
                                         ResourceLocation.fromNamespaceAndPath(
                                                 "purified_undead", "white_witch_diary"));
                 if (book == null) throw new IllegalStateException("missing book");
-                book.getClass()
-                        .getMethod(
-                                "reloadContents",
-                                net.minecraft.world.level.Level.class,
-                                boolean.class)
-                        .invoke(book, mc.level, false);
+                // Inspect the live book after each server advancement packet.
+                // reloadContents alone replaces entries before Patchouli rebuilds their locks.
+                if (!TEST_GATE) {
+                    book.getClass()
+                            .getMethod(
+                                    "reloadContents",
+                                    net.minecraft.world.level.Level.class,
+                                    boolean.class)
+                            .invoke(book, mc.level, false);
+                }
                 Object contents = book.getClass().getMethod("getContents").invoke(book);
                 if ((boolean) contents.getClass().getMethod("isErrored").invoke(contents))
                     throw new IllegalStateException(
@@ -65,7 +78,23 @@ public final class DiaryClientSmoke {
                     show(mc);
                     return;
                 }
-                if (entries.size() != 116)
+                if (TEST_GATE) {
+                    var eye = entries.get(ResourceLocation.fromNamespaceAndPath(
+                            "purified_undead", "eye_of_purification"));
+                    if (eye == null || !(boolean) eye.getClass().getMethod("isSecret").invoke(eye))
+                        throw new IllegalStateException("eye must be a secret entry");
+                    boolean locked = (boolean) eye.getClass().getMethod("isLocked").invoke(eye);
+                    if (locked != (gateStage == 1))
+                        throw new IllegalStateException("wrong eye lock at stage " + gateStage);
+                    if (gateStage++ == 1) {
+                        setEyeProgress(mc, true);
+                        delay = 45;
+                        return;
+                    }
+                    System.out.println("DIARY_EYE_GATE_OK: locked below max, open at max; "
+                            + mc.getLanguageManager().getSelected());
+                }
+                if (entries.size() != 121)
                     throw new IllegalStateException("entry count=" + entries.size());
                 Map<?, ?> categories =
                         (Map<?, ?>) contents.getClass().getField("categories").get(contents);
@@ -131,7 +160,7 @@ public final class DiaryClientSmoke {
                 show(mc);
                 return;
             }
-            if (++delay < 8) return;
+            if (++delay < PAGE_TICKS) return;
             delay = 0;
             Object[] pair = spreads.get(step);
             Object entry = pair[0];
@@ -170,6 +199,22 @@ public final class DiaryClientSmoke {
             System.out.println("DIARY_CLIENT_FAILED: " + e);
             mc.stop();
         }
+    }
+
+    /** Opt in only on a disposable copy of diary-validation. */
+    private static void setEyeProgress(Minecraft mc, boolean full) {
+        var server = Objects.requireNonNull(mc.getSingleplayerServer());
+        var id = mc.player.getUUID();
+        server.execute(() -> {
+            var player = Objects.requireNonNull(server.getPlayerList().getPlayer(id));
+            int max = dev.purifiedundead.progress.WhiteWitchTalisman.maxLevel();
+            dev.purifiedundead.progress.ProgressManagement.setLevel(player, full ? max : max - 1);
+            if (!full) {
+                var advancement = server.getAdvancements().getAdvancement(
+                        ResourceLocation.fromNamespaceAndPath("purified_undead", "journey/dawn_prayer"));
+                player.getAdvancements().revoke(Objects.requireNonNull(advancement), "history");
+            }
+        });
     }
 
     private static void show(Minecraft mc) throws Exception {

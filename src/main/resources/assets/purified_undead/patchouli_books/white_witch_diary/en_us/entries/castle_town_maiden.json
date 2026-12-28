@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The girl’s hound follows and defends you. It has no health bar and draws no attacks."
+      "text": "Call the girl’s spirit. Her hound follows you and attacks nearby enemies.$(br)It has no health and cannot be targeted."
     },
     {
       "type": "patchouli:text",

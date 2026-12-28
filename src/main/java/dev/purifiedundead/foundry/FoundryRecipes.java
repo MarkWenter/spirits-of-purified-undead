@@ -101,6 +101,15 @@ public final class FoundryRecipes {
         return recipes;
     }
 
+    private static final Recipe BEACON = new Recipe(
+            "purified_undead:shining_guardian_treasure", 1,
+            "minecraft:beacon", 1, "purified_undead:still_rain_beacon", 1, false, 1, 1, 400);
+
+    private static final Recipe KEEPSAKE = new Recipe(
+            "purified_undead:forbidden_experiment_log", 1,
+            "purified_undead:white_priestess_vessel", 1,
+            "purified_undead:lost_keepsake", 1, true, 1, 1, 400);
+
     public static List<Recipe> defaults() {
         var list = new ArrayList<Recipe>();
         list.add(
@@ -180,7 +189,64 @@ public final class FoundryRecipes {
                                 1,
                                 1,
                                 400));
+        list.add(KEEPSAKE);
         return list;
+    }
+
+    private static String string(JsonObject object, String key) {
+        var value = object.get(key);
+        return value != null && value.isJsonPrimitive() ? fullId(value.getAsString()) : "";
+    }
+
+    static boolean migrate(JsonObject root, Gson gson) {
+        var entries = root.getAsJsonArray("recipes");
+        if (entries == null || entries.size() > 4096)
+            throw new IllegalArgumentException("Expected recipes array with at most 4096 entries");
+        boolean beacon = addMissing(root, gson, entries, "blightedRainPart3", BEACON);
+        boolean keepsake = addMissing(root, gson, entries, "lostKeepsake", KEEPSAKE);
+        return beacon || keepsake;
+    }
+
+    private static boolean addMissing(
+            JsonObject root, Gson gson, JsonArray entries, String marker, Recipe candidate) {
+        if (root.has(marker)) return false;
+        for (var entry : entries) {
+            // The normal startup validator reports malformed entries and suppresses writeback.
+            if (!entry.isJsonObject()) continue;
+            var obj = entry.getAsJsonObject();
+            if (candidate.output.equals(string(obj, "output"))
+                    || (candidate.top.equals(string(obj, "top"))
+                            && candidate.bottom.equals(string(obj, "bottom")))) {
+                root.addProperty(marker, true);
+                return true;
+            }
+        }
+        // Never evict a user recipe. Leave the migration pending until space is available.
+        if (entries.size() >= 4096) return false;
+        entries.add(gson.toJsonTree(candidate));
+        root.addProperty(marker, true);
+        return true;
+    }
+
+    static Recipe decodeRecipe(JsonElement element, Gson gson) {
+        var object = element.getAsJsonObject();
+        if (!object.has("consumeTop")
+                || !object.get("consumeTop").isJsonPrimitive()
+                || !object.get("consumeTop").getAsJsonPrimitive().isBoolean())
+            throw new IllegalArgumentException("consumeTop must be an explicit boolean");
+        // Registry validation accepts implicit minecraft IDs, but the matching index
+        // contains full names. Normalize only the runtime copy, never the user's JSON.
+        var recipe = gson.fromJson(object, Recipe.class);
+        return new Recipe(
+                fullId(recipe.top), recipe.topCount, fullId(recipe.bottom), recipe.bottomCount,
+                fullId(recipe.output), recipe.outputCount, recipe.consumeTop,
+                recipe.leftFuel, recipe.rightFuel, recipe.ticks);
+    }
+
+    private static String fullId(String id) {
+        if (id == null || id.length() > 256) return id;
+        var parsed = ResourceLocation.tryParse(id);
+        return parsed == null ? id : parsed.toString();
     }
 
     public static void load() {
@@ -194,59 +260,29 @@ public final class FoundryRecipes {
                 var root = new JsonObject();
                 root.addProperty(
                         "_help",
-                        "A=top / 上槽; B=bottom / 下槽. consumeTop=false preserves A. Counts and fuels"
-                                + " are per result batch unit; ticks=400 is 20 seconds. Use"
-                                + " /purifiedundead config reload foundry after changes, or restart."
-                                + " IDs may come from any mod; invalid entries are skipped with a"
-                                + " warning.");
+                        "top 上槽，bottom 下槽，output 产物。consumeTop 必须为布尔值，false 保留上槽模板。"
+                                + "每份用量和左右燃料为 1 到 64 的整数，产量不超过物品堆叠上限。"
+                                + "ticks 为每批所需的游戏刻（1 到 32767），400 刻等于 20 秒。"
+                                + "启动时跳过无效条目。运行中用 /purifiedundead config reload foundry 重载，"
+                                + "全部通过校验后才替换当前配方。"
+                                + " Use namespaced item IDs. Set consumeTop to false to keep the top item."
+                                + " Counts and fuels are per recipe, ticks are per batch."
+                                + " Startup skips invalid entries. Reload requires all entries to be valid.");
                 root.add("recipes", gson.toJsonTree(defaults()));
-                Files.writeString(path, gson.toJson(root), StandardCharsets.UTF_8);
+                Files.writeString(
+                        path, gson.toJson(root), StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
             }
             if (Files.size(path) > 8 * 1024 * 1024)
                 throw new IllegalArgumentException("Foundry configuration exceeds 8 MiB");
             var root =
                     JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8))
                             .getAsJsonObject();
-            boolean migrated = !root.has("blightedRainPart3");
+            boolean migrated = migrate(root, gson);
             boolean invalidEntry = false;
-            if (migrated) {
-                var array = root.getAsJsonArray("recipes");
-                boolean present = false;
-                for (var entry : array) {
-                    var obj = entry.getAsJsonObject();
-                    if (obj.has("output")
-                            && obj.get("output")
-                                    .getAsString()
-                                    .equals("purified_undead:still_rain_beacon")) present = true;
-                }
-                if (!present)
-                    array.add(
-                            gson.toJsonTree(
-                                    new Recipe(
-                                            "purified_undead:shining_guardian_treasure",
-                                            1,
-                                            "minecraft:beacon",
-                                            1,
-                                            "purified_undead:still_rain_beacon",
-                                            1,
-                                            false,
-                                            1,
-                                            1,
-                                            400)));
-                root.addProperty("blightedRainPart3", true);
-            }
             var loaded = new ArrayList<Recipe>();
-            if (root.getAsJsonArray("recipes").size() > 4096)
-                throw new IllegalArgumentException("At most 4096 foundry recipes are supported");
             for (var element : root.getAsJsonArray("recipes"))
                 try {
-                    var object = element.getAsJsonObject();
-                    if (!object.has("consumeTop")
-                            || !object.get("consumeTop").isJsonPrimitive()
-                            || !object.get("consumeTop").getAsJsonPrimitive().isBoolean())
-                        throw new IllegalArgumentException(
-                                "consumeTop must be an explicit boolean");
-                    var recipe = gson.fromJson(element, Recipe.class);
+                    var recipe = decodeRecipe(element, gson);
                     validate(recipe);
                     loaded.add(recipe);
                 } catch (RuntimeException bad) {
@@ -254,8 +290,6 @@ public final class FoundryRecipes {
                     com.mojang.logging.LogUtils.getLogger()
                             .warn("Invalid foundry recipe skipped: {}", bad.getMessage());
                 }
-            if (loaded.size() > 4096)
-                throw new IllegalArgumentException("At most 4096 foundry recipes are supported");
             validateSync(loaded);
             if (migrated && !invalidEntry) {
                 Path temporary = Files.createTempFile(path.getParent(), "foundry-", ".tmp");
@@ -307,12 +341,7 @@ public final class FoundryRecipes {
         var loaded = new ArrayList<Recipe>();
         var gson = new Gson();
         for (var element : array) {
-            var object = element.getAsJsonObject();
-            if (!object.has("consumeTop")
-                    || !object.get("consumeTop").isJsonPrimitive()
-                    || !object.get("consumeTop").getAsJsonPrimitive().isBoolean())
-                throw new IllegalArgumentException("consumeTop must be an explicit boolean");
-            var recipe = gson.fromJson(element, Recipe.class);
+            var recipe = decodeRecipe(element, gson);
             validate(recipe);
             loaded.add(recipe);
         }

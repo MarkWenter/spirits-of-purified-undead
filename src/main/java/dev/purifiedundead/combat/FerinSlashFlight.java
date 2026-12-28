@@ -10,6 +10,7 @@ import java.util.UUID;
 /** Per-release context. Later combo stages cannot overwrite this flight's damage or hit set. */
 final class FerinSlashFlight {
     final FerinPlayerState damage;
+    final LilyAssist assist;
     final FerinFlightMotion motion;
     final long startedAt;
     final int stage;
@@ -26,7 +27,9 @@ final class FerinSlashFlight {
             LivingEntity victim,
             double speed,
             int ticks,
-            double turn) {
+            double turn,
+            LilyAssist assist) {
+        this.assist = assist;
         damage = new FerinPlayerState();
         damage.combo = FerinComboState.restore(source.combo.snapshot());
         damage.triggerPreDefenseDamage = source.triggerPreDefenseDamage;

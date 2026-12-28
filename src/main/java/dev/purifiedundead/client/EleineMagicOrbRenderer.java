@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
-/** Pixel ember surrounded by soot, with curved ribbons following actual flight history. */
+/** Both launchers share this entity. Only the raven keeps the original soot and crimson ribbons. */
 public final class EleineMagicOrbRenderer extends EntityRenderer<EleineMagicOrbEntity> {
     private static final ResourceLocation WHITE =
             ResourceLocation.fromNamespaceAndPath(
@@ -32,6 +32,11 @@ public final class EleineMagicOrbRenderer extends EntityRenderer<EleineMagicOrbE
             PoseStack poses,
             MultiBufferSource buffers,
             int light) {
+        if (orb.usesEleineEffect()) {
+            EleineOrbEffect.draw(orb, partialTick, poses, buffers,
+                    entityRenderDispatcher.camera, entityRenderDispatcher.cameraOrientation());
+            return;
+        }
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
         Vec3 origin = new Vec3(orb.xOld, orb.yOld, orb.zOld).lerp(orb.position(), partialTick);
         var history = orb.trailPositions();
@@ -162,6 +167,6 @@ public final class EleineMagicOrbRenderer extends EntityRenderer<EleineMagicOrbE
 
     @Override
     public ResourceLocation getTextureLocation(EleineMagicOrbEntity orb) {
-        return WHITE;
+        return orb.usesEleineEffect() ? EleineOrbEffect.ATLAS : WHITE;
     }
 }

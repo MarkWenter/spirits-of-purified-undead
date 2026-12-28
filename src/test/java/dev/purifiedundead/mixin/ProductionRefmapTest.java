@@ -17,7 +17,10 @@ class ProductionRefmapTest {
                             .getAsJsonObject();
             var mappings = root.getAsJsonObject("mappings");
             assertEquals(mappings, root.getAsJsonObject("data").getAsJsonObject("searge"));
-            assertEquals(23, mappings.size());
+            assertEquals(25, mappings.size());
+            assertEquals("m_202354_()Z",
+                    mappings.getAsJsonObject("dev/purifiedundead/mixin/GuardianAttackInvoker")
+                            .get("startAttack").getAsString());
             String spin =
                     "(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V";
             assertEquals(
@@ -26,6 +29,11 @@ class ProductionRefmapTest {
                             .get("setupRotations" + spin)
                             .getAsString());
             String hit = "(Lnet/minecraft/world/damagesource/DamageSource;F)F";
+            var lily = mappings.getAsJsonObject("dev/purifiedundead/mixin/LilyArmorMixin");
+            assertEquals("m_21161_" + hit, lily.get("getDamageAfterArmorAbsorb" + hit).getAsString());
+            String combat = "Lnet/minecraft/world/damagesource/CombatRules;";
+            assertEquals(combat + "m_19272_(FFF)F",
+                    lily.get(combat + "getDamageAfterAbsorb(FFF)F").getAsString());
             var defense = mappings.getAsJsonObject("dev/purifiedundead/mixin/CorrosionDamageMixin");
             assertEquals(
                     "m_21161_" + hit, defense.get("getDamageAfterArmorAbsorb" + hit).getAsString());

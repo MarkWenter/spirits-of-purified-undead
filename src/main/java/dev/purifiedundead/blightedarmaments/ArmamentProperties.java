@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.Properties;
 
 final class ArmamentProperties {
@@ -16,26 +15,39 @@ final class ArmamentProperties {
     private final Properties values;
 
     ArmamentProperties(String file) {
-        this.file = file;
-        this.values = load();
+        this(FMLPaths.CONFIGDIR.get().resolve(file));
     }
 
-    private Properties load() {
-        Path path = FMLPaths.CONFIGDIR.get().resolve(file);
+    ArmamentProperties(Path path) {
+        this.file = path.getFileName().toString();
+        this.values = load(path);
+    }
+
+    private void installTemplate(Path path) throws IOException {
+        try (var template = ArmamentProperties.class.getResourceAsStream("/defaults/" + file)) {
+            if (template == null) throw new IllegalStateException("Missing bundled " + file);
+            Path temporary = Files.createTempFile(path.getParent(), file, ".tmp");
+            try {
+                try (var out = Files.newOutputStream(temporary)) {
+                    template.transferTo(out);
+                }
+                Files.move(temporary, path);
+            } catch (FileAlreadyExistsException concurrentCreation) {
+                // Never overwrite an existing file, even when two launchers start together.
+            } finally {
+                Files.deleteIfExists(temporary);
+            }
+        }
+    }
+
+    private Properties load(Path path) {
         Properties values = new Properties();
         try {
-            if (!Files.exists(path)) {
-                try (var out = Files.newOutputStream(path, StandardOpenOption.CREATE_NEW);
-                        var template =
-                                ArmamentProperties.class.getResourceAsStream("/defaults/" + file)) {
-                    if (template == null)
-                        throw new IllegalStateException("Missing bundled " + file);
-                    template.transferTo(out);
-                } catch (FileAlreadyExistsException concurrentCreation) {
-                    // Another launcher using this instance created the configuration first.
-                }
-            }
+            if (Files.notExists(path)) installTemplate(path);
             try (var reader = Files.newBufferedReader(path)) {
+                // A UTF-8 BOM from a Windows text editor is not part of the first key.
+                reader.mark(1);
+                if (reader.read() != '\uFEFF') reader.reset();
                 values.load(reader);
             }
         } catch (IOException | IllegalArgumentException failure) {

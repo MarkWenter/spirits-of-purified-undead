@@ -125,7 +125,7 @@ public final class RainFixSmoke {
                 level.setBlockAndUpdate(pos.above(2), higher);
             }
         }
-        check(eggs == 18, "all eggs registered");
+        check(eggs == 19, "all eggs registered");
         System.out.println(
                 "RAIN_FIX_SERVER_OK: crossbow drop/pickup, unarmed damage, "
                         + eggs

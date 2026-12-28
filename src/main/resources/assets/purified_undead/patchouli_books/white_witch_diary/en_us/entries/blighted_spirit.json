@@ -1,20 +1,20 @@
 {
-  "name": "怨念污秽",
+  "name": "Blighted Spirit",
   "icon": "purified_undead:blighted_spirit",
   "category": "purified_undead:contract_path",
   "sortnum": 1,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "由污秽碎片合成而得，似乎能感觉到其中隐含的不甘欲念。$(br2)怨念污秽可用于合成大量物品，也可用于净化，同时也可用于炼制秽鬼灵药——这是你与已死的古老民族缔结契约的第一步。",
+      "text": "These fused Blight Fragments seethe with longing.$(br2)Use this spirit for crafting, purify it, or brew a Blight Elixir to begin a pact with the dead Ancients.",
       "item": "purified_undead:blighted_spirit",
-      "title": "怨念污秽",
+      "title": "Blighted Spirit",
       "link_recipe": true
     },
     {
       "type": "patchouli:crafting",
       "recipe": "purified_undead:blighted_spirit",
-      "text": "将怨念污秽赋予特定的生物，或许也会将他们转化为更加污秽的存在……"
+      "text": "Use a Blighted Spirit on certain creatures and they may take on an even more blighted form…"
     }
   ]
 }

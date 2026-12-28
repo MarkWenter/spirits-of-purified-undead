@@ -3,6 +3,7 @@ package dev.purifiedundead.content;
 import dev.purifiedundead.PurifiedUndead;
 import dev.purifiedundead.entity.FerinEntity;
 import dev.purifiedundead.entity.BlightedGolemEntity;
+import dev.purifiedundead.entity.BlightedWarden;
 import dev.purifiedundead.entity.EleineMagicOrbEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -93,6 +94,18 @@ public final class ModEntities {
                                             .sized(0.6F, 1.95F)
                                             .clientTrackingRange(8)
                                             .build(PurifiedUndead.MOD_ID + ":blighted_king"));
+
+    public static final RegistryObject<EntityType<BlightedWarden>>
+            BLIGHTED_WARDEN =
+                    ENTITIES.register(
+                            "blighted_warden",
+                            () ->
+                                    EntityType.Builder.<BlightedWarden>of(
+                                                    BlightedWarden::new, MobCategory.MONSTER)
+                                            .sized(.9F * 1.3F, 2.9F * 1.3F)
+                                            .clientTrackingRange(16)
+                                            .fireImmune()
+                                            .build(PurifiedUndead.MOD_ID + ":blighted_warden"));
 
     private ModEntities() {}
 

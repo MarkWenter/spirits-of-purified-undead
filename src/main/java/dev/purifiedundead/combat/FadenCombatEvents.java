@@ -1,5 +1,6 @@
 package dev.purifiedundead.combat;
 
+import dev.purifiedundead.blightedarmaments.SpiritCombat;
 import dev.purifiedundead.content.ModItems;
 import dev.purifiedundead.config.PurifiedUndeadConfig;
 import net.minecraft.server.level.ServerPlayer;
@@ -7,11 +8,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LootingLevelEvent;
@@ -42,7 +41,7 @@ public final class FadenCombatEvents {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onLivingHurt(LivingHurtEvent event) {
-        if (event.getAmount() <= 0.0F) {
+        if (!Float.isFinite(event.getAmount()) || event.getAmount() <= 0.0F) {
             return;
         }
         DamageSource source = event.getSource();
@@ -58,10 +57,11 @@ public final class FadenCombatEvents {
                             PurifiedUndeadConfig.get(
                                     PurifiedUndeadConfig.VALUES.fadenPoisonAmplifier)));
         }
+        // An assist or a spell can have a player owner without a direct entity.
+        // Poison ticks have no player owner and cannot trigger another roll.
         if (source.getEntity() instanceof ServerPlayer attacker
-                && isDirectPlayerAttack(source, attacker)
                 && readEquipment(attacker).reversed()
-                && isLegalTarget(attacker, event.getEntity())
+                && SpiritCombat.canHit(attacker, event.getEntity())
                 && FadenModel.rollPoison(attacker.getRandom().nextFloat())) {
             event.getEntity()
                     .addEffect(
@@ -109,29 +109,6 @@ public final class FadenCombatEvents {
                             amount,
                             AttributeModifier.Operation.ADDITION));
         }
-    }
-
-    private static boolean isDirectPlayerAttack(DamageSource source, ServerPlayer player) {
-        return source.getEntity() == player
-                && source.getDirectEntity() != null
-                && !source.is(ModDamageTypes.FERIN_ASSIST)
-                && !source.is(ModDamageTypes.ULV_FOLLOW_UP)
-                && !source.is(ModDamageTypes.ULV_BLIGHT)
-                && !source.is(ModDamageTypes.ELEINE_MAGIC_ORB);
-    }
-
-    private static boolean isLegalTarget(ServerPlayer owner, LivingEntity target) {
-        if (target == owner
-                || !target.isAlive()
-                || !target.isAttackable()
-                || owner.isAlliedTo(target)) {
-            return false;
-        }
-        if (target instanceof Player other && !owner.canHarmPlayer(other)) {
-            return false;
-        }
-        return !(target instanceof OwnableEntity ownable
-                && owner.getUUID().equals(ownable.getOwnerUUID()));
     }
 
     private static Equipment readEquipment(LivingEntity entity) {

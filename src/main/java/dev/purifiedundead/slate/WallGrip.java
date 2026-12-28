@@ -67,8 +67,12 @@ public final class WallGrip {
     }
 
     public static void tick(ServerPlayer p) {
+        tick(p, MemoryEffects.active(p, "ulv"));
+    }
+
+    static void tick(ServerPlayer p, boolean ulv) {
         if (p.getPersistentData().getLong(UNTIL) < p.level().getGameTime()
-                || !MemoryEffects.active(p, "ulv")
+                || !ulv
                 || p.onGround()
                 || p.isPassenger()
                 || p.getAbilities().flying

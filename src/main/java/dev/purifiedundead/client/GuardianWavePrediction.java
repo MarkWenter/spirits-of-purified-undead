@@ -27,7 +27,7 @@ public final class GuardianWavePrediction {
         if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) refresh();
     }
 
-    public static int start() {
+    static boolean ready(boolean chargedAtContact) {
         refresh();
         var mc = Minecraft.getInstance();
         var p = mc.player;
@@ -37,9 +37,21 @@ public final class GuardianWavePrediction {
                 || p.isSpectator()
                 || p.isUsingItem()
                 || p.hasEffect(ModEffects.STUNNED.get())
-                || !dev.purifiedundead.combat.GuardianWaveCombat.canEmit(p.getMainHandItem())) return 0;
+                || !dev.purifiedundead.combat.GuardianWaveCombat.canEmit(p.getMainHandItem())) return false;
+        return (chargedAtContact || dev.purifiedundead.combat.GuardianCharge.full(p))
+                && dev.purifiedundead.combat.GuardianCharge.elapsed(
+                        lastTick, p.level().getGameTime(), p.getCurrentItemAttackStrengthDelay());
+    }
+
+    public static int start() {
+        return start(false);
+    }
+
+    static int start(boolean chargedAtContact) {
+        if (!ready(chargedAtContact)) return 0;
+        var mc = Minecraft.getInstance();
+        var p = mc.player;
         long now = p.level().getGameTime();
-        if (lastTick == now) return 0;
         lastTick = now;
         sequence = sequence == Integer.MAX_VALUE ? 1 : sequence + 1;
         var wave = ModEntities.GUARDIAN_WAVE.get().create(mc.level);

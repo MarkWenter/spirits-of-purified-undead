@@ -48,6 +48,8 @@ public final class ClientModEvents {
                                 dev.purifiedundead.slate.SlateContent.MENU.get(),
                                 LilyMemoryScreen<dev.purifiedundead.slate.LilyMemoryMenu>::new));
         event.enqueueWork(()->net.minecraft.client.gui.screens.MenuScreens.register(dev.purifiedundead.blightedarmaments.UltimateContent.MENU.get(), UltimateScreen::new));
+        event.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(
+                dev.purifiedundead.slate.SlateContent.KEEPSAKE.get(), KeepsakeScreen::new));
     }
 
     @SubscribeEvent
@@ -131,6 +133,7 @@ public final class ClientModEvents {
                 net.minecraft.client.renderer.entity.SpiderRenderer::new);
         event.registerEntityRenderer(ModEntities.BLIGHTED_GOLEM.get(), BlightedGolemRenderer::new);
         event.registerEntityRenderer(ModEntities.BLIGHTED_KING.get(), BlightedKingRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLIGHTED_WARDEN.get(), BlightedWardenRenderer::new);
         event.registerEntityRenderer(
                 ModEntities.ELEINE_MAGIC_ORB.get(), EleineMagicOrbRenderer::new);
         event.registerEntityRenderer(dev.purifiedundead.blightedarmaments.UltimateContent.CAST.get(), UltimateRenderer::new);

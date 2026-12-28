@@ -1,5 +1,6 @@
 package dev.purifiedundead;
 
+import dev.purifiedundead.blightedarmaments.BlightedMobSettings;
 import com.mojang.logging.LogUtils;
 
 import dev.purifiedundead.combat.ContractCurseIntegrityEvents;
@@ -87,11 +88,14 @@ public final class PurifiedUndead {
                     if (event.getConfig().getSpec() == PurifiedUndeadConfig.SPEC)
                         PurifiedUndeadConfig.migrateBalanceDefaults();
                 });
+        modBus.addListener(dev.purifiedundead.network.AccessoryTooltipSync::reload);
         dev.purifiedundead.slate.SlateContent.register(modBus);
         dev.purifiedundead.foundry.FoundryContent.register(modBus);
         dev.purifiedundead.blightedrain.BlightedRainContent.register(modBus);
         dev.purifiedundead.ferinupdate.FerinUpdateContent.register(modBus);
         dev.purifiedundead.blightedarmaments.BlightedArmamentsContent.register(modBus);
+        dev.purifiedundead.lilyupdate.LilyUpdateContent.register(modBus);
+        dev.purifiedundead.church.ChurchContent.register(modBus);
         ModItems.register(modBus);
         dev.purifiedundead.content.ModCreativeTabs.register(modBus);
         ModEntities.register(modBus);
@@ -126,6 +130,8 @@ public final class PurifiedUndead {
         MinecraftForge.EVENT_BUS.register(new FadenAcquisitionEvents());
         MinecraftForge.EVENT_BUS.register(new FadenCombatEvents());
         MinecraftForge.EVENT_BUS.register(new dev.purifiedundead.content.relic.RelicEvents());
+        MinecraftForge.EVENT_BUS.register(new dev.purifiedundead.keepsake.Keepsake());
+        dev.purifiedundead.keepsake.KeepsakeAura.register();
         MinecraftForge.EVENT_BUS.addListener(this::serverStarted);
     }
 
@@ -171,6 +177,10 @@ public final class PurifiedUndead {
             if (ModItems.KNIGHT_NOCTURNE != null) event.accept(ModItems.KNIGHT_NOCTURNE.get());
             event.accept(ModItems.BLIGHTED_GUARDIAN.get());
             event.accept(ModItems.LILY_DIARY.get());
+            event.accept(ModItems.EYE_OF_PURIFICATION.get());
+            event.accept(ModItems.FORBIDDEN_EXPERIMENT_LOG.get());
+            event.accept(ModItems.LOST_KEEPSAKE.get());
+            event.accept(ModItems.WHITE_PRIESTESS_VESSEL.get());
 
             event.accept(ModItems.PURIFIED_ARCSTEEL.get());
             event.accept(ModItems.PURIFIED_ARCSTEEL_UPGRADE_SMITHING_TEMPLATE.get());
@@ -192,7 +202,7 @@ public final class PurifiedUndead {
             event.accept(ModItems.GUARDIAN_WARRIORS);
             event.accept(ModItems.SNOW_FLOWER);
             event.accept(ModItems.ULV_WARRIOR);
-            event.accept(ModItems.TIRED_HEART);
+            event.accept(ModItems.UNGIFTED_PAINTING);
             event.accept(ModItems.ELEINE_WARRIOR);
             event.accept(ModItems.HOENIR_WARRIOR);
             event.accept(ModItems.FADEN_WARRIOR);
@@ -204,19 +214,30 @@ public final class PurifiedUndead {
             event.accept(ModItems.BLIGHTED_FINGER);
             event.accept(ModItems.KINGS_SHIELD_BADGE);
             event.accept(ModItems.WHITE_PRIESTESS_EARRINGS);
+            event.accept(ModItems.TIRED_HEART);
         }
     }
 
     private void createAttributes(final EntityAttributeCreationEvent event) {
         event.put(
+                ModEntities.BLIGHTED_WARDEN.get(),
+                net.minecraft.world.entity.monster.warden.Warden.createAttributes()
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(ModEntities.BLIGHTED_WARDEN.get()).maxHealth())
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE,
+                                dev.purifiedundead.entity.BlightedWarden.FOLLOW_RANGE)
+                        .build());
+        event.put(
                 ModEntities.BLIGHTED_GOLEM.get(),
                 IronGolem.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 200)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(ModEntities.BLIGHTED_GOLEM.get()).maxHealth())
                         .build());
         event.put(
                 ModEntities.BLIGHTED_KING.get(),
                 net.minecraft.world.entity.monster.Evoker.createAttributes()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, 100)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                                BlightedMobSettings.of(ModEntities.BLIGHTED_KING.get()).maxHealth())
                         .build());
     }
 

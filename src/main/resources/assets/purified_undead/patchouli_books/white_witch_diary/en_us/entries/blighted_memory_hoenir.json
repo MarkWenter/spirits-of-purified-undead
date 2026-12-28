@@ -1,28 +1,30 @@
 {
-  "name": "秽鬼追忆（海尼尔）",
+  "name": "Hoenir’s Memory",
   "icon": "purified_undead:blighted_memory_hoenir",
   "category": "purified_undead:slate_enhancement",
   "sortnum": 10,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "$(7)……承受着背负污秽所带来的痛苦，为了这国家付出一切的人的……$(br2)$(reset)$(7)唯一的希望。",
+      "text": "$(7)…For one who bore the agony of the blight and gave everything for this kingdom…$(br2)$(reset)$(7)The only hope.",
       "item": "purified_undead:blighted_memory_hoenir",
-      "title": "秽鬼追忆（海尼尔）",
+      "title": "Hoenir’s Memory",
       "link_recipe": false
     },
     {
       "type": "patchouli:text",
-      "text": "$(7)虽然扮演的角色不同，但同样是为了国家付出一切的人。$(br2)$(reset)$(7)所以必须去守护。"
+      "text": "$(7)Our roles were different, but we both gave everything for our country.$(br2)$(reset)$(7)That’s why I must protect that hope."
     },
     {
       "type": "patchouli:text",
-      "text": "$(7)决不允许任何人的践踏。$(br2)$(reset)将追忆放入莉莉手记之中，海尼尔的力量便会得到强化。"
+      "text": "$(7)I won’t let anyone trample on it.$(br2)$(reset)Place the memory in Lily’s Diary to strengthen Hoenir."
     },
     {
       "type": "purified_undead:memory_crafting",
       "tablet": "purified_undead:forged_slate_hoenir",
-      "memory": "purified_undead:blighted_memory_hoenir"
+      "memory": "purified_undead:blighted_memory_hoenir",
+      "heading": "Shapeless Crafting",
+      "description": "Use any two slots. The Forged Tablet Fragment stays on the crafting table."
     }
   ]
 }

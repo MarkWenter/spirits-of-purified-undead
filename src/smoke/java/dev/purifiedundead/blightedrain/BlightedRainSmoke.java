@@ -1,5 +1,7 @@
 package dev.purifiedundead.blightedrain;
 
+import dev.purifiedundead.content.ModEntities;
+import java.nio.file.Files;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +27,56 @@ public final class BlightedRainSmoke {
         mob.setPos(x, 150, z);
         level.addFreshEntity(mob);
         return mob;
+    }
+
+    private static void immunityDefaults(LivingEntity golem, LivingEntity evoker) throws Exception {
+        var dir = Files.createTempDirectory("purified-undead-rain-test");
+        var file = dir.resolve("immunity.json");
+        try {
+            RainImmunity.load(file);
+            String defaults = Files.readString(file);
+            check(RainImmunity.contains(ModEntities.BLIGHTED_KING.get())
+                            && RainImmunity.contains(ModEntities.BLIGHTED_GOLEM.get())
+                            && !RainImmunity.contains(EntityType.WARDEN),
+                    "fresh config protects the two requested targets only");
+            for (var mob : java.util.List.of(golem, evoker)) {
+                var data = mob.getPersistentData();
+                data.putInt("purified_undead:rain_conversion", 199);
+                float health = mob.getHealth();
+                for (int i = 1; i <= 201; i++) {
+                    mob.tickCount = i;
+                    RainEffects.tick(mob);
+                }
+                check(!mob.isRemoved() && mob.getHealth() == health
+                                && !data.contains("purified_undead:rain_conversion"),
+                        "default immunity clears prior exposure and stops rain damage and conversion");
+            }
+
+            Files.writeString(file, "{\"immuneEntityTypes\": []}\n");
+            RainImmunity.load(file);
+            check(defaults.equals(Files.readString(file)) && RainImmunity.contains(EntityType.EVOKER)
+                            && RainImmunity.contains(EntityType.IRON_GOLEM),
+                    "legacy default migrates");
+            String custom = "{\"immuneEntityTypes\":[\"minecraft:cow\",\"purified_undead:blighted_king\"]}";
+            Files.writeString(file, custom);
+            RainImmunity.load(file);
+            check(custom.equals(Files.readString(file)) && RainImmunity.contains(EntityType.COW)
+                            && RainImmunity.contains(EntityType.EVOKER)
+                            && !RainImmunity.contains(EntityType.IRON_GOLEM),
+                    "custom list retained and golem conversion independently enabled");
+
+            String empty = "{\"formatVersion\":2,\"immuneEntityTypes\":[]}";
+            Files.writeString(file, empty);
+            RainImmunity.load(file);
+            RainImmunity.load(file);
+            check(empty.equals(Files.readString(file)) && !RainImmunity.contains(EntityType.EVOKER)
+                            && !RainImmunity.contains(EntityType.IRON_GOLEM),
+                    "explicit empty list stays empty across reloads");
+            System.out.println("RAIN_IMMUNITY_DEFAULTS_OK");
+        } finally {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(dir);
+        }
     }
 
     public static void run(MinecraftServer server) throws Exception {
@@ -197,6 +249,10 @@ public final class BlightedRainSmoke {
             level.setBlockAndUpdate(waterBlock.above(), Blocks.AIR.defaultBlockState());
             var golem = mob(EntityType.IRON_GOLEM, level, 47, 44);
             fixtures.add(golem);
+            var evoker = mob(EntityType.EVOKER, level, 48, 44);
+            fixtures.add(evoker);
+            // Leave the opt-out loaded for the original accumulation, decay and conversion cases.
+            immunityDefaults(golem, evoker);
             golem.setCustomName(net.minecraft.network.chat.Component.literal("RainGolem"));
             for (int i = 1; i <= 60; i++) {
                 golem.tickCount = i;
@@ -230,8 +286,6 @@ public final class BlightedRainSmoke {
                             .findFirst()
                             .orElseThrow();
             fixtures.add(converted);
-            var evoker = mob(EntityType.EVOKER, level, 48, 44);
-            fixtures.add(evoker);
             evoker.getPersistentData().putBoolean(RainEffects.PLAYER_HIT, true);
             for (int i = 1; i <= 200; i++) {
                 evoker.tickCount = i;
@@ -294,6 +348,7 @@ public final class BlightedRainSmoke {
             System.out.println(
                     "BLIGHTED_RAIN_SERVER_OK: command permissions/dimension/clear-weather guards, 15-second warning, saved state, player effects/no damage, roof/water, poison-I damage, owner, accumulation/decay, both conversions, player history, lethal no-loot and cooldown-after-end");
         } finally {
+            RainImmunity.load();
             for (var fixture : fixtures) fixture.discard();
             data.model.restore(
                     saved.getInt("phase"),

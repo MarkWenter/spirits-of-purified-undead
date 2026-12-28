@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "净化疲惫的心后获得。可反转黑色魔女的污秽的效果。",
+      "text": "净化未赠出的画后获得。可反转黑色魔女的污秽的效果。",
       "item": "purified_undead:eleine_warrior",
       "title": "伊莱恩",
       "link_recipe": true

@@ -1,14 +1,14 @@
 {
-  "name": "尤里乌斯",
+  "name": "Julius",
   "icon": "purified_undead:julius_warrior",
   "category": "purified_undead:ancient_contract",
   "sortnum": 10,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "击杀秽鬼国王后获得，秽鬼国王可用怨念污秽点击唤魔者转化而成。可反转骑士长的污秽的效果。",
+      "text": "Slay a Blighted King to obtain Julius. Use a Blighted Spirit on an Evoker to transform it. Julius reverses the Knight Captain’s Blight.",
       "item": "purified_undead:julius_warrior",
-      "title": "尤里乌斯",
+      "title": "Julius",
       "link_recipe": true
     }
   ]

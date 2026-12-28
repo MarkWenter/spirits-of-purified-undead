@@ -28,6 +28,48 @@ class AccessoryConfigMigrationTest {
     }
 
     @Test
+    void migratesStandaloneSlateAndPreservesTheOriginal() throws Exception {
+        var slate = dir.resolve("purified_undead-slate.toml");
+        String original = "[slate]\nshiningGuardianHealthBonus = 0.42\njuliusSprintDamage = 0.7\n";
+        Files.writeString(slate, original);
+        AccessoryConfigMigration.prepare(dir);
+        assertEquals(original, Files.readString(slate));
+        assertEquals(original,
+                Files.readString(dir.resolve("purified_undead-slate.before-accessories.toml")));
+        assertFalse(Files.exists(dir.resolve("purified_undead-common.before-accessories.toml")));
+        var config = new com.electronwill.nightconfig.toml.TomlParser()
+                .parse(Files.readString(dir.resolve("purified_undead-accessories.toml")));
+        assertEquals(0.42, config.<Double>get("individual.shining_guardian_treasure.maxHealthBonus"));
+        assertFalse(config.contains("slate"));
+    }
+
+    @Test
+    void newerIndividualSettingWinsOverTheLegacySlateKey() throws Exception {
+        Files.writeString(dir.resolve("purified_undead-common.toml"),
+                "[individual.shining_guardian_treasure]\nmaxHealthBonus = 0.78\n");
+        Files.writeString(dir.resolve("purified_undead-slate.toml"),
+                "[slate]\nshiningGuardianHealthBonus = 0.13\n");
+        AccessoryConfigMigration.prepare(dir);
+        var config = new com.electronwill.nightconfig.toml.TomlParser()
+                .parse(Files.readString(dir.resolve("purified_undead-accessories.toml")));
+        assertEquals(0.78, config.<Double>get("individual.shining_guardian_treasure.maxHealthBonus"));
+    }
+
+    @Test
+    void administrativeLookupIncludesPrivateAndStaticSettingsButNoClientValues() {
+        assertEquals(28, ConfigCatalog.values("accessories").keySet().stream()
+                .filter(k -> k.startsWith("lostKeepsake.")).count());
+        assertEquals(3, ConfigCatalog.value("accessories", "lostKeepsake.prayerCapacity"));
+        assertEquals(40, ConfigCatalog.value("accessories", "knightNocturne.sampleTicks"));
+        assertEquals(false, ConfigCatalog.value("accessories", "knightNocturne.maidDamage"));
+        for (String file : java.util.List.of("common", "slate", "accessories")) {
+            assertFalse(ConfigCatalog.values(file).containsKey("knightNocturne.showEcho"));
+        }
+        assertThrows(IllegalArgumentException.class, () -> ConfigCatalog.values("client"));
+        assertThrows(UnsupportedOperationException.class, () -> ConfigCatalog.values("common").clear());
+    }
+
+    @Test
     void catalogsSeparateBalanceFromGeneralSettings() {
         assertTrue(ConfigCatalog.values("accessories").containsKey("ferin.lifestealRatio"));
         assertTrue(

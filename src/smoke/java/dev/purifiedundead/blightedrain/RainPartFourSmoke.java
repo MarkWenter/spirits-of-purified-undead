@@ -109,7 +109,7 @@ public final class RainPartFourSmoke {
             player.removeAllEffects();
             player.setItemInHand(
                     net.minecraft.world.InteractionHand.OFF_HAND,
-                    new ItemStack(ModItems.TIRED_HEART.get()));
+                    new ItemStack(ModItems.UNGIFTED_PAINTING.get()));
             var eleine = new EleineAcquisitionEvents();
             for (var type :
                     java.util.List.of(
@@ -125,7 +125,7 @@ public final class RainPartFourSmoke {
             check(
                     player.getInventory().countItem(ModItems.ELEINE_WARRIOR.get()) == 1,
                     "mixed three-kill reward");
-            check(player.getOffhandItem().isEmpty(), "tired heart consumed once");
+            check(player.getOffhandItem().isEmpty(), "ungifted painting consumed once");
             player.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200));

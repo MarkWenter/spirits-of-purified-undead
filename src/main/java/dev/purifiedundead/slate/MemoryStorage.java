@@ -70,18 +70,21 @@ public final class MemoryStorage {
 
     public static boolean active(Player player, String key) {
         int wanted = bit(key);
-        if (wanted == 0 || !player.isAlive() || player.isSpectator()) return false;
-        return CuriosApi.getCuriosInventory(player)
-                .map(
-                        h -> {
-                            var slot = h.getCurios().get("wanderer_log");
-                            if (slot == null) return false;
-                            for (int i = 0; i < slot.getStacks().getSlots(); i++)
-                                if ((mask(slot.getStacks().getStackInSlot(i)) & wanted) != 0)
-                                    return true;
-                            return false;
-                        })
-                .orElse(false);
+        return wanted != 0 && player.isAlive() && !player.isSpectator()
+                && (equippedMask(player) & wanted) != 0;
+    }
+
+    /** A local snapshot for one effects pass. Never cache across equipment changes or callbacks. */
+    static int equippedMask(Player player) {
+        var handler = CuriosApi.getCuriosInventory(player).orElse(null);
+        if (handler == null) return 0;
+        var slot = handler.getCurios().get("wanderer_log");
+        if (slot == null) return 0;
+        var stacks = slot.getStacks();
+        int bits = 0;
+        for (int i = 0; i < stacks.getSlots(); i++)
+            bits |= mask(stacks.getStackInSlot(i));
+        return bits;
     }
 
     private MemoryStorage() {}

@@ -1,19 +1,19 @@
 {
-  "name": "洁白莲花",
+  "name": "White Lotus",
   "icon": "purified_undead:white_lotus",
   "category": "purified_undead:purified_items",
   "sortnum": 34,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "将纯净结晶中的力量灌注进睡莲中的产物，长按使用时，可恢复50%的生命值。",
+      "text": "A lily pad infused with the power of Pure Crystals. Hold Use to restore 50% of your health.",
       "item": "purified_undead:white_lotus",
-      "title": "洁白莲花",
+      "title": "White Lotus",
       "link_recipe": false
     },
     {
       "type": "patchouli:text",
-      "text": "在遥远的边陲之国，莲花会绽放在死亡之雨中。"
+      "text": "In distant Land’s End, lotuses bloom in the Rain of Death."
     },
     {
       "type": "patchouli:crafting",

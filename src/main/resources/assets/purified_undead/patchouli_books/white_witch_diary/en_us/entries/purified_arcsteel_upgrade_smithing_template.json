@@ -1,14 +1,14 @@
 {
-  "name": "净化弧钢锻造模板",
+  "name": "Arcsteel Template",
   "icon": "purified_undead:purified_arcsteel_upgrade_smithing_template",
   "category": "purified_undead:purified_items",
   "sortnum": 33,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "专用于净化弧钢的锻造模板，比起一般的锻造模板显得更加破败。",
+      "text": "A smithing template made for Purified Arcsteel. It looks far more battered than most.",
       "item": "purified_undead:purified_arcsteel_upgrade_smithing_template",
-      "title": "净化弧钢锻造模板",
+      "title": "Arcsteel Template",
       "link_recipe": false
     },
     {

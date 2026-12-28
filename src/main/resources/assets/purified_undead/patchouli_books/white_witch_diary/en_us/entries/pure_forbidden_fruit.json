@@ -1,27 +1,27 @@
 {
-  "name": "纯净禁果",
+  "name": "Pure Forbidden Fruit",
   "icon": "purified_undead:pure_forbidden_fruit",
   "category": "purified_undead:purified_items",
   "sortnum": 36,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "将净化弧钢融合进附魔金苹果后获得的禁果，你隐隐能感觉到，这份美味一生中只能品尝一次。",
+      "text": "Purified Arcsteel fused with an Enchanted Golden Apple. You sense that you may taste this sweetness only once in your life.",
       "item": "purified_undead:pure_forbidden_fruit",
-      "title": "纯净禁果",
+      "title": "Pure Forbidden Fruit",
       "link_recipe": false
     },
     {
       "type": "patchouli:text",
-      "text": "吃下后，你将获得额外的白巫女饰品槽位，以及放置你旅行记录的专属槽位。"
+      "text": "Eating it gives you one extra White Witch Relic slot and a slot of your own for the record of your travels."
     },
     {
       "type": "patchouli:text",
-      "text": "$(7)许久之后，少女会对另一位女孩叮嘱：“你或许能够抵抗污秽……但不要变成我这样……”"
+      "text": "$(7)Much later, the girl would warn another girl, “You may be able to resist the blight… but please, don’t become like me…”"
     },
     {
       "type": "patchouli:text",
-      "text": "食用时必须佩戴古老民族之契。获得的两个槽位独立保留，移除契约或死亡不会失去。"
+      "text": "Wear the Ancient Contract when eating the fruit. You keep both slots even if you remove the contract or die."
     },
     {
       "type": "patchouli:crafting",

@@ -87,6 +87,10 @@ public final class BlightedSpawnEggs {
                 "blighted_king",
                 ModEntities.BLIGHTED_KING,
                 net.minecraft.world.entity.EntityType.EVOKER);
+        egg(
+                "blighted_warden",
+                ModEntities.BLIGHTED_WARDEN,
+                net.minecraft.world.entity.EntityType.WARDEN);
     }
 
     private static void egg(

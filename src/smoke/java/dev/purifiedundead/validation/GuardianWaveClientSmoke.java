@@ -20,6 +20,7 @@ public final class GuardianWaveClientSmoke {
     private static final int OBSERVER_SHOT = Integer.MAX_VALUE;
     private static boolean sawLateObserver;
     private static int ticks, frames;
+    private static final java.util.Set<Integer> heldShots = new java.util.HashSet<>();
 
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void tick(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
@@ -289,6 +290,37 @@ public final class GuardianWaveClientSmoke {
                 System.out.println(
                         "SLATE_CLIENT_OK: real synchronized diary and wall jump prediction");
                 mc.options.keyJump.setDown(false);
+                var server = mc.getSingleplayerServer();
+                server.execute(() -> {
+                    var p = server.getPlayerList().getPlayer(mc.player.getUUID());
+                    p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                    p.getAbilities().flying = true;
+                    p.onUpdateAbilities();
+                    p.teleportTo(server.overworld(), 5, 160, 1, 0, -10);
+                    p.getInventory().selected = 0;
+                    p.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(ModItems.BLIGHTED_GUARDIAN.get()));
+                });
+            }
+            if (ticks == 310) {
+                mc.setWindowActive(true);
+                mc.player.resetAttackStrengthTicker();
+                if (dev.purifiedundead.client.GuardianWavePrediction.start() != 0)
+                    throw new IllegalStateException("uncharged local prediction");
+                mc.options.keyAttack.setDown(true);
+            }
+            if (ticks == 359) mc.options.keyAttack.setDown(false);
+            if (ticks >= 310) {
+                for (var wave : mc.level.getEntitiesOfClass(GuardianWaveEntity.class,
+                        mc.player.getBoundingBox().inflate(24))) {
+                    if (!wave.predicted() && wave.ownerId() == mc.player.getId()
+                            && wave.shotId() > 0 && heldShots.add(wave.shotId()) && ticks > 370)
+                        throw new IllegalStateException("auto attack continued after release");
+                }
+            }
+            if (ticks == 390) {
+                if (heldShots.size() < 2 || heldShots.size() > 6)
+                    throw new IllegalStateException("unexpected confirmed held shots " + heldShots);
+                System.out.println("GUARDIAN_HELD_OK shots=" + heldShots);
                 mc.stop();
             }
         } catch (Throwable t) {

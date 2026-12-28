@@ -111,10 +111,11 @@ public final class SpiritCombat {
                                 p.damageSources().playerAttack(p).typeHolder(), flail, p);
         float damage = flail.leader() ? ArsenalConfig.LEADER_DAMAGE : SpiritConfig.FLAIL_DAMAGE;
         damage += EnchantmentHelper.getDamageBonus(stack, v.getMobType());
+        var mark = paired ? HoenirCombatEvents.currentMark(p, v) : null;
         if (paired) {
             if (MemoryEffects.active(p, "ferin"))
                 damage *= 1 + SlateConfig.get(SlateConfig.ferinBonus);
-            damage = HoenirModel.ferinDamage(damage, HoenirCombatEvents.hasMark(p, v));
+            damage = HoenirModel.ferinDamage(damage, mark != null);
             damage = NocturneEffect.damage(p, damage) * critical;
             source = NocturneEffect.source(p, source);
         }
@@ -126,7 +127,7 @@ public final class SpiritCombat {
                                 ArsenalConfig.BLEED_TICKS,
                                 ArsenalConfig.BLEED_LEVEL - 1),
                         p);
-            if (paired && HoenirCombatEvents.hasMark(p, v)) HoenirCombatEvents.consumeMark(p, v);
+            HoenirCombatEvents.consumeMark(p, v, mark);
             knock(v, p, enchantment(stack, p.level(), Enchantments.KNOCKBACK));
             int fire = enchantment(stack, p.level(), Enchantments.FIRE_ASPECT);
             if (fire > 0) v.setSecondsOnFire(fire * 4);

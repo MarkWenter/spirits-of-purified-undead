@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Equip Faden to make a struck enemy drop loot once. Each target is hit only once per cast. Each level above V shortens the cooldown by 3 seconds.",
+      "text": "With Faden equipped, each enemy struck drops loot early, once per target per cast. Each level above V shortens the cooldown by 3 seconds.",
       "title": "Casting the art"
     },
     {

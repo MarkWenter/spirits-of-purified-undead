@@ -1,19 +1,15 @@
 {
   "name": "Tired Heart",
   "icon": "purified_undead:tired_heart",
-  "category": "purified_undead:contract_path",
-  "sortnum": 4,
+  "category": "purified_undead:relics",
+  "sortnum": 26,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "text": "Crafted from a Blighted Spirit and a Heart of the Sea, this heart holds a witch’s resolve to share the White Priestess’s burden.",
+      "text": "While worn, increases your damage by 45% in rain or water.",
       "item": "purified_undead:tired_heart",
       "title": "Tired Heart",
       "link_recipe": true
-    },
-    {
-      "type": "patchouli:text",
-      "text": "Hold it in your offhand and kill at least three Drowned, Blighted Drowned or Blighted Witches.$(br2)$(7)When loneliness and the weight of expectation nearly broke her, she met the White Priestess of the Fount.$()"
     },
     {
       "type": "patchouli:crafting",

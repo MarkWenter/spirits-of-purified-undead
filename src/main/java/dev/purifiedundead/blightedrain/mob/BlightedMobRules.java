@@ -1,5 +1,7 @@
 package dev.purifiedundead.blightedrain.mob;
 
+import dev.purifiedundead.blightedarmaments.BlightedMobSettings;
+
 public final class BlightedMobRules {
     public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>>
             BLIGHTED =
@@ -32,7 +34,8 @@ public final class BlightedMobRules {
     }
 
     public static double healthFactor(net.minecraft.world.entity.LivingEntity e) {
-        return adjusted(e) || e instanceof BlightedSpider ? 1.5 : 2.0;
+        var profile = BlightedMobSettings.of(e.getType());
+        return profile != null ? profile.conversionFactor() : 2.0;
     }
 
     public static double movementFactor(net.minecraft.world.entity.LivingEntity e) {
@@ -51,10 +54,15 @@ public final class BlightedMobRules {
         if (attacker instanceof RoyalKnightZombie knight && source.getDirectEntity() == knight)
             return knight.strikeDamage(amount);
         if (!(attacker instanceof net.minecraft.world.entity.LivingEntity e)
-                || !adjusted(e)
-                || e instanceof BlightedVillager) return amount;
+                || !(e instanceof BlightedVariant
+                        || e instanceof dev.purifiedundead.entity.BlightedGolemEntity
+                        || e instanceof dev.purifiedundead.entity.BlightedKingEntity)) return amount;
+        var profile = BlightedMobSettings.of(e.getType());
+        if (profile == null) return amount;
         if (!Float.isFinite(amount)) return 0;
-        float scaled = amount * 1.2F + (e instanceof BlightedHusk ? 1F : 0F);
+        float scaled = adjusted(e) && !(e instanceof BlightedVillager)
+                ? amount * 1.2F + (e instanceof BlightedHusk ? 1F : 0F) : amount;
+        scaled *= profile.damageMultiplier();
         return Float.isFinite(scaled) ? scaled : amount;
     }
 

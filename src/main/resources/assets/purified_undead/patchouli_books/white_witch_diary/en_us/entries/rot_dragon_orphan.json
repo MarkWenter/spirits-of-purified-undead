@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The dragon breathes mist in front of you. It hurts creatures and erodes their defences. One use costs one point of durability, restored over time."
+      "text": "Call the orphan’s spirit to spread mist in front of you. It hurts creatures and erodes their defences.$(br)One use costs one point of durability, restored over time."
     },
     {
       "type": "patchouli:text",

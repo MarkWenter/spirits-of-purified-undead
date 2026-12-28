@@ -1,0 +1,39 @@
+{
+  "name": "曾经失去的东西",
+  "icon": "purified_undead:lost_keepsake",
+  "category": "purified_undead:relics",
+  "sortnum": 25,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "text": "$(#777777)泉之白巫女所赠的白花发饰。泉之白巫女污秽染身，身体失去自由，无法再与白巫女们见面之后还在挂念她们。于是她制造了装饰品赠送给她们。$()",
+      "item": "purified_undead:lost_keepsake",
+      "title": "曾经失去的东西",
+      "link_recipe": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "寄宿着小小的白巫女的发饰。何其幸运，在睁开眼睛的一瞬间，她的身边还有身为同类的你陪伴。如果想要回应她的愿望，就同她一起净化一些污秽吧。即便污秽染身。$(br2)佩戴后，将呼唤小小的白巫女莉莉与你随行，并获得以下协助："
+    },
+    {
+      "type": "patchouli:text",
+      "text": "莉莉也会在费林的协助攻击时呼唤灵魂的协助，额外发出一道协同攻击剑气，基础伤害虽然不高，但可以吃到全部类型的伤害加成。",
+      "title": "白巫女的助战"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "莉莉会在你生命值低迷或即将死亡时通过祈祷恢复你的健康，祈祷最多储存三次，会随着时间慢慢恢复使用次数。",
+      "title": "白巫女的祈祷"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "打开曾经失去的东西，可以装载秽鬼武装。装载上的秽鬼武装会为莉莉或你提供各种额外协助。",
+      "title": "白巫女的净化"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "在纯化铸造器的上槽放入禁区试验日志，下槽放入白巫女素体，铸造获得。",
+      "title": "纯化铸造器"
+    }
+  ]
+}

@@ -16,6 +16,10 @@ public abstract class WhiteWitchRelicItem extends Item
         super(properties.stacksTo(1).fireResistant());
     }
 
+    protected boolean allowsDuplicates() {
+        return PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.allowDuplicateWhiteWitchRelics);
+    }
+
     @Override
     public boolean canEquip(SlotContext slotContext, ItemStack stack) {
         if (!PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.whiteWitchRelicsEnabled)
@@ -23,13 +27,15 @@ public abstract class WhiteWitchRelicItem extends Item
                 || slotContext.cosmetic()) {
             return false;
         }
-        if (PurifiedUndeadConfig.get(PurifiedUndeadConfig.VALUES.allowDuplicateWhiteWitchRelics)) {
+        if (allowsDuplicates()) {
             return true;
         }
+        // The item overload can cache the pre-insertion result for the whole tick.
+        // Use the uncached predicate so two quick moves in the same tick see each other.
         return CuriosApi.getCuriosInventory(slotContext.entity())
                 .map(
                         handler ->
-                                handler.findCurios(stack.getItem()).stream()
+                                handler.findCurios(worn -> worn.is(this)).stream()
                                         .allMatch(
                                                 found ->
                                                         found.slotContext()

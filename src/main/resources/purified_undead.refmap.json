@@ -1,5 +1,8 @@
 {
   "mappings": {
+    "dev/purifiedundead/mixin/GuardianAttackInvoker": {
+      "startAttack": "m_202354_()Z"
+    },
     "dev/purifiedundead/mixin/MemoryDropChanceMixin": {
       "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z": "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z",
       "Lnet/minecraft/util/RandomSource;nextFloat()F": "Lnet/minecraft/util/RandomSource;m_188501_()F"
@@ -84,6 +87,10 @@
     "dev/purifiedundead/mixin/LongingMixin": {
       "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z": "m_147207_(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z"
     },
+    "dev/purifiedundead/mixin/LilyArmorMixin": {
+      "getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F": "m_21161_(Lnet/minecraft/world/damagesource/DamageSource;F)F",
+      "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterAbsorb(FFF)F": "Lnet/minecraft/world/damagesource/CombatRules;m_19272_(FFF)F"
+    },
     "dev/purifiedundead/mixin/CorrosionDamageMixin": {
       "getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F": "m_21161_(Lnet/minecraft/world/damagesource/DamageSource;F)F",
       "getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F": "m_6515_(Lnet/minecraft/world/damagesource/DamageSource;F)F"
@@ -94,6 +101,9 @@
   },
   "data": {
     "searge": {
+      "dev/purifiedundead/mixin/GuardianAttackInvoker": {
+        "startAttack": "m_202354_()Z"
+      },
       "dev/purifiedundead/mixin/MemoryDropChanceMixin": {
         "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z": "test(Lnet/minecraft/world/level/storage/loot/LootContext;)Z",
         "Lnet/minecraft/util/RandomSource;nextFloat()F": "Lnet/minecraft/util/RandomSource;m_188501_()F"
@@ -177,6 +187,10 @@
       },
       "dev/purifiedundead/mixin/LongingMixin": {
         "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z": "m_147207_(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z"
+      },
+      "dev/purifiedundead/mixin/LilyArmorMixin": {
+        "getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F": "m_21161_(Lnet/minecraft/world/damagesource/DamageSource;F)F",
+        "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterAbsorb(FFF)F": "Lnet/minecraft/world/damagesource/CombatRules;m_19272_(FFF)F"
       },
       "dev/purifiedundead/mixin/CorrosionDamageMixin": {
         "getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F": "m_21161_(Lnet/minecraft/world/damagesource/DamageSource;F)F",

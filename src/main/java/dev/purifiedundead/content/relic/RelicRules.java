@@ -8,6 +8,16 @@ public final class RelicRules {
 
     private RelicRules() {}
 
+    public static double tiredHeartDamageBonus() {
+        double bonus = value(dev.purifiedundead.config.PurifiedUndeadConfig.VALUES.relicTiredHeartDamage);
+        return Double.isFinite(bonus) && bonus >= 0 && bonus <= 10 ? bonus : 0.45D;
+    }
+
+    static double tiredHeartMultiplier(int copies, boolean wet, double scale) {
+        if (!wet || copies <= 0 || !Double.isFinite(scale) || scale <= 0) return 1;
+        return 1 + tiredHeartDamageBonus() * copies * scale;
+    }
+
     public static double damageMultiplier(
             int fingers, int claws, boolean projectile, double scale) {
         return (1

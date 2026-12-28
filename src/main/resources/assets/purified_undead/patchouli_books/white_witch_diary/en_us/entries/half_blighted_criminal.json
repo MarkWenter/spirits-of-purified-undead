@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Carry the curved blade in your main hand to dash through the air or water. It takes sword enchantments."
+      "text": "This curved blade handles like an iron sword.$(br)Hold it in your main hand to dash through air or water.$(br)It takes sword enchantments."
     },
     {
       "type": "patchouli:text",
