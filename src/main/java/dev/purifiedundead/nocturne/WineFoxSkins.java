@@ -5,7 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Built-in YSM 2.6.5 / TLM 1.5.3 display identities. Server-safe; no model or texture loading. */
+/** Maps YSM 2.6.5 skin identifiers to TLM 1.5.3 model IDs on the server. This table contains no model or texture data. */
 final class WineFoxSkins {
     private static final Map<String, Map<String, String>> MODELS = build();
     private WineFoxSkins() {}

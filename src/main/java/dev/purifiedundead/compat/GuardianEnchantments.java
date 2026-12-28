@@ -5,7 +5,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
 
-/** Probe normal reference weapons, preserving each enchantment's own category and exclusivity rules. */
+/** Checks optional enchantments against registered sword and scythe items, with explicit exceptions for Malum. */
 public final class GuardianEnchantments {
     private static final ThreadLocal<Boolean> PROBING = ThreadLocal.withInitial(() -> false);
 

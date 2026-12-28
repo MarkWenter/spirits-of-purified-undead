@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Bedrock joint rotations and optional vertical root motion exported from the articulated Wine Fox rig. */
+/** Reads purified_undead:animations/ferin_* keyframes exported for the Wine Fox rig (joint rotations and optional root height). */
 final class FerinComboCut {
     private record Key(float time, float x, float y, float z) {}
     private record Track(String name, boolean rootHeight, List<Key> keys) {}
