@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ingredient": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "purified_undead:blighted_mushroom"
+            ]
+          }
+        ]
+      }
+    },
+    "unlocked": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "purified_undead:mushroom_stew_from_blighted_mushroom"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ingredient",
+      "unlocked"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "purified_undead:mushroom_stew_from_blighted_mushroom"
+    ]
+  }
+}

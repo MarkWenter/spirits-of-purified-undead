@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    {
+      "item": "purified_undead:blighted_planks"
+    }
+  ],
+  "result": {
+    "item": "purified_undead:blighted_button",
+    "count": 1
+  }
+}

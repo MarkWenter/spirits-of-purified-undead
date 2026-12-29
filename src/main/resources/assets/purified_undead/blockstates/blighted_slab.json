@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "purified_undead:block/blighted_slab"
+    },
+    "type=top": {
+      "model": "purified_undead:block/blighted_slab_top"
+    },
+    "type=double": {
+      "model": "purified_undead:block/blighted_planks"
+    }
+  }
+}

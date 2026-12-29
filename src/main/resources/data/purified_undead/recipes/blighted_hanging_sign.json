@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "hanging_sign",
+  "pattern": [
+    "C C",
+    "LLL",
+    "LLL"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chain"
+    },
+    "L": {
+      "item": "purified_undead:stripped_blighted_log"
+    }
+  },
+  "result": {
+    "item": "purified_undead:blighted_hanging_sign",
+    "count": 6
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "purified_undead:block/tall_blighted_grass_bottom"
+    },
+    "half=upper": {
+      "model": "purified_undead:block/tall_blighted_grass_top"
+    }
+  }
+}

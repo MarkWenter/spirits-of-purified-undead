@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "purified_undead:blighted_log",
+    "purified_undead:blighted_wood",
+    "purified_undead:stripped_blighted_log",
+    "purified_undead:stripped_blighted_wood"
+  ]
+}

@@ -19,6 +19,8 @@ public final class ClientModEvents {
     public static void clientSetup(
             net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
         event.enqueueWork(WispDynamicLights::install);
+        event.enqueueWork(() -> net.minecraft.client.renderer.Sheets.addWoodType(
+                dev.purifiedundead.respiteupdate.BlightedSigns.TYPE));
         event.enqueueWork(dev.purifiedundead.purification.DiaryBridge::registerRecipeFlags);
         event.enqueueWork(SpiritRenderers::bow);
         if (net.minecraftforge.fml.ModList.get().isLoaded("tetra"))
@@ -75,6 +77,12 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         SpiritRenderers.register(event);
+        event.registerBlockEntityRenderer(
+                dev.purifiedundead.respiteupdate.BlightedSigns.SIGN_ENTITY.get(),
+                net.minecraft.client.renderer.blockentity.SignRenderer::new);
+        event.registerBlockEntityRenderer(
+                dev.purifiedundead.respiteupdate.BlightedSigns.HANGING_ENTITY.get(),
+                net.minecraft.client.renderer.blockentity.HangingSignRenderer::new);
         event.registerEntityRenderer(
                 dev.purifiedundead.blightedrain.content.RainItems.YOUTH_PROJECTILE.get(),
                 CliffYouthRenderer::new);

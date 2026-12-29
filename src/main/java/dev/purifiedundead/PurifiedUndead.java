@@ -96,6 +96,7 @@ public final class PurifiedUndead {
         dev.purifiedundead.blightedarmaments.BlightedArmamentsContent.register(modBus);
         dev.purifiedundead.lilyupdate.LilyUpdateContent.register(modBus);
         dev.purifiedundead.church.ChurchContent.register(modBus);
+        dev.purifiedundead.respiteupdate.RespiteUpdateContent.register(modBus);
         ModItems.register(modBus);
         dev.purifiedundead.content.ModCreativeTabs.register(modBus);
         ModEntities.register(modBus);
@@ -163,6 +164,7 @@ public final class PurifiedUndead {
             event.accept(ModItems.ANCIENT_CONTRACT);
             event.accept(ModItems.FERIN_WARRIOR);
             dev.purifiedundead.blightedrain.content.RainItems.creative(event::accept);
+            dev.purifiedundead.respiteupdate.RespiteUpdateContent.creative(event::accept);
             event.accept(ModItems.BLIGHT_FRAGMENT);
             event.accept(ModItems.BLIGHTED_SPIRIT);
             event.accept(ModItems.PURE_CRYSTAL.get());

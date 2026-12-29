@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "purified_undead:block/blighted_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "purified_undead:block/blighted_log"
+    },
+    "axis=z": {
+      "model": "purified_undead:block/blighted_log_horizontal",
+      "x": 90
+    }
+  }
+}

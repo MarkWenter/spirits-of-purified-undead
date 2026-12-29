@@ -1,0 +1,64 @@
+// Run with -I <absolute path>/respite-wood.gradle runServer or runClientSmoke.
+// No normal saves are writable by the harness. Client input is the development fixture.
+allprojects { afterEvaluate { p ->
+    boolean forge = p.plugins.hasPlugin("net.minecraftforge.gradle")
+    if (!forge && !p.plugins.hasPlugin("net.neoforged.moddev")) return
+    def run = p.file("build/respite-wood/" + System.nanoTime())
+    def client = new File(run, "client")
+    def server = new File(run, "server")
+    if (forge) {
+        p.minecraft.runs.server { workingDirectory server }
+        p.minecraft.runs.clientSmoke { workingDirectory client }
+    } else {
+        p.neoForge.runs.server { gameDirectory = server }
+        p.neoForge.runs.clientSmoke { gameDirectory = client }
+    }
+    p.sourceSets.smoke.java.include("**/RespiteWood*.java")
+    p.sourceSets.smoke.resources.setSrcDirs([])
+    p.tasks.withType(JavaExec).configureEach {
+        if (name == "runServer") {
+            systemProperty "purified_undead.woodServer", server.absolutePath
+            doFirst {
+                def eula = p.file(forge ? "run/server/eula.txt" : "run/eula.txt")
+                if (!eula.isFile() || !eula.readLines().any { it.trim() == "eula=true" })
+                    throw new GradleException("Missing development server EULA acceptance")
+                if (new File(server, "world").exists()) throw new GradleException("Requires a fresh development world")
+                server.mkdirs()
+                new File(server, "eula.txt").bytes = eula.bytes
+                new File(server, "server.properties").text = """server-ip=127.0.0.1
+server-port=0
+level-type=minecraft:flat
+generator-settings={"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}]}
+level-seed=4517
+difficulty=normal
+view-distance=4
+simulation-distance=4
+enable-query=false
+"""
+                println("Respite development server " + server)
+            }
+        }
+        if (name == "runClientSmoke") {
+            systemProperty "purified_undead.smoke", "false"
+            systemProperty "purified_undead.woodClient", client.absolutePath
+            doFirst {
+                def src = p.file((forge ? "run/clientSmoke" : "run-client-smoke") + "/saves/diary-validation")
+                def dst = new File(client, "saves/diary-validation")
+                if (dst.exists() || !new File(src, "level.dat").isFile()) throw new GradleException("Requires a fresh copy of diary-validation")
+                p.copy { from src; into dst; exclude "**/session.lock" }
+                new File(client, "options.txt").text = """lang:zh_cn
+renderDistance:5
+simulationDistance:5
+pauseOnLostFocus:false
+maxFps:60
+enableVsync:false
+guiScale:1
+overrideWidth:1280
+overrideHeight:760
+soundCategory_master:0.0
+"""
+                println("Respite development client " + client)
+            }
+        }
+    }
+} }

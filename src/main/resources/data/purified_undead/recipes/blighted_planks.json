@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "purified_undead:blighted_logs"
+    }
+  ],
+  "result": {
+    "item": "purified_undead:blighted_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "boat",
+  "pattern": [
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "purified_undead:blighted_planks"
+    }
+  },
+  "result": {
+    "item": "purified_undead:blighted_boat",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "purified_undead:block/blighted_planks",
+    "top": "purified_undead:block/blighted_planks",
+    "side": "purified_undead:block/blighted_planks"
+  }
+}

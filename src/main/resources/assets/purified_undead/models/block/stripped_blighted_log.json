@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "purified_undead:block/stripped_blighted_log_top",
+    "side": "purified_undead:block/stripped_blighted_log"
+  }
+}
