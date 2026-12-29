@@ -2,12 +2,47 @@ package dev.purifiedundead.mixin;
 
 import com.google.gson.*;
 import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.tree.ClassNode;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Production Forge resolves annotations with JVM internal class names, not Java dotted names. */
 class ProductionRefmapTest {
+    // An access transformer can widen any vanilla field before Mixin validates aliases.
+    @Test
+    void registeredMixinsDoNotAliasShadowFields() throws IOException {
+        for (String config : new String[]{"purified_undead.mixins.json", "purified_undead.visual.mixins.json"}) {
+            JsonObject json;
+            try (var input = getClass().getResourceAsStream("/" + config)) {
+                assertNotNull(input, config);
+                json = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
+            }
+            String prefix = "/" + json.get("package").getAsString().replace('.', '/') + "/";
+            for (String side : new String[]{"mixins", "client", "server"}) {
+                if (!json.has(side)) continue;
+                for (var name : json.getAsJsonArray(side)) {
+                    String path = prefix + name.getAsString() + ".class";
+                    try (var input = getClass().getResourceAsStream(path)) {
+                        assertNotNull(input, path);
+                        var node = new ClassNode();
+                        new ClassReader(input).accept(node, ClassReader.SKIP_CODE);
+                        for (var field : node.fields) {
+                            if (field.visibleAnnotations == null) continue;
+                            for (var annotation : field.visibleAnnotations) {
+                                if ("Lorg/spongepowered/asm/mixin/Shadow;".equals(annotation.desc)
+                                        && annotation.values != null) {
+                                    assertFalse(annotation.values.contains("aliases"), path + " " + field.name);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Test
     void allMixinMappingsUseRuntimeClassKeysInBothContexts() throws Exception {
         try (var input = getClass().getResourceAsStream("/purified_undead.refmap.json")) {
@@ -17,7 +52,13 @@ class ProductionRefmapTest {
                             .getAsJsonObject();
             var mappings = root.getAsJsonObject("mappings");
             assertEquals(mappings, root.getAsJsonObject("data").getAsJsonObject("searge"));
-            assertEquals(25, mappings.size());
+            assertEquals(27, mappings.size());
+            assertEquals("f_36954_:Z",
+                    mappings.getAsJsonObject("dev/purifiedundead/mixin/PurificationEyeMixin")
+                            .get("surviveAfterDeath").getAsString());
+            assertEquals("f_254681_:Lnet/minecraft/world/level/biome/BiomeSource;",
+                    mappings.getAsJsonObject("dev/purifiedundead/mixin/ChurchRingsMixin")
+                            .get("biomeSource").getAsString());
             assertEquals("m_202354_()Z",
                     mappings.getAsJsonObject("dev/purifiedundead/mixin/GuardianAttackInvoker")
                             .get("startAttack").getAsString());

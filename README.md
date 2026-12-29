@@ -10,7 +10,7 @@
 
 Spirits of Purified Undead is an unofficial Minecraft fan mod inspired by **ENDER LILIES: Quietus of the Knights**. It adapts the game’s warriors and abilities into a system of reversible curses, coordinated attacks and movement skills.
 
-[1.3.1 莉莉更新 / Lily Update](docs/lily-update/README.md) · [中文](#中文) · [English](#english) · [版权声明](#同人声明素材与使用权限) · [Credits and permissions](#fan-project-credits-and-permissions)
+[1.3.1hotfix · Forge 1.20.1](docs/RELEASE_V131_HOTFIX.md) · [1.3.1 莉莉更新 / Lily Update](docs/lily-update/README.md) · [中文](#中文) · [English](#english) · [版权声明](#同人声明素材与使用权限) · [Credits and permissions](#fan-project-credits-and-permissions)
 
 | Minecraft | 加载器 / Loader | Java | Curios API | GeckoLib | Patchouli |
 | --- | --- | --- | --- | --- | --- |

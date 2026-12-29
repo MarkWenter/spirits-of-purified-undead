@@ -10,9 +10,8 @@ import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -26,11 +25,8 @@ import java.util.concurrent.CompletableFuture;
  */
 @Mixin(ChunkGeneratorStructureState.class)
 abstract class ChurchRingsMixin {
-    @Shadow(
-            aliases = {"f_254681_"},
-            remap = false)
-    @Final
-    private BiomeSource biomeSource;
+    @Accessor("biomeSource")
+    protected abstract BiomeSource purifiedUndead$getBiomeSource();
 
     @Inject(
             method = {"generateRingPositions", "m_255294_"},
@@ -43,7 +39,7 @@ abstract class ChurchRingsMixin {
             CallbackInfoReturnable<CompletableFuture<List<ChunkPos>>> result) {
         if (set.unwrapKey().filter(k -> k.location().equals(ChurchContent.ID)).isEmpty()) return;
         var state = (ChunkGeneratorStructureState) (Object) this;
-        BiomeSource source = biomeSource;
+        BiomeSource source = purifiedUndead$getBiomeSource();
         result.setReturnValue(
                 result.getReturnValue()
                         .thenApply(

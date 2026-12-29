@@ -1,5 +1,11 @@
 {
   "mappings": {
+    "dev/purifiedundead/mixin/PurificationEyeMixin": {
+      "surviveAfterDeath": "f_36954_:Z"
+    },
+    "dev/purifiedundead/mixin/ChurchRingsMixin": {
+      "biomeSource": "f_254681_:Lnet/minecraft/world/level/biome/BiomeSource;"
+    },
     "dev/purifiedundead/mixin/GuardianAttackInvoker": {
       "startAttack": "m_202354_()Z"
     },
@@ -101,6 +107,12 @@
   },
   "data": {
     "searge": {
+      "dev/purifiedundead/mixin/PurificationEyeMixin": {
+        "surviveAfterDeath": "f_36954_:Z"
+      },
+      "dev/purifiedundead/mixin/ChurchRingsMixin": {
+        "biomeSource": "f_254681_:Lnet/minecraft/world/level/biome/BiomeSource;"
+      },
       "dev/purifiedundead/mixin/GuardianAttackInvoker": {
         "startAttack": "m_202354_()Z"
       },
