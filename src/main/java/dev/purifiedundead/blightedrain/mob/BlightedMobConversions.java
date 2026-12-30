@@ -40,7 +40,11 @@ public final class BlightedMobConversions {
     }
 
     private static EntityType<? extends Mob> target(Mob mob) {
-        var type = mob.getType();
+        return targetType(mob.getType());
+    }
+
+    /** Share the exact vanilla mapping with world generation, without creating a temporary mob. */
+    public static EntityType<? extends Mob> targetType(EntityType<?> type) {
         if (type == EntityType.WARDEN) return ModEntities.BLIGHTED_WARDEN.get();
         if (type == EntityType.SPIDER) return BlightedMobContent.SPIDER.get();
         if (type == EntityType.ZOMBIE) return BlightedMobContent.ZOMBIE.get();

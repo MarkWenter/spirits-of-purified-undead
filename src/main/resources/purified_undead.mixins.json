@@ -8,6 +8,8 @@
     "EpicGuardianCastMixin",
     "ChurchRingsMixin",
     "ChurchVegetationMixin",
+    "ForestClimateMixin",
+    "ForestCandidatesMixin",
     "LilyTeleportMixin",
     "LilyArmorMixin",
     "PurificationEyeMixin",

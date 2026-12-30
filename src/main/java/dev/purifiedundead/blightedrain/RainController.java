@@ -1,6 +1,7 @@
 package dev.purifiedundead.blightedrain;
 
 import dev.purifiedundead.network.BlightedRainPacket;
+import dev.purifiedundead.respiteupdate.forest.ForestRain;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +19,10 @@ public final class RainController {
         long now = level.getGameTime();
         if (data.lastProcessedTime == now) return;
         data.lastProcessedTime = now;
-        if (now % 20 == 0) data.validateBeacons(level);
+        if (now % 20 == 0) {
+            data.validateBeacons(level);
+            ForestRain.syncIfChanged(level, data);
+        }
         if (data.suppressed() && !data.wasSuppressed && !data.forced)
             level.setWeatherParameters(12000, 0, false, false);
         data.wasSuppressed = data.suppressed();
@@ -55,7 +59,8 @@ public final class RainController {
                                     BlightedRainModel.MAX_DURATION
                                             - BlightedRainModel.MIN_DURATION
                                             + 1));
-        if (data.model.phase() == BlightedRainModel.Phase.WARNING && now % 20 == 0) syncAll(level);
+        if (data.model.phase() == BlightedRainModel.Phase.WARNING && now % 20 == 0)
+            for (var player : level.players()) syncEvent(player);
     }
 
     private static void ensureRain(ServerLevel level) {
@@ -142,6 +147,11 @@ public final class RainController {
     }
 
     public static void sync(ServerPlayer player) {
+        ForestRain.sync(player);
+        syncEvent(player);
+    }
+
+    private static void syncEvent(ServerPlayer player) {
         if (player.connection == null) return;
         boolean overworld = player.level().dimension() == Level.OVERWORLD;
         var data = BlightedRainData.get(player.server.overworld());

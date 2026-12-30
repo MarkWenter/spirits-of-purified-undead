@@ -96,6 +96,8 @@ public final class PurifiedUndead {
         dev.purifiedundead.blightedarmaments.BlightedArmamentsContent.register(modBus);
         dev.purifiedundead.lilyupdate.LilyUpdateContent.register(modBus);
         dev.purifiedundead.church.ChurchContent.register(modBus);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON,
+                dev.purifiedundead.respiteupdate.forest.ForestConfig.SPEC, "purified_undead-forest.toml");
         dev.purifiedundead.respiteupdate.RespiteUpdateContent.register(modBus);
         ModItems.register(modBus);
         dev.purifiedundead.content.ModCreativeTabs.register(modBus);

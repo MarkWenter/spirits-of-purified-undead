@@ -51,6 +51,7 @@ public final class RespiteUpdateContent {
     public static final Supplier<Block> PLANKS = block("blighted_planks", Planks::new);
 
     public static final Supplier<Block> LEAVES;
+    public static final Supplier<Block> GRASS;
 
     static {
         block("blighted_stairs", Stairs::new);
@@ -75,12 +76,12 @@ public final class RespiteUpdateContent {
                                 wood(Blocks.OAK_PRESSURE_PLATE),
                                 BlockSetType.OAK));
         LEAVES = block("blighted_leaves", Foliage::new);
-        block("blighted_grass", Grass::new);
+        GRASS = block("blighted_grass", Grass::new);
     }
 
-    private static final Supplier<Block> TALL_GRASS =
+    public static final Supplier<Block> TALL_GRASS =
             block("tall_blighted_grass", TallGrass::new, DoubleHighBlockItem::new);
-    private static final Supplier<Block> MUSHROOM = block("blighted_mushroom", Mushroom::new);
+    public static final Supplier<Block> MUSHROOM = block("blighted_mushroom", Mushroom::new);
 
     public static final Supplier<Block> SOIL =
             block(
@@ -117,6 +118,7 @@ public final class RespiteUpdateContent {
         BlightedSigns.register(bus);
         BlightedBoats.register(bus);
         BlightedTrees.register(bus);
+        dev.purifiedundead.respiteupdate.forest.ForestEcology.register(bus);
     }
 
     public static void creative(Consumer<ItemLike> output) {

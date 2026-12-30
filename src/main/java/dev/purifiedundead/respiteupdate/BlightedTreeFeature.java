@@ -25,7 +25,6 @@ import java.util.Map;
 
 /** Both configured placement and saplings use the same crown, hanging light and soil rules. */
 public final class BlightedTreeFeature extends Feature<NoneFeatureConfiguration> {
-    private static final int LANTERN_CHANCE = 64;
 
     public BlightedTreeFeature() {
         super(NoneFeatureConfiguration.CODEC);
@@ -52,13 +51,14 @@ public final class BlightedTreeFeature extends Feature<NoneFeatureConfiguration>
 
     private static boolean randomTree(
             WorldGenLevel level, BlockPos origin, RandomSource random, int width, boolean planted) {
+        int chance = dev.purifiedundead.respiteupdate.forest.ForestConfig.lantern();
         return placeTree(
                 level,
                 origin,
                 random,
                 width,
                 random.nextInt(BlightedTreeShape.COUNT),
-                random.nextInt(LANTERN_CHANCE) == 0,
+                chance > 0 && random.nextInt(chance) == 0,
                 planted);
     }
 

@@ -535,5 +535,8 @@
   "item.purified_undead.blighted_chest_boat": "Blighted Boat with Chest",
   "entity.purified_undead.blighted_chest_boat": "Blighted Boat with Chest",
   "block.purified_undead.ashen_soil": "Ashen Soil",
-  "block.purified_undead.blighted_sapling": "Blighted Sapling"
+  "block.purified_undead.blighted_sapling": "Blighted Sapling",
+  "command.purified_undead.rain.forest.on": "Continuous rain in the Blighted Forest is enabled.",
+  "command.purified_undead.rain.forest.off": "Continuous rain in the Blighted Forest is disabled. Global Blighted Rain can still affect the forest.",
+  "biome.purified_undead.blighted_forest": "Blighted Forest"
 }

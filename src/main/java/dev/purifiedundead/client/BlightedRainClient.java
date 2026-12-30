@@ -2,6 +2,7 @@ package dev.purifiedundead.client;
 
 import dev.purifiedundead.blightedrain.RainExposure;
 import dev.purifiedundead.network.BlightedRainPacket;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 
@@ -34,6 +35,10 @@ public final class BlightedRainClient {
     }
 
     public static float intensity() {
+        return ForestRainClient.atCamera() ? 1 : globalIntensity();
+    }
+
+    public static float globalIntensity() {
         if (phase != 1 && phase != 2) return 0;
         var mc = Minecraft.getInstance();
         var level = mc.level;
@@ -57,6 +62,8 @@ public final class BlightedRainClient {
     public static void disconnect(
             net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clear();
+        ForestRainClient.clear();
+        dev.purifiedundead.respiteupdate.forest.ForestRain.syncClient(false);
     }
 
     @net.minecraftforge.eventbus.api.SubscribeEvent

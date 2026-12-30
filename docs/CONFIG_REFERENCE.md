@@ -1,8 +1,8 @@
-# 涤净亡魂配置索引 · 1.3.1-lily.15
+# 涤净亡魂配置索引 · 1.3.2-respite.4
 
 适用于 Forge 1.20.1 和 NeoForge 1.21.1。所有路径均相对游戏或服务端的 `config/`。先看[修改步骤与指令](COMMANDS_AND_CONFIG.md)。
 
-四份 TOML 共 153 键，七份武装属性文件共 170 键，另有一份[秽鬼生物属性文件](BLIGHTED_MOB_CONFIG.md)（Forge 34 键、NeoForge 36 键）和两份独立 JSON。表中使用新实例启动完成后的默认值，已迁移的旧存档可以不同。20 游戏刻通常为 1 秒，概率 0.2 表示 20%。`倍率` 1.2 表示乘以 1.2，`加成` 0.2 表示增加 20%。
+五份 TOML 共 162 键，七份武装属性文件共 170 键，另有一份[秽鬼生物属性文件](BLIGHTED_MOB_CONFIG.md)（Forge 34 键、NeoForge 36 键）和两份独立 JSON。表中使用新实例启动完成后的默认值，已迁移的旧存档可以不同。20 游戏刻通常为 1 秒，概率 0.2 表示 20%。`倍率` 1.2 表示乘以 1.2，`加成` 0.2 表示增加 20%。
 
 ## 常用位置
 
@@ -13,9 +13,45 @@
 | 祈祷次数和恢复间隔 | `accessories.toml` 的 `lostKeepsake.prayerCapacity` 和 `lostKeepsake.prayerInterval` |
 | 骑士寂夜的虚影和伤害来源 | 显示读 `client.toml`，采样和伤害归属读 `accessories.toml` 的 `knightNocturne` |
 | 追忆和基础饰品 | 追忆读 `slate.toml`，基础饰品读 `accessories.toml`。伊莱恩追忆的魔弹概率和伤害比例替代基础值 |
+| 污秽森林分布、浅水、树木、自然刷新、局部雨与光影 | [森林设置和 KubeJS 示例](#purified_undead-foresttoml) |
 | 防止雨中转化和修改铸造配方 | 见文末两份 JSON。雨免疫重启生效，铸造可单独重载 |
 
 上表省略文件名前缀 `purified_undead-`。查询时用表中完整键名，区分大小写。`balanceRevision` 和 `slate.revision` 的声明初值为 0，首次启动迁移后分别为 2 和 1。
+
+## purified_undead-forest.toml
+
+休憩更新开发版新增。首次启动后生成，建议停服再编辑。服务端负责地形、刷新与局部雨，客户端决定光影适配。改动覆盖率或地形参数只影响新生成的区块，已加载过的地形会保留，边界可能出现接缝。
+
+| 键 | 默认值 | 允许范围 | 用途 |
+| --- | --- | --- | --- |
+| `worldgen.enabled` | `true` | 布尔 | 重启后决定是否在主世界自动加入污秽森林。不会移除已生成群系 |
+| `worldgen.coverage` | `800` | 0–10000 | 可选气候区域的目标万分比。默认约 8%，整张地图的实际占比取决于种子和其他群系。0 关闭自动分布，重启生效 |
+| `worldgen.shallowWaterPercent` | `27` | 0–65 | 控制浅水斑块的目标比例。地表无法蓄水时保留干地，0 停止主动造水 |
+| `worldgen.treeAttempts` | `6` | 0–20 | 每区块最多尝试的树木数量。林窗、地面和树冠碰撞都会减少成树数 |
+| `worldgen.plantAttempts` | `45` | 0–128 | 每区块尝试种植污秽草、高草和蘑菇的次数 |
+| `worldgen.lanternOneIn` | `64` | 0–4096 | 自然树与树苗按 1/N 尝试悬挂灯笼，0 禁用 |
+| `variantSpawns` | `true` | 布尔 | 控制森林变体刷新，重启生效。关闭后仍阻止原版自然刷新，保留第三方生物 |
+| `rainDefault` | `true` | 布尔 | 未被存档指令覆盖时，森林是否持续降下污秽之雨 |
+| `shaderRain` | `true` | 布尔 | 客户端在检测到光影包时使用顶点染色兼容路径。光影包仍可改变降水、雾和水色 |
+
+### KubeJS 服务端脚本
+
+下面的只读示例可放在 `kubejs/server_scripts/blighted_forest.js`。需要 KubeJS 的仅是脚本示例，模组本身可以独立生成群系。
+
+```js
+ServerEvents.loaded(event => {
+  const api = Java.loadClass('dev.purifiedundead.api.PurifiedUndeadScripts')
+  const level = event.server.overworld()
+  console.info('森林覆盖率（万分比） ' + api.forestSettings().get('coverage'))
+  console.info('林内常雨 ' + api.forestRainEnabled(level))
+  console.info('牛的变体 ' + api.forestVariant('minecraft:cow'))
+  console.info('可尝试刷新 ' + api.forestCanSpawn('minecraft:cow'))
+})
+```
+
+- `forestSettings()` 返回只读设置，使用表中的短键名，省略 `worldgen.` 前缀及客户端的 `shaderRain`。`forestVariant(id)` 返回映射后的注册名，无映射则为空字符串。`forestCanSpawn(id)` 检查映射和总开关。实际刷新仍取决于刷怪表、地面、亮度等条件。
+- 在服务端线程使用主世界 `level` 和已加载方块坐标 `pos`。`isBlightedForest(level, pos)` 查指定方块的群系，`forestRainAt(level, pos)` 查该列地表的局部雨源，`blightedRainAt(level, pos)` 合并局部雨与全局污秽之雨，`exposedToBlightedRain(level, pos)` 再检查遮挡。`rainActive(level)` 只查全局事件。
+- `setForestRainEnabled(level, false)` 关闭该存档的常雨，传 `true` 开启。`resetForestRain(level)` 清除覆盖，重新跟随 `rainDefault`。这两个写操作会同步给主世界玩家。需要保留管理员设置时，避免在每次开服时强制写入。
 
 ## purified_undead-common.toml
 

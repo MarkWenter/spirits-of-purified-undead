@@ -1,6 +1,5 @@
 package dev.purifiedundead.content.relic;
 
-import dev.purifiedundead.blightedrain.BlightedRainData;
 import dev.purifiedundead.blightedrain.RainExposure;
 import dev.purifiedundead.config.PurifiedUndeadConfig;
 import dev.purifiedundead.content.item.AncientContractItem;
@@ -15,7 +14,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -75,16 +73,14 @@ public final class RelicEvents {
     private static boolean underwaterOrInRain(ServerPlayer player) {
         if (player.isEyeInFluid(FluidTags.WATER)) return true;
         var level = player.serverLevel();
-        if (!level.isRaining()) return false;
-        var feet = player.blockPosition();
-        if (level.isRainingAt(feet)
-                || level.isRainingAt(BlockPos.containing(feet.getX(), player.getBoundingBox().maxY, feet.getZ()))) {
-            return true;
+        if (level.isRaining()) {
+            var feet = player.blockPosition();
+            if (level.isRainingAt(feet)
+                    || level.isRainingAt(BlockPos.containing(
+                            feet.getX(), player.getBoundingBox().maxY, feet.getZ()))) return true;
         }
-        // During Blighted Rain, exposed snowfall belongs to the same event.
-        return level.dimension() == Level.OVERWORLD
-                && BlightedRainData.get(level).isActive()
-                && RainExposure.exposed(player);
+        // Includes blighted snowfall and local rain in otherwise clear weather.
+        return RainExposure.blighted(player);
     }
 
     private static double tiredHeartMultiplier(

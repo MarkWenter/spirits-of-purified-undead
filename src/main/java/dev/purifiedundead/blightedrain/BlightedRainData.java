@@ -8,6 +8,28 @@ public final class BlightedRainData extends SavedData {
     final BlightedRainModel model = new BlightedRainModel();
     private boolean weatherLocked = true, enabled = true;
     private boolean initialized;
+    // A missing key (including old saves) follows the common configuration.
+    private Boolean forestOverride;
+    private Boolean lastForestSync;
+
+    public boolean forestEnabled() {
+        return forestOverride != null ? forestOverride
+                : dev.purifiedundead.respiteupdate.forest.ForestConfig.rainDefault();
+    }
+
+    public void setForestOverride(Boolean value) {
+        if (java.util.Objects.equals(forestOverride, value)) return;
+        forestOverride = value;
+        setDirty();
+    }
+
+    public boolean forestSyncNeeded() {
+        boolean enabled = forestEnabled();
+        if (lastForestSync != null && lastForestSync == enabled) return false;
+        lastForestSync = enabled;
+        return true;
+    }
+
     boolean forced;
     boolean wasSuppressed;
     private boolean initialEmblemEligible;
@@ -113,6 +135,8 @@ public final class BlightedRainData extends SavedData {
         var d = new BlightedRainData();
         d.weatherLocked = !tag.contains("weatherLocked") || tag.getBoolean("weatherLocked");
         d.enabled = !tag.contains("enabled") || tag.getBoolean("enabled");
+        if (tag.contains("forestRainOverride", net.minecraft.nbt.Tag.TAG_BYTE))
+            d.forestOverride = tag.getBoolean("forestRainOverride");
         d.loadedPhase = tag.getInt("phase");
         d.loadedDeadline = tag.getLong("deadline");
         d.loadedDuration = tag.getInt("duration");
@@ -133,6 +157,8 @@ public final class BlightedRainData extends SavedData {
     public CompoundTag save(CompoundTag tag) {
         tag.putBoolean("weatherLocked", weatherLocked);
         tag.putBoolean("enabled", enabled);
+        if (forestOverride != null) tag.putBoolean("forestRainOverride", forestOverride);
+        else tag.remove("forestRainOverride");
         tag.putInt("phase", model.phase().ordinal());
         tag.putLong("deadline", model.deadline());
         tag.putInt("duration", model.duration());

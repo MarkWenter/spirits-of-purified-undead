@@ -1,0 +1,81 @@
+// Run with -I <absolute path>/respite-forest.gradle runServer or runClientSmoke.
+// No normal saves are writable by the harness. Client input is the development fixture.
+allprojects { afterEvaluate { p ->
+    boolean forge = p.plugins.hasPlugin("net.minecraftforge.gradle")
+    if (!forge && !p.plugins.hasPlugin("net.neoforged.moddev")) return
+    def run = p.file("build/forest-smoke/" + System.nanoTime())
+    def client = new File(run, "client")
+    def server = new File(run, "server")
+    if (forge) {
+        p.minecraft.runs.server { workingDirectory server }
+        p.minecraft.runs.clientSmoke { workingDirectory client }
+    } else {
+        p.neoForge.runs.server { gameDirectory = server }
+        p.neoForge.runs.clientSmoke { gameDirectory = client }
+    }
+    p.sourceSets.smoke.java.include("**/Forest*.java")
+    p.sourceSets.smoke.resources.setSrcDirs([])
+    p.tasks.withType(JavaExec).configureEach {
+        if (name == "runServer") {
+            systemProperty "purified_undead.forestServer", "true"
+            doFirst {
+                def eula = p.file(forge ? "run/server/eula.txt" : "run/eula.txt")
+                if (!eula.isFile() || !eula.readLines().any { it.trim() == "eula=true" })
+                    throw new GradleException("Missing development server EULA acceptance")
+                if (new File(server, "world").exists()) throw new GradleException("Requires a fresh development world")
+                server.mkdirs()
+                new File(server, "eula.txt").bytes = eula.bytes
+                new File(server, "server.properties").text = """server-ip=127.0.0.1
+server-port=0
+level-type=minecraft:normal
+level-seed=${Long.parseLong(System.getenv("FOREST_SEED") ?: "132042024")}
+spawn-protection=0
+max-tick-time=-1
+difficulty=normal
+view-distance=4
+simulation-distance=4
+enable-query=false
+"""
+                println("Forest development server " + server)
+            }
+        }
+        if (name == "runClientSmoke") {
+            systemProperty "purified_undead.smoke", "false"
+            systemProperty "purified_undead.forestClient", "true"
+            def shaders = p.findProperty("with_wisp_shaders")?.toString() == "true"
+            systemProperty "purified_undead.forestShaders", shaders.toString()
+            for (coord in ["X","Z"]) {
+                def v = System.getenv("FOREST_" + coord)
+                if (v) systemProperty "purified_undead.forest" + coord, v
+            }
+            doFirst {
+                def src = p.file(System.getenv("FOREST_FIXTURE") ?: "")
+                def dst = new File(client, "saves/forest-validation")
+                if (dst.exists() || !src.toPath().toAbsolutePath().normalize().startsWith(p.file("build/forest-smoke").toPath()) ||
+                        !new File(src, "level.dat").isFile()) throw new GradleException("Requires a forest development world")
+                p.copy { from src; into dst; exclude "**/session.lock", "playerdata/**" }
+                if (shaders) {
+                    def packs = p.file((forge ? "run/clientSmoke" : "run-client-smoke") + "/shaderpacks")
+                    def pack = "ComplementaryReimagined_r5.6.1.zip"
+                    p.copy { from new File(packs,pack); into new File(client,"shaderpacks") }
+                    def config = new File(client,"config")
+                    config.mkdirs()
+                    new File(config, forge ? "oculus.properties" : "iris.properties").text =
+                        "shaderPack=" + pack + "\nenableShaders=true\n"
+                }
+                new File(client, "options.txt").text = """lang:zh_cn
+renderDistance:5
+simulationDistance:5
+pauseOnLostFocus:false
+maxFps:60
+enableVsync:false
+guiScale:1
+overrideWidth:1280
+overrideHeight:760
+soundCategory_master:0.0
+"""
+                println("Forest development client " + client)
+            }
+        }
+    }
+} }

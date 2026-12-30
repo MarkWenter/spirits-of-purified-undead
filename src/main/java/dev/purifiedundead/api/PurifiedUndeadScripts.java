@@ -3,6 +3,8 @@ package dev.purifiedundead.api;
 import dev.purifiedundead.blightedarmaments.BreathgoldSettings;
 import dev.purifiedundead.blightedrain.BlightedRainData;
 import dev.purifiedundead.blightedrain.RainExposure;
+import dev.purifiedundead.respiteupdate.forest.ForestApi;
+import dev.purifiedundead.respiteupdate.forest.ForestRain;
 import dev.purifiedundead.config.PurifiedUndeadConfig;
 import dev.purifiedundead.keepsake.Keepsake;
 import dev.purifiedundead.keepsake.KeepsakeConfig;
@@ -307,7 +309,53 @@ public final class PurifiedUndeadScripts {
     }
 
     public static boolean exposedToBlightedRain(ServerLevel level, BlockPos pos) {
-        return rainActive(level) && RainExposure.exposedAt(level, pos);
+        requireServerThread(level);
+        return RainExposure.blightedAt(level, pos);
+    }
+
+    /** Biome at the given block. The rain queries instead use the precipitation column. */
+    public static boolean isBlightedForest(ServerLevel level, BlockPos pos) {
+        requireServerThread(level);
+        return ForestApi.isForest(level, pos);
+    }
+
+    public static java.util.Map<String, Object> forestSettings() {
+        return ForestApi.settings();
+    }
+
+    public static boolean forestCanSpawn(String vanillaId) {
+        return ForestApi.canSpawn(vanillaId);
+    }
+
+    public static String forestVariant(String vanillaId) {
+        return ForestApi.variant(vanillaId);
+    }
+
+    public static boolean forestRainEnabled(ServerLevel level) {
+        requireServerThread(level);
+        return ForestRain.enabled(level);
+    }
+
+    public static boolean setForestRainEnabled(ServerLevel level, boolean enabled) {
+        requireServerThread(level);
+        return ForestRain.setEnabled(level, enabled);
+    }
+
+    public static boolean resetForestRain(ServerLevel level) {
+        requireServerThread(level);
+        return ForestRain.reset(level);
+    }
+
+    /** True for local forest rain, regardless of overhead cover. */
+    public static boolean forestRainAt(ServerLevel level, BlockPos pos) {
+        requireServerThread(level);
+        return ForestRain.localRain(level, pos);
+    }
+
+    /** Global or local blighted rain before shelter. rainActive(level) remains global-only. */
+    public static boolean blightedRainAt(ServerLevel level, BlockPos pos) {
+        requireServerThread(level);
+        return ForestRain.activeAt(level, pos);
     }
 
     public static boolean contractEquipped(ServerPlayer player) {

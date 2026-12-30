@@ -535,5 +535,8 @@
   "item.purified_undead.blighted_chest_boat": "污秽运输船",
   "entity.purified_undead.blighted_chest_boat": "污秽运输船",
   "block.purified_undead.ashen_soil": "灰败土壤",
-  "block.purified_undead.blighted_sapling": "污秽树苗"
+  "block.purified_undead.blighted_sapling": "污秽树苗",
+  "command.purified_undead.rain.forest.on": "污秽森林的常雨已开启。",
+  "command.purified_undead.rain.forest.off": "污秽森林的常雨已关闭。全局污秽之雨仍可影响森林。",
+  "biome.purified_undead.blighted_forest": "污秽森林"
 }

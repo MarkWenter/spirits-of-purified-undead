@@ -1,6 +1,6 @@
 # 配置与管理指令
 
-适用于 1.3.1-lily.15，Forge 1.20.1 与 NeoForge 1.21.1。主指令 `/purifiedundead` 支持 Tab 补全。玩家可查询自己的进度并解除自己的女仆绑定。管理操作及查看其他玩家进度要求权限等级 2。以玩家为执行者的指令不能直接从控制台使用。目标只接受当前在线玩家，支持 `@s`、`@a` 等玩家选择器，不修改离线存档。
+适用于 1.3.2-respite.4，Forge 1.20.1 与 NeoForge 1.21.1。主指令 `/purifiedundead` 支持 Tab 补全。玩家可查询自己的进度并解除自己的女仆绑定。管理操作及查看其他玩家进度要求权限等级 2。以玩家为执行者的指令不能直接从控制台使用。目标只接受当前在线玩家，支持 `@s`、`@a` 等玩家选择器，不修改离线存档。
 
 ## 指令表
 
@@ -16,7 +16,11 @@
 | `/purifiedundead talisman set <玩家或选择器> <等级>` | 设置护身符等级，范围为 0 至配置的最大等级；0 即重置等级 |
 | `/purifiedundead rewards retry <玩家或选择器>` | 立即尝试发放所有已有待补发奖励，不生成新的奖励资格 |
 | `/purifiedundead knight_nocturne unbind` | 解除自己的骑士寂夜绑定，需启用对应联动 |
-| `/purifiedundead rain status` | 查看主世界的污秽之雨状态 |
+| `/locate biome purified_undead:blighted_forest` | 在主世界定位污秽森林。已有存档建议去新生成区域 |
+| `/purifiedundead rain forest status` | 查看主世界森林常雨开关。省略 `status` 也可查询 |
+| `/purifiedundead rain forest on`、`/purifiedundead rain forest off` | 开启或关闭此存档所有污秽森林的常雨，重启保留。关闭后全局污秽之雨仍可影响森林 |
+| `/purifiedundead rain forest reset` | 清除存档对常雨的覆盖，恢复配置中的 `rainDefault` |
+| `/purifiedundead rain status` | 查看主世界全局污秽之雨状态。全局事件与森林常雨分别控制 |
 | `/purifiedundead rain start [秒数]` | 在满足条件的降雨天气中启动，指定时长为 1–600 秒 |
 | `/purifiedundead rain stop`、`/purifiedundead rain reset` | 停止事件或重置其状态和冷却 |
 | `/purifiedundead rain weather locked`、`/purifiedundead rain weather vanilla` | 切换天气锁定与原版天气控制 |
@@ -49,6 +53,7 @@
 | `purified_undead-slate.toml` | 追忆和石板 | 双端同步，重启 |
 | `purified_undead-client.toml` | 骑士寂夜的虚影、动作和显示比例 | 仅客户端。虚影开关也可用按键切换 |
 | `purified_undead-*.properties` | 息金、无秽工具、王城骑士、奥义、三组武装及[秽鬼生物](BLIGHTED_MOB_CONFIG.md)，共八份 | 双端同步，重启 |
+| `purified_undead-forest.toml` | [自然分布、植被、秽鬼刷新、常雨、光影和 KubeJS](CONFIG_REFERENCE.md#purified_undead-foresttoml) | 世界生成和刷新设置改动后重启，地形仅影响新生成区块 |
 | `purified_undead-blighted-rain-immunity.json` | 污秽之雨免疫列表，默认阻止原版唤魔者与铁傀儡在雨中转化 | 服务端或单机实例重启 |
 | `purified_undead-foundry.json` | 铸造和灌注配方 | 管理员重载或重启，同步在线客户端 |
 

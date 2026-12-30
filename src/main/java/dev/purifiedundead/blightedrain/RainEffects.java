@@ -68,15 +68,15 @@ public final class RainEffects {
         if (!(mob.level() instanceof ServerLevel level)
                 || level.dimension() != net.minecraft.world.level.Level.OVERWORLD
                 || !mob.isAlive()) return;
-        var state = BlightedRainData.get(level).model;
+        var data = BlightedRainData.get(level);
         if (mob instanceof net.minecraft.world.entity.npc.Villager villager)
-            RainShelter.tick(villager, state.occupied());
-        boolean active = state.phase() == BlightedRainModel.Phase.ACTIVE;
+            RainShelter.tick(villager, data.model.occupied());
+        boolean possible = data.isActive() || data.forestEnabled();
         if (mob instanceof ServerPlayer player) {
-            if (active
+            if (possible
                     && !player.isSpectator()
                     && player.tickCount % 20 == 0
-                    && RainExposure.exposed(player)) {
+                    && RainExposure.blighted(player)) {
                 if (player.tickCount % 100 == 0 && net.minecraftforge.fml.ModList.get().isLoaded("tetra"))
                     dev.purifiedundead.util.FailureIsolation.run("Tetra rain hook",
                     () -> dev.purifiedundead.compat.TetraMaterialTraits.repairEquipment(player));
@@ -87,9 +87,7 @@ public final class RainEffects {
             }
             return;
         }
-        // In dry weather only outstanding exposure needs decay. Villagers and players
-        // were processed above; avoid tag lookups and mod predicates for every other mob.
-        if (!active && mob.getPersistentData().getInt(PROGRESS) == 0) return;
+        if (!possible && mob.getPersistentData().getInt(PROGRESS) == 0) return;
         boolean convertible =
                 (mob instanceof IronGolem && !(mob instanceof BlightedGolemEntity))
                         || (mob instanceof Evoker && !(mob instanceof BlightedKingEntity));
@@ -99,17 +97,16 @@ public final class RainEffects {
                                         && dev.purifiedundead.blightedrain.mob
                                                 .BlightedMobConversions.candidate(m)))
                         && affected(mob);
+        // Only conversion candidates need continuous exposure. Check other mobs on damage ticks.
+        if (!convertible && mob.tickCount % BlightedRainModel.DAMAGE_INTERVAL != 0) return;
         var tag = mob.getPersistentData();
         int progress = convertible ? tag.getInt(PROGRESS) : 0;
-        if (!active && progress == 0) return;
+        boolean exposed = possible && RainExposure.blighted(mob);
+        if (!exposed && progress == 0) return;
         if (protectedMob(mob)) {
             if (progress != 0) tag.remove(PROGRESS);
             return;
         }
-        boolean exposed =
-                active
-                        && (convertible || mob.tickCount % BlightedRainModel.DAMAGE_INTERVAL == 0)
-                        && RainExposure.exposed(mob);
         if (convertible) {
             long now = level.getGameTime(), last = tag.contains(LAST) ? tag.getLong(LAST) : now - 1;
             // No exposure accrues in unloaded chunks; skipped ticks decay the old residue.

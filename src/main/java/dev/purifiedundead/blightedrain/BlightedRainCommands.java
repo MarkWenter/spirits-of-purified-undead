@@ -6,6 +6,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 
+import dev.purifiedundead.respiteupdate.forest.ForestRain;
+
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -30,6 +32,17 @@ public final class BlightedRainCommands {
     public static LiteralArgumentBuilder<CommandSourceStack> tree() {
         return literal("rain")
                 .requires(s -> s.hasPermission(2))
+                .then(
+                        literal("forest")
+                                .executes(c -> forest(c.getSource(), "status"))
+                                .then(
+                                        literal("status")
+                                                .executes(c -> forest(c.getSource(), "status")))
+                                .then(literal("on").executes(c -> forest(c.getSource(), "on")))
+                                .then(literal("off").executes(c -> forest(c.getSource(), "off")))
+                                .then(
+                                        literal("reset")
+                                                .executes(c -> forest(c.getSource(), "reset"))))
                 .then(
                         literal("status")
                                 .executes(
@@ -108,6 +121,18 @@ public final class BlightedRainCommands {
                         : seconds * 20;
         RainController.start(l, duration);
         reply(source, "started", duration / 20);
+        return 1;
+    }
+
+    private static int forest(CommandSourceStack source, String action)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var world = level(source);
+        switch (action) {
+            case "on" -> ForestRain.setEnabled(world, true);
+            case "off" -> ForestRain.setEnabled(world, false);
+            case "reset" -> ForestRain.reset(world);
+        }
+        reply(source, ForestRain.enabled(world) ? "forest.on" : "forest.off");
         return 1;
     }
 

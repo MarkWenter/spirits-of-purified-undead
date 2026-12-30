@@ -76,7 +76,8 @@ public final class PlacedGoldData extends SavedData {
 
     public void tick(ServerLevel level) {
         if (chunks.isEmpty()) return;
-        boolean active = BlightedRainData.get(level).isActive();
+        var rain = BlightedRainData.get(level);
+        boolean active = rain.isActive() || rain.forestEnabled();
         var pos = new BlockPos.MutableBlockPos();
         LongArrayList ready = null;
         var sections = chunks.long2ObjectEntrySet().fastIterator();
@@ -103,7 +104,7 @@ public final class PlacedGoldData extends SavedData {
                 }
                 if (!active) continue;
                 int progress =
-                        RainExposure.exposedAt(level, pos.above())
+                        RainExposure.blightedAt(level, pos.above())
                                 ? (resume ? entry.getIntValue() : 0) + 1
                                 : 0;
                 entry.setValue(progress);
@@ -126,7 +127,7 @@ public final class PlacedGoldData extends SavedData {
                 ores.progress.put(packed, 0);
                 if (!level.hasChunkAt(at)
                         || !level.getBlockState(at).is(Blocks.GOLD_ORE)
-                        || !RainExposure.exposedAt(level, at.above())) continue;
+                        || !RainExposure.blightedAt(level, at.above())) continue;
                 if (level.setBlockAndUpdate(at, BreathgoldContent.ORE.get().defaultBlockState())
                         && !level.getBlockState(at).is(Blocks.GOLD_ORE)) removed(at);
             }

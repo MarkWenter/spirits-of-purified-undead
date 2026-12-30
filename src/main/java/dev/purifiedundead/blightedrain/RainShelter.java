@@ -20,9 +20,12 @@ public final class RainShelter {
     public static void tick(Villager villager, boolean threatened) {
         if (villager.isNoAi() || villager.tickCount % 20 != 0) return;
         var level = (ServerLevel) villager.level();
+        threatened = (threatened && RainExposure.precipitation(level, villager.blockPosition()))
+                || dev.purifiedundead.respiteupdate.forest.ForestRain.localRain(
+                        level, villager.blockPosition());
         var brain = villager.getBrain();
         var tag = villager.getPersistentData();
-        if (!threatened || !RainExposure.precipitation(level, villager.blockPosition())) {
+        if (!threatened) {
             if (tag.contains(KEY)) {
                 var own = BlockPos.of(tag.getLong(KEY));
                 if (brain.getMemory(MemoryModuleType.HIDING_PLACE)
