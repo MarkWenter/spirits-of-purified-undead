@@ -538,5 +538,10 @@
   "block.purified_undead.blighted_sapling": "Blighted Sapling",
   "command.purified_undead.rain.forest.on": "Continuous rain in the Blighted Forest is enabled.",
   "command.purified_undead.rain.forest.off": "Continuous rain in the Blighted Forest is disabled. Global Blighted Rain can still affect the forest.",
-  "biome.purified_undead.blighted_forest": "Blighted Forest"
+  "biome.purified_undead.blighted_forest": "Blighted Forest",
+  "entity.purified_undead.blighted_shroom": "Blighted Shroom",
+  "item.purified_undead.blighted_shroom_spawn_egg": "Blighted Shroom Spawn Egg",
+  "entity.purified_undead.blighted_treant": "Blighted Treant",
+  "item.purified_undead.blighted_treant_spawn_egg": "Blighted Treant Spawn Egg",
+  "entity.purified_undead.shroom_orb": "Blighted Spore Orb"
 }

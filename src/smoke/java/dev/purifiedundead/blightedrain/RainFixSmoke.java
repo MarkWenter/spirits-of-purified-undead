@@ -66,7 +66,7 @@ public final class RainFixSmoke {
             next.discard();
             source.discard();
         }
-        int eggs = 0;
+        var eggs = new java.util.HashSet<String>();
         for (var id : net.minecraft.core.registries.BuiltInRegistries.ITEM.keySet()) {
             if (!id.getNamespace().equals("purified_undead")
                     || !id.getPath().endsWith("_spawn_egg")) continue;
@@ -118,17 +118,21 @@ public final class RainFixSmoke {
                                 + " actual="
                                 + mobs.stream().map(m -> m.getType().toString()).toList());
                 mobs.forEach(Entity::discard);
-                eggs++;
+                check(eggs.add(expected.getPath()), "duplicate egg " + id);
             } finally {
                 level.setBlockAndUpdate(pos, old);
                 level.setBlockAndUpdate(pos.above(), above);
                 level.setBlockAndUpdate(pos.above(2), higher);
             }
         }
-        check(eggs == 19, "all eggs registered");
+        check(
+                eggs.size() == 21
+                        && eggs.contains("blighted_shroom")
+                        && eggs.contains("blighted_treant"),
+                "all eggs registered: " + eggs);
         System.out.println(
                 "RAIN_FIX_SERVER_OK: crossbow drop/pickup, unarmed damage, "
-                        + eggs
+                        + eggs.size()
                         + " real egg interactions");
     }
 }

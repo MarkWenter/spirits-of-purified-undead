@@ -35,6 +35,9 @@ public final class BlightedMobSettings {
         add(config, "vindicator", 48, 24, true);
         add(config, "witch", 52, 26, true);
         add(config, "spider", 24, 16, true);
+        // Forest natives have no vanilla conversion source. Use their own base values.
+        add(config, "shroom", 12, 12, true);
+        add(config, "treant", 40, 40, true);
         add(config, "pig", 20, 10, false);
         add(config, "cow", 20, 10, false);
         add(config, "sheep", 16, 8, false);

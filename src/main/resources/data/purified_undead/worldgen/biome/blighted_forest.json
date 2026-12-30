@@ -142,6 +142,18 @@
         "weight": 12,
         "minCount": 1,
         "maxCount": 2
+      },
+      {
+        "type": "purified_undead:blighted_shroom",
+        "weight": 36,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "purified_undead:blighted_treant",
+        "weight": 24,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "underground_water_creature": [],

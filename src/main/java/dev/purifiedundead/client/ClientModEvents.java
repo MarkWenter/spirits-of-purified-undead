@@ -2,6 +2,7 @@ package dev.purifiedundead.client;
 
 import dev.purifiedundead.PurifiedUndead;
 import dev.purifiedundead.content.ModEntities;
+import dev.purifiedundead.respiteupdate.mob.ForestMobs;
 import dev.purifiedundead.content.ModParticles;
 
 import net.minecraftforge.api.distmarker.Dist;
@@ -77,6 +78,11 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         SpiritRenderers.register(event);
+        event.registerEntityRenderer(ForestMobs.SHROOM.get(),
+                ctx -> new ForestMobRenderer<>(ctx, "blighted_shroom", .35F));
+        event.registerEntityRenderer(ForestMobs.TREANT.get(),
+                ctx -> new ForestMobRenderer<>(ctx, "blighted_treant", .86F));
+        event.registerEntityRenderer(ForestMobs.ORB.get(), EleineMagicOrbRenderer.ForestOrb::new);
         event.registerBlockEntityRenderer(
                 dev.purifiedundead.respiteupdate.BlightedSigns.SIGN_ENTITY.get(),
                 net.minecraft.client.renderer.blockentity.SignRenderer::new);

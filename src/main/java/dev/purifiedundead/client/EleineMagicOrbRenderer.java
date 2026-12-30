@@ -3,6 +3,9 @@ package dev.purifiedundead.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.purifiedundead.entity.EleineMagicOrbEntity;
+import dev.purifiedundead.respiteupdate.mob.ShroomOrb;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -13,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
-/** Both launchers share this entity. Only the raven keeps the original soot and crimson ribbons. */
+/** The raven and the floating mushroom share the soot and crimson projectile effect. */
 public final class EleineMagicOrbRenderer extends EntityRenderer<EleineMagicOrbEntity> {
     private static final ResourceLocation WHITE =
             ResourceLocation.fromNamespaceAndPath(
@@ -37,9 +40,26 @@ public final class EleineMagicOrbRenderer extends EntityRenderer<EleineMagicOrbE
                     entityRenderDispatcher.camera, entityRenderDispatcher.cameraOrientation());
             return;
         }
+        drawCrimson(orb, orb.trailPositions(), partialTick, poses, buffers, entityRenderDispatcher);
+    }
+
+    static final class ForestOrb extends EntityRenderer<ShroomOrb> {
+        ForestOrb(EntityRendererProvider.Context context) { super(context); }
+
+        @Override
+        public void render(ShroomOrb orb, float yaw, float partialTick, PoseStack poses,
+                           MultiBufferSource buffers, int light) {
+            drawCrimson(orb, orb.trailPositions(), partialTick, poses, buffers, entityRenderDispatcher);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(ShroomOrb orb) { return WHITE; }
+    }
+
+    private static void drawCrimson(Entity orb, java.util.List<Vec3> history, float partialTick,
+            PoseStack poses, MultiBufferSource buffers, EntityRenderDispatcher entityRenderDispatcher) {
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
         Vec3 origin = new Vec3(orb.xOld, orb.yOld, orb.zOld).lerp(orb.position(), partialTick);
-        var history = orb.trailPositions();
         Matrix4f matrix = poses.last().pose();
         // Three separate tapering black strips, with a narrower crimson seam.
         for (int strip = -1; strip <= 1; strip++) {

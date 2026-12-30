@@ -9,7 +9,7 @@ Forge 1.20.1 与 NeoForge 1.21.1 在首次启动时生成 `config/purified_undea
 
 ## 配置项
 
-Forge 有 34 项，NeoForge 另有秽鬼沼骸的 2 项。所有倍率均为直接乘数，1 表示原值。
+Forge 有 38 项，NeoForge 另有秽鬼沼骸的 2 项。所有倍率均为直接乘数，1 表示原值。
 
 | 键 | 默认值 | 范围 | 用途 |
 | --- | --- | --- | --- |
@@ -17,6 +17,10 @@ Forge 有 34 项，NeoForge 另有秽鬼沼骸的 2 项。所有倍率均为直�
 | `blighted_warden.damageMultiplier` | 1 | 0–16 | 秽鬼监守者伤害倍率 |
 | `blighted_warden.slamMultiplier` | 1 | 0–16 | 秽鬼监守者落地冲击倍率 |
 | `blighted_warden.whipMultiplier` | 0.4 | 0–16 | 秽鬼监守者单次肉鞭倍率 |
+| `blighted_shroom.maxHealth` | 12 | 1–1024 | 秽鬼菇基础生命 |
+| `blighted_shroom.damageMultiplier` | 1 | 0–16 | 秽鬼菇法球伤害倍率 |
+| `blighted_treant.maxHealth` | 40 | 1–1024 | 秽鬼树精基础生命 |
+| `blighted_treant.damageMultiplier` | 1 | 0–16 | 秽鬼树精挥臂伤害倍率 |
 | `blighted_golem.maxHealth` | 200 | 1–1024 | 秽鬼傀儡基础生命 |
 | `blighted_golem.damageMultiplier` | 1 | 0–16 | 秽鬼傀儡伤害倍率 |
 | `blighted_king.maxHealth` | 100 | 1–1024 | 秽鬼国王基础生命 |

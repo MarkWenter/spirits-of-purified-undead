@@ -314,7 +314,14 @@ public final class BlightedMobClientSmoke {
                                                         instanceof
                                                         net.minecraft.world.item.SpawnEggItem)
                                 .count();
-                if (eggs != 18
+                var expectedEggs = new java.util.HashSet<net.minecraft.world.item.Item>();
+                dev.purifiedundead.content.BlightedSpawnEggs.creative(expectedEggs::add);
+                dev.purifiedundead.respiteupdate.mob.ForestMobs.creative(
+                        item -> expectedEggs.add(item.asItem()));
+                if (eggs != 21
+                        || expectedEggs.size() != eggs
+                        || !expectedEggs.stream()
+                                .allMatch(egg -> entries.stream().anyMatch(stack -> stack.is(egg)))
                         || entries.stream()
                                 .noneMatch(
                                         stack ->

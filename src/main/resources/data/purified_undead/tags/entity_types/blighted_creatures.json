@@ -20,6 +20,8 @@
     "purified_undead:blighted_horse",
     "purified_undead:blighted_donkey",
     "purified_undead:blighted_spider",
-    "purified_undead:blighted_warden"
+    "purified_undead:blighted_warden",
+    "purified_undead:blighted_shroom",
+    "purified_undead:blighted_treant"
   ]
 }

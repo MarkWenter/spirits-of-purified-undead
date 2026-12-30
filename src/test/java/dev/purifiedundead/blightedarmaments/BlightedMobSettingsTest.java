@@ -37,7 +37,11 @@ class BlightedMobSettingsTest {
             assertEquals(equine ? profile.conversionFactor() : profile.maxHealth(),
                     Double.parseDouble(defaults.getProperty(key + suffix)), key);
         }
-        assertEquals(34, defaults.size());
+        assertEquals(38, defaults.size());
+        assertEquals(12, settings.profile("blighted_shroom").maxHealth());
+        assertEquals(40, settings.profile("blighted_treant").maxHealth());
+        assertEquals(1, settings.profile("blighted_shroom").damageMultiplier());
+        assertEquals(1, settings.profile("blighted_treant").damageMultiplier());
         assertEquals(4, settings.profile("blighted_warden").conversionFactor());
         assertEquals(2000, settings.profile("blighted_warden").maxHealth());
     }
@@ -49,6 +53,8 @@ class BlightedMobSettingsTest {
                 blighted_warden.maxHealth=3500
                 blighted_warden.damageMultiplier=1.25
                 blighted_zombie.maxHealth=50
+                blighted_shroom.damageMultiplier=0.75
+                blighted_treant.maxHealth=80
                 blighted_cow.maxHealth=NaN
                 blighted_golem.maxHealth=2000
                 blighted_horse.healthMultiplier=3
@@ -64,6 +70,10 @@ class BlightedMobSettingsTest {
         assertEquals(200, settings.profile("blighted_golem").maxHealth());
         assertEquals(3, settings.profile("blighted_horse").conversionFactor());
         assertEquals(1, settings.profile("blighted_king").damageMultiplier());
+        assertEquals(12, settings.profile("blighted_shroom").maxHealth());
+        assertEquals(.75, settings.profile("blighted_shroom").damageMultiplier());
+        assertEquals(80, settings.profile("blighted_treant").maxHealth());
+        assertEquals(1, settings.profile("blighted_treant").damageMultiplier());
         assertEquals(text, Files.readString(file));
     }
 }

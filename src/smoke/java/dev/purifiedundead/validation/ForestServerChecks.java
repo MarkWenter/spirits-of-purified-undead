@@ -76,7 +76,14 @@ public final class ForestServerChecks {
                 if (key.getNamespace().equals("purified_undead")) spawnRows++;
             }
         }
-        check(spawnRows >= 9, "missing variant spawn rows");
+        check(spawnRows >= 11, "missing variant spawn rows");
+        var monsters = forest.value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap();
+        for (var type : java.util.List.of(
+                dev.purifiedundead.respiteupdate.mob.ForestMobs.SHROOM.get(),
+                dev.purifiedundead.respiteupdate.mob.ForestMobs.TREANT.get())) {
+            check(monsters.stream().filter(row -> row.type == type).count() == 1,
+                    "missing or duplicate forest monster " + type);
+        }
         check(
                 !ForestApi.canSpawn("minecraft:creeper") && ForestApi.canSpawn("minecraft:cow"),
                 "mapping");

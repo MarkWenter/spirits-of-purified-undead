@@ -73,7 +73,9 @@ public final class ForestEcology implements BiomeModifier {
                                         target, row.getWeight(), row.minCount, row.maxCount));
                 } else if (!ForestConfig.spawns()
                         && id.getNamespace().equals(PurifiedUndead.MOD_ID)
-                        && (BlightedMobConversions.nativeType(row.type) != row.type
+                        && (row.type == dev.purifiedundead.respiteupdate.mob.ForestMobs.SHROOM.get()
+                                || row.type == dev.purifiedundead.respiteupdate.mob.ForestMobs.TREANT.get()
+                                || BlightedMobConversions.nativeType(row.type) != row.type
                                 || row.type
                                         == dev.purifiedundead.content.ModEntities.BLIGHTED_KING
                                                 .get()
