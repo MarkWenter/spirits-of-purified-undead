@@ -5,6 +5,7 @@ import static dev.purifiedundead.validation.RespiteWoodChecks.*;
 import dev.purifiedundead.blightedrain.BlightedRainData;
 import dev.purifiedundead.blightedrain.RainController;
 import dev.purifiedundead.content.ModCreativeTabs;
+import dev.purifiedundead.respiteupdate.BlightedTreeFeature;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -15,19 +16,13 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.DoublePlantBlock;
-import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -75,22 +70,43 @@ public final class RespiteWoodClientSmoke extends Screen {
             if (failed != null) throw new IllegalStateException("preview setup", failed);
             if (ticks > 650) throw new AssertionError("preview timeout");
             var origin = stage;
-            if (origin == null || !mc.level.getBlockState(origin).is(block("blighted_planks"))) return;
-            // The copied fixture can retain the previous client rain intensity after a server reset.
+            if (origin == null || !mc.level.getBlockState(origin.below()).is(block("ashen_soil"))) return;
             mc.level.setRainLevel(0);
             mc.level.setThunderLevel(0);
-            if (++worldTicks == 85) {
-                capture(mc, "wood-world");
+            if (++worldTicks == 90) {
+                capture(mc, "forest-day");
                 var server = mc.getSingleplayerServer();
                 var owner = mc.player.getUUID();
                 server.execute(() -> {
                     var player = server.getPlayerList().getPlayer(owner);
                     if (player != null) player.teleportTo(player.serverLevel(),
-                            origin.getX() + .5, origin.getY() + .05, origin.getZ() - 2, 180, 8);
+                            origin.getX() + 1.6, origin.getY() + .9, origin.getZ() + 10.4, 159, 21);
                 });
             }
             if (worldTicks == 145) {
-                capture(mc, "wood-plants");
+                capture(mc, "forest-plants");
+                var server = mc.getSingleplayerServer();
+                var owner = mc.player.getUUID();
+                server.execute(() -> {
+                    var player = server.getPlayerList().getPlayer(owner);
+                    if (player == null) return;
+                    player.serverLevel().setDayTime(13600);
+                    player.teleportTo(player.serverLevel(), origin.getX() + .5, origin.getY() + 1.3,
+                            origin.getZ() + 13.5, 180, -6);
+                });
+            }
+            if (worldTicks == 215) {
+                capture(mc, "forest-night");
+                var server = mc.getSingleplayerServer();
+                var owner = mc.player.getUUID();
+                server.execute(() -> {
+                    var player = server.getPlayerList().getPlayer(owner);
+                    if (player != null) player.teleportTo(player.serverLevel(),
+                            origin.getX() - 6, origin.getY() + 1.8, origin.getZ() + 8.4, 153, -12);
+                });
+            }
+            if (worldTicks == 260) {
+                capture(mc, "forest-lantern");
                 mc.options.hideGui = false;
                 mc.setScreen(new RespiteWoodClientSmoke());
             }
@@ -120,7 +136,10 @@ public final class RespiteWoodClientSmoke extends Screen {
         var bark = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(id("block/blighted_log")).contents();
         check(bark.width() == 16 && bark.height() == 16 && bark.getUniqueFrames().count() > 1,
                 "log sprite not animated");
-        System.out.println("RESPITE_WOOD_MODELS_OK animated bark, translated items and creative tab");
+        var soil = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(id("block/ashen_soil_top")).contents();
+        check(soil.width() == 16 && soil.height() == 16 && soil.getUniqueFrames().count() > 1,
+                "soil sprite not animated");
+        System.out.println("RESPITE_WOOD_MODELS_OK animated bark and soil, translated items and creative tab");
     }
 
     private static void build(ServerPlayer player) {
@@ -128,80 +147,49 @@ public final class RespiteWoodClientSmoke extends Screen {
         var origin = new BlockPos(player.getBlockX(), level.getMaxBuildHeight() - 28, player.getBlockZ());
         BlightedRainData.get(level).setWeatherLocked(false);
         RainController.setEnabled(level, false);
-        level.setDayTime(6000);
+        level.setDayTime(5500);
         level.setRainLevel(0);
         level.setThunderLevel(0);
         level.setWeatherParameters(6000, 0, false, false);
         player.setGameMode(GameType.SPECTATOR);
-        for (int x = -15; x <= 15; x++) {
-            for (int z = -14; z <= 15; z++) {
-                boolean pool = Math.abs(x) < 5 && z >= 3 && z <= 6;
-                if (pool) level.setBlock(origin.offset(x, -2, z), Blocks.STONE.defaultBlockState(), 2);
-                var ground = pool ? Blocks.WATER : Blocks.GRASS_BLOCK;
-                level.setBlock(origin.offset(x, -1, z), ground.defaultBlockState(), 2);
+        var random = RandomSource.create(832);
+        var ashen = block("ashen_soil").defaultBlockState();
+        for (int x = -29; x <= 29; x++) {
+            for (int z = -30; z <= 21; z++) {
+                var p = origin.offset(x, -1, z);
+                double stain = Math.sin(x * .45 - z * .2) + Math.cos(z * .56) + random.nextDouble();
+                level.setBlock(p, stain > .6 ? ashen : Blocks.GRASS_BLOCK.defaultBlockState(), 2);
             }
         }
-        for (int x = -6; x <= -3; x++) {
-            String log = ITEMS.get(x + 6);
-            for (int h = 0; h < 3; h++) {
-                var axis = h == 2 ? Direction.Axis.Z : Direction.Axis.Y;
-                level.setBlockAndUpdate(origin.offset(x, h, 0),
-                        block(log).defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis));
+        check(BlightedTreeFeature.placeVariant(level, origin.west(7), RandomSource.create(4096), true, 7, true),
+                "preview tall tree");
+        check(BlightedTreeFeature.placeVariant(level, origin.east(7).south(2), RandomSource.create(4097),
+                false, 4, true), "preview shorter tree");
+        check(BlightedTreeFeature.placeVariant(level, origin.north(14), RandomSource.create(81),
+                true, 3, false), "preview backdrop");
+        for (int x = -22; x <= 22; x++) {
+            for (int z = -24; z <= 13; z++) {
+                var p = origin.offset(x, 0, z);
+                if (!level.isEmptyBlock(p) || random.nextInt(6) != 0) continue;
+                var plant = block(random.nextInt(10) == 0 ? "blighted_mushroom" : "blighted_grass");
+                if (plant.defaultBlockState().canSurvive(level, p)) level.setBlock(p, plant.defaultBlockState(), 2);
             }
         }
-        for (int x = -2; x <= 2; x++) {
-            for (int h = 0; h <= 2; h++) {
-                level.setBlockAndUpdate(origin.offset(x, h, 0), block("blighted_planks").defaultBlockState());
-            }
-            level.setBlockAndUpdate(origin.offset(x, 3, 0), block("blighted_slab").defaultBlockState());
-        }
-        var door = block("blighted_door").defaultBlockState();
-        level.setBlock(origin.west(), door, 2);
-        level.setBlockAndUpdate(origin.west().above(), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
-        level.setBlockAndUpdate(origin.south().above(), block("blighted_button").defaultBlockState()
-                .setValue(net.minecraft.world.level.block.ButtonBlock.FACING, Direction.SOUTH));
-        level.setBlockAndUpdate(origin.west().south(), block("blighted_pressure_plate").defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(1, 2, 1), block("blighted_wood").defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(1, 1, 1), block("blighted_hanging_sign").defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(2, 0, 1), block("blighted_sign").defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(-2, 0, 1), block("blighted_stairs").defaultBlockState());
-        level.setBlockAndUpdate(origin.offset(-3, 0, 1), block("blighted_trapdoor").defaultBlockState());
-        for (int x = 3; x <= 6; x++) {
-            level.setBlockAndUpdate(origin.offset(x, 0, 0),
-                    block(x == 4 ? "blighted_fence_gate" : "blighted_fence").defaultBlockState());
-            for (int h = 0; h <= 2; h++) {
-                level.setBlockAndUpdate(origin.offset(x, h, -1),
-                        block("blighted_leaves").defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        level.setBlock(origin.below(), ashen, 2);
+        var sample = origin.south(7);
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -2; z <= 4; z++) {
+                var p = sample.offset(x, 0, z);
+                level.setBlock(p.below(), ashen, 2);
+                boolean raised = z <= 0 && x * x + z * z < 8;
+                level.setBlock(p, raised ? ashen : Blocks.AIR.defaultBlockState(), 2);
             }
         }
-        for (int x : new int[]{-6, -5, -4, 4, 5, 6}) {
-            level.setBlockAndUpdate(origin.offset(x, 0, 2), block("blighted_grass").defaultBlockState());
-        }
-        DoublePlantBlock.placeAt(level, block("tall_blighted_grass").defaultBlockState(), origin.offset(-5, 0, 1), 3);
-        for (int x : new int[]{-3, 3}) {
-            level.setBlockAndUpdate(origin.offset(x, -1, 2), Blocks.MYCELIUM.defaultBlockState());
-            level.setBlockAndUpdate(origin.offset(x, 0, 2), block("blighted_mushroom").defaultBlockState());
-            String name = x < 0 ? "blighted_boat" : "blighted_chest_boat";
-            var boat = BuiltInRegistries.ENTITY_TYPE.getOptional(id(name)).orElseThrow().create(level);
-            boat.moveTo(origin.getX() + .5 + x * .8, origin.getY() - .2, origin.getZ() + 4.5, 65, 0);
-            check(level.addFreshEntity(boat), "spawn " + name);
-        }
-        player.teleportTo(level, origin.getX() + .5, origin.getY() + 1.5, origin.getZ() + 9.5, 180, 16);
-        var sample = origin.north(7);
-        var leaf = block("blighted_leaves").defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        for (int y = 0; y < 3; y++) {
-            level.setBlockAndUpdate(sample.west().above(y), block("blighted_log").defaultBlockState());
-            level.setBlockAndUpdate(sample.west(2).above(y), block("blighted_wood").defaultBlockState());
-            for (int x = 0; x <= 2; x++) level.setBlockAndUpdate(sample.east(x).above(y), leaf);
-        }
-        level.setBlockAndUpdate(sample.west(3), block("blighted_log").defaultBlockState()
-                .setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
-        level.setBlockAndUpdate(sample.west(3).above(), leaf);
-        level.setBlockAndUpdate(sample.west(2).south(), block("blighted_grass").defaultBlockState());
-        level.setBlockAndUpdate(sample.south().below(), Blocks.MYCELIUM.defaultBlockState());
-        level.setBlockAndUpdate(sample.south(), block("blighted_mushroom").defaultBlockState());
-        DoublePlantBlock.placeAt(level, block("tall_blighted_grass").defaultBlockState(),
-                sample.south().east(2), 3);
+        level.setBlockAndUpdate(sample.above(), block("blighted_sapling").defaultBlockState());
+        level.setBlockAndUpdate(sample.east().north().above(), block("blighted_grass").defaultBlockState());
+        level.setBlockAndUpdate(sample.west(2).above(), block("blighted_grass").defaultBlockState());
+        level.setBlockAndUpdate(sample.east(2).south(), block("blighted_sapling").defaultBlockState());
+        player.teleportTo(level, origin.getX() + .5, origin.getY() + 3.9, origin.getZ() + 15.5, 180, 4);
         stage = origin;
     }
 
@@ -218,13 +206,13 @@ public final class RespiteWoodClientSmoke extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0xff19161d);
-        int pitch = Math.min(width / 7, height / 3);
+        int pitch = Math.min(width / 8, height / 3);
         int scale = Math.max(1, (pitch - 42) / 16);
         float labelScale = Math.min(2, (pitch - 12) / 80f);
         for (int i = 0; i < ITEMS.size(); i++) {
             var stack = new ItemStack(item(ITEMS.get(i)));
-            int x = (width - pitch * 7) / 2 + i % 7 * pitch;
-            int y = (height - pitch * 3) / 2 + i / 7 * pitch;
+            int x = (width - pitch * (i < 16 ? 8 : 7)) / 2 + i % 8 * pitch;
+            int y = (height - pitch * 3) / 2 + i / 8 * pitch;
             g.fill(x + 3, y + 3, x + pitch - 3, y + pitch - 3, 0xff534951);
             g.pose().pushPose();
             g.pose().translate(x + pitch / 2 - 8 * scale, y + pitch / 2 - 8 * scale - 14, 0);

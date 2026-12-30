@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "snowy=false": [
+      {
+        "model": "purified_undead:block/ashen_soil"
+      },
+      {
+        "model": "purified_undead:block/ashen_soil",
+        "y": 90
+      },
+      {
+        "model": "purified_undead:block/ashen_soil",
+        "y": 180
+      },
+      {
+        "model": "purified_undead:block/ashen_soil",
+        "y": 270
+      }
+    ],
+    "snowy=true": {
+      "model": "purified_undead:block/ashen_soil_snow"
+    }
+  }
+}

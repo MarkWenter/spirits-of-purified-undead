@@ -16,7 +16,7 @@ final class RespiteWoodChecks {
             "blighted_fence_gate", "blighted_door", "blighted_trapdoor", "blighted_button",
             "blighted_pressure_plate", "blighted_sign", "blighted_hanging_sign", "blighted_leaves",
             "blighted_grass", "tall_blighted_grass", "blighted_mushroom", "blighted_boat",
-            "blighted_chest_boat");
+            "blighted_chest_boat", "ashen_soil", "blighted_sapling");
 
     static boolean enabled(String key) {
         String path = System.getProperty("purified_undead." + key);

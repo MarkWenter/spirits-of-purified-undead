@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/grass_block",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "top": "purified_undead:block/ashen_soil_top",
+    "side": "minecraft:block/dirt",
+    "overlay": "purified_undead:block/ashen_soil_side"
+  }
+}

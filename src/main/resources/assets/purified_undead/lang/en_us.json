@@ -533,5 +533,7 @@
   "item.purified_undead.blighted_boat": "Blighted Boat",
   "entity.purified_undead.blighted_boat": "Blighted Boat",
   "item.purified_undead.blighted_chest_boat": "Blighted Boat with Chest",
-  "entity.purified_undead.blighted_chest_boat": "Blighted Boat with Chest"
+  "entity.purified_undead.blighted_chest_boat": "Blighted Boat with Chest",
+  "block.purified_undead.ashen_soil": "Ashen Soil",
+  "block.purified_undead.blighted_sapling": "Blighted Sapling"
 }

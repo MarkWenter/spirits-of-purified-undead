@@ -44,11 +44,13 @@ public final class RespiteUpdateContent {
             block("stripped_blighted_log", () -> new Timber(Blocks.STRIPPED_OAK_LOG, null));
     private static final Supplier<Block> STRIPPED_WOOD =
             block("stripped_blighted_wood", () -> new Timber(Blocks.STRIPPED_OAK_WOOD, null));
-    private static final Supplier<Block> LOG =
+    public static final Supplier<Block> LOG =
             block("blighted_log", () -> new Timber(Blocks.OAK_LOG, STRIPPED_LOG));
     private static final Supplier<Block> WOOD =
             block("blighted_wood", () -> new Timber(Blocks.OAK_WOOD, STRIPPED_WOOD));
     public static final Supplier<Block> PLANKS = block("blighted_planks", Planks::new);
+
+    public static final Supplier<Block> LEAVES;
 
     static {
         block("blighted_stairs", Stairs::new);
@@ -72,13 +74,23 @@ public final class RespiteUpdateContent {
                                 PressurePlateBlock.Sensitivity.EVERYTHING,
                                 wood(Blocks.OAK_PRESSURE_PLATE),
                                 BlockSetType.OAK));
-        block("blighted_leaves", Foliage::new);
+        LEAVES = block("blighted_leaves", Foliage::new);
         block("blighted_grass", Grass::new);
     }
 
     private static final Supplier<Block> TALL_GRASS =
             block("tall_blighted_grass", TallGrass::new, DoubleHighBlockItem::new);
     private static final Supplier<Block> MUSHROOM = block("blighted_mushroom", Mushroom::new);
+
+    public static final Supplier<Block> SOIL =
+            block(
+                    "ashen_soil",
+                    () -> new SnowyDirtBlock(
+                            Properties.of()
+                                    .mapColor(MapColor.COLOR_LIGHT_GRAY)
+                                    .strength(0.6F)
+                                    .sound(SoundType.GRASS)));
+    public static final Supplier<Block> SAPLING = block("blighted_sapling", BlightedTrees::sapling);
 
     private RespiteUpdateContent() {}
 
@@ -104,6 +116,7 @@ public final class RespiteUpdateContent {
         ITEMS.register(bus);
         BlightedSigns.register(bus);
         BlightedBoats.register(bus);
+        BlightedTrees.register(bus);
     }
 
     public static void creative(Consumer<ItemLike> output) {

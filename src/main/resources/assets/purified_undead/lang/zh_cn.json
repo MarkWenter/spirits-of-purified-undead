@@ -533,5 +533,7 @@
   "item.purified_undead.blighted_boat": "污秽木船",
   "entity.purified_undead.blighted_boat": "污秽木船",
   "item.purified_undead.blighted_chest_boat": "污秽运输船",
-  "entity.purified_undead.blighted_chest_boat": "污秽运输船"
+  "entity.purified_undead.blighted_chest_boat": "污秽运输船",
+  "block.purified_undead.ashen_soil": "灰败土壤",
+  "block.purified_undead.blighted_sapling": "污秽树苗"
 }
