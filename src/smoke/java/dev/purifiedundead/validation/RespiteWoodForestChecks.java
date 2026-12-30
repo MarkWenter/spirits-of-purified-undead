@@ -34,6 +34,7 @@ final class RespiteWoodForestChecks {
         }
         reset(level, root);
         checkGrowing(level, root);
+        checkTwoByTwo(level, root);
         reset(level, root);
         var configured = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
                 .getOptional(id("blighted_tree")).orElseThrow();
@@ -105,6 +106,54 @@ final class RespiteWoodForestChecks {
         int converted = countSoil(level, root);
         check(converted > 0 && converted < 17 * 17 - 4, "soil conversion " + converted);
         System.out.println("RESPITE_WOOD_GROWTH_OK single, 4x4, obstruction, transformed=" + converted);
+    }
+
+    private static void checkTwoByTwo(ServerLevel level, BlockPos root) {
+        var sprout = block("blighted_sapling").defaultBlockState();
+        var log = block("blighted_log");
+        var corner = root.offset(1, 0, 1);
+        int successes = 0;
+        // The 2x2 footprint straddles four chunks. Mix stages so readiness only
+        // depends on the sapling that receives bone meal, as in vanilla.
+        for (var trigger : BlockPos.betweenClosed(root, corner)) {
+            reset(level, root);
+            for (var p : BlockPos.betweenClosed(root, corner)) {
+                level.setBlockAndUpdate(p, sprout.setValue(SaplingBlock.STAGE, p.equals(trigger) ? 0 : 1));
+            }
+            growWithMeal(level, trigger.immutable());
+            int roots = 0;
+            for (var p : BlockPos.betweenClosed(root, corner)) {
+                var state = level.getBlockState(p);
+                if (state.is(log) && state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y) roots++;
+            }
+            System.out.println("RESPITE_SAPLING_CORNER " + trigger.subtract(root) + " roots=" + roots);
+            if (roots == 4) successes++;
+        }
+        check(successes == 4, "2x2 must grow from all corners, passed " + successes + "/4");
+
+        // A blocked big tree must not shrink to a single or consume the other saplings.
+        reset(level, root);
+        for (var p : BlockPos.betweenClosed(root, corner)) level.setBlockAndUpdate(p, sprout);
+        level.setBlockAndUpdate(root.above(), Blocks.STONE.defaultBlockState());
+        var plant = (BonemealableBlock) sprout.getBlock();
+        plant.performBonemeal(level, level.random, corner, level.getBlockState(corner));
+        plant.performBonemeal(level, level.random, corner, level.getBlockState(corner));
+        for (var p : BlockPos.betweenClosed(root, corner)) {
+            check(level.getBlockState(p).is(sprout.getBlock()), "lost blocked 2x2 sapling " + p);
+        }
+        check(level.getBlockState(root.above()).is(Blocks.STONE) && countSoil(level, root) == 0,
+                "blocked 2x2 disturbed surroundings");
+        level.removeBlock(root.above(), false);
+        growWithMeal(level, corner);
+        check(level.getBlockState(root).is(log) && countSoil(level, root) > 0, "2x2 retry");
+
+        // An incomplete square should grow the trigger alone.
+        reset(level, root);
+        for (var p : List.of(root, root.east(), root.south())) level.setBlockAndUpdate(p, sprout);
+        growWithMeal(level, root);
+        check(level.getBlockState(root).is(log) && level.getBlockState(root.east()).is(sprout.getBlock())
+                && level.getBlockState(root.south()).is(sprout.getBlock()), "partial 2x2");
+        System.out.println("RESPITE_WOOD_2X2_OK four corners, mixed stages, obstacle, retry, incomplete");
     }
 
     private static void growWithMeal(ServerLevel level, BlockPos p) {

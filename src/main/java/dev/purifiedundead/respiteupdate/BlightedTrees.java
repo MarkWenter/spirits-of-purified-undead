@@ -23,9 +23,9 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 
-/** Normal sapling ticks and bone meal, with a larger planting pattern than vanilla dark oak. */
+/** Vanilla sapling ticks and bone meal with 4x4 and 2x2 planting patterns. */
 final class BlightedTrees {
-    private static final int PATCH = 4;
+    private static final int[] PATCH_WIDTHS = {4, 2};
     private static final ResourceKey<ConfiguredFeature<?, ?>> TREE =
             ResourceKey.create(
                     Registries.CONFIGURED_FEATURE,
@@ -66,7 +66,7 @@ final class BlightedTrees {
     private static boolean grow(
             ServerLevel level, BlockPos pos, BlockState state, RandomSource random) {
         // Never treat a partially loaded square as a single sapling.
-        if (!level.isAreaLoaded(pos, PATCH - 1)) return false;
+        if (!level.isAreaLoaded(pos, PATCH_WIDTHS[0] - 1)) return false;
         var holder =
                 level.registryAccess()
                         .registryOrThrow(Registries.CONFIGURED_FEATURE)
@@ -97,13 +97,16 @@ final class BlightedTrees {
             }
         }
 
-        // All sixteen possible positions of the triggering sapling must work. A blocked
-        // large tree keeps the full planting, including each sapling's individual stage.
+        // Check the full 4x4 first. Once a match is found, a blocked tree must leave
+        // the entire planting intact rather than falling back to a smaller footprint.
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int dz = 1 - PATCH; dz <= 0; dz++) {
-            for (int dx = 1 - PATCH; dx <= 0; dx++) {
-                if (isPatch(level, pos, dx, dz, cursor)) {
-                    return BlightedTreeFeature.grow(level, pos.offset(dx, 0, dz), random, true);
+        for (int width : PATCH_WIDTHS) {
+            for (int dz = 1 - width; dz <= 0; dz++) {
+                for (int dx = 1 - width; dx <= 0; dx++) {
+                    if (isPatch(level, pos, dx, dz, width, cursor)) {
+                        return BlightedTreeFeature.growPatch(
+                                level, pos.offset(dx, 0, dz), random, width);
+                    }
                 }
             }
         }
@@ -111,10 +114,15 @@ final class BlightedTrees {
     }
 
     private static boolean isPatch(
-            ServerLevel level, BlockPos pos, int dx, int dz, BlockPos.MutableBlockPos cursor) {
+            ServerLevel level,
+            BlockPos pos,
+            int dx,
+            int dz,
+            int width,
+            BlockPos.MutableBlockPos cursor) {
         Block sapling = RespiteUpdateContent.SAPLING.get();
-        for (int z = dz; z < dz + PATCH; z++) {
-            for (int x = dx; x < dx + PATCH; x++) {
+        for (int z = dz; z < dz + width; z++) {
+            for (int x = dx; x < dx + width; x++) {
                 cursor.setWithOffset(pos, x, 0, z);
                 if (!level.getBlockState(cursor).is(sapling)) return false;
             }

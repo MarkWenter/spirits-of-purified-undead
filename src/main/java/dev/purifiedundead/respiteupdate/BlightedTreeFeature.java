@@ -34,25 +34,29 @@ public final class BlightedTreeFeature extends Feature<NoneFeatureConfiguration>
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         var random = context.random();
-        return randomTree(context.level(), context.origin(), random, random.nextInt(4) == 0, false);
+        return randomTree(
+                context.level(), context.origin(), random, random.nextInt(4) == 0 ? 2 : 1, false);
     }
 
     public static boolean grow(
             ServerLevel level, BlockPos origin, RandomSource random, boolean large) {
-        return randomTree(level, large ? origin.offset(1, 0, 1) : origin, random, large, true);
+        // Preserve the original single/4x4 entry point for existing callers.
+        return growPatch(level, origin, random, large ? 4 : 1);
+    }
+
+    static boolean growPatch(ServerLevel level, BlockPos origin, RandomSource random, int width) {
+        if (width != 1 && width != 2 && width != 4)
+            throw new IllegalArgumentException("planting width " + width);
+        return randomTree(level, origin, random, width, true);
     }
 
     private static boolean randomTree(
-            WorldGenLevel level,
-            BlockPos trunk,
-            RandomSource random,
-            boolean large,
-            boolean planted) {
+            WorldGenLevel level, BlockPos origin, RandomSource random, int width, boolean planted) {
         return placeTree(
                 level,
-                trunk,
+                origin,
                 random,
-                large,
+                width,
                 random.nextInt(BlightedTreeShape.COUNT),
                 random.nextInt(LANTERN_CHANCE) == 0,
                 planted);
@@ -66,20 +70,20 @@ public final class BlightedTreeFeature extends Feature<NoneFeatureConfiguration>
             boolean large,
             int variant,
             boolean lantern) {
-        return placeTree(level, trunk, random, large, variant, lantern, false);
+        return placeTree(level, trunk, random, large ? 2 : 1, variant, lantern, false);
     }
 
     private static boolean placeTree(
             WorldGenLevel level,
-            BlockPos trunk,
+            BlockPos origin,
             RandomSource random,
-            boolean large,
+            int width,
             int variant,
             boolean lantern,
             boolean planted) {
-        // Preflight the complete footprint and every destination before consuming any saplings.
-        int width = large ? (planted ? 4 : 2) : 1;
-        BlockPos origin = width == 4 ? trunk.offset(-1, 0, -1) : trunk;
+        // Both square plantings grow a 2x2 trunk. Only the 4x4 needs a border removed.
+        boolean large = width > 1;
+        BlockPos trunk = width == 4 ? origin.offset(1, 0, 1) : origin;
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < width; z++) {
                 BlockPos p = origin.offset(x, 0, z);
@@ -127,9 +131,9 @@ public final class BlightedTreeFeature extends Feature<NoneFeatureConfiguration>
         }
 
         // Prefer direct replacement at the four central positions so the saplings never drop.
-        if (width == 4) {
-            for (int x = 0; x < 4; x++)
-                for (int z = 0; z < 4; z++) {
+        if (planted && width == 4) {
+            for (int x = 0; x < width; x++)
+                for (int z = 0; z < width; z++) {
                     BlockPos p = origin.offset(x, 0, z);
                     if (!plan.containsKey(p))
                         level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
