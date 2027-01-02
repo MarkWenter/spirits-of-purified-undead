@@ -120,6 +120,15 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "purified_undead:muddy_tree_core"
+        }
+      ]
     }
   ],
   "random_sequence": "purified_undead:entities/blighted_treant"

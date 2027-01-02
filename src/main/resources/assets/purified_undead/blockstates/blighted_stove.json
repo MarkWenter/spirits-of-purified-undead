@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "purified_undead:block/blighted_stove"
+    },
+    "facing=east": {
+      "model": "purified_undead:block/blighted_stove",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "purified_undead:block/blighted_stove",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "purified_undead:block/blighted_stove",
+      "y": 270
+    }
+  }
+}

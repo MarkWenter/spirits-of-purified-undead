@@ -2,6 +2,7 @@ package dev.purifiedundead.client;
 
 import dev.purifiedundead.PurifiedUndead;
 import dev.purifiedundead.content.ModEntities;
+import dev.purifiedundead.respiteupdate.kitchen.KitchenContent;
 import dev.purifiedundead.respiteupdate.mob.ForestMobs;
 import dev.purifiedundead.content.ModParticles;
 
@@ -20,6 +21,9 @@ public final class ClientModEvents {
     public static void clientSetup(
             net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
         event.enqueueWork(WispDynamicLights::install);
+        if (KitchenContent.enabled())
+            event.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(
+                    KitchenContent.CAULDRON_MENU.get(), WitchCauldronScreen::new));
         event.enqueueWork(() -> net.minecraft.client.renderer.Sheets.addWoodType(
                 dev.purifiedundead.respiteupdate.BlightedSigns.TYPE));
         event.enqueueWork(dev.purifiedundead.purification.DiaryBridge::registerRecipeFlags);

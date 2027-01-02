@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "purified_undead:blighted_stove",
+      "required": false
+    }
+  ]
+}

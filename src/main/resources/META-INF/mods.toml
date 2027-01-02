@@ -51,3 +51,10 @@ mandatory=false
 versionRange="[1.20.1-2.1.0,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.purified_undead]]
+modId="farmersdelight"
+mandatory=false
+versionRange="[1.0,)"
+ordering="AFTER"
+side="BOTH"

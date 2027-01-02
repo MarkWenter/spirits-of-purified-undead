@@ -543,5 +543,17 @@
   "item.purified_undead.blighted_shroom_spawn_egg": "Blighted Shroom Spawn Egg",
   "entity.purified_undead.blighted_treant": "Blighted Treant",
   "item.purified_undead.blighted_treant_spawn_egg": "Blighted Treant Spawn Egg",
-  "entity.purified_undead.shroom_orb": "Blighted Spore Orb"
+  "entity.purified_undead.shroom_orb": "Blighted Spore Orb",
+  "item.purified_undead.blighted_apple": "Blighted Apple",
+  "item.purified_undead.blighted_apple_dice": "Diced Blighted Apple",
+  "item.purified_undead.blighted_mushroom_slice": "Blighted Mushroom Slice",
+  "item.purified_undead.muddy_tree_core": "Muddy Tree Core",
+  "item.purified_undead.profane_feast": "Profane Feast",
+  "block.purified_undead.witch_cauldron": "Witch's Cauldron",
+  "block.purified_undead.blighted_stove": "Blightfire Stove",
+  "message.purified_undead.cauldron_heat": "The Witch's Cauldron needs blight to heat up",
+  "gui.purified_undead.cauldron_rate": "Speed ×1.8   Yield ×2",
+  "gui.purified_undead.cauldron_container": "Add a container",
+  "gui.purified_undead.cauldron_ready": "Ready to serve",
+  "gui.purified_undead.cauldron_cold": "Requires a Blightfire Stove below"
 }

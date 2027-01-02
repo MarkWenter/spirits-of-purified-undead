@@ -1,0 +1,40 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ingredient": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "purified_undead:blighted_twig"
+            ]
+          }
+        ]
+      }
+    },
+    "unlocked": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "purified_undead:witch_cauldron"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ingredient",
+      "unlocked"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "purified_undead:witch_cauldron"
+    ]
+  }
+}

@@ -543,5 +543,17 @@
   "item.purified_undead.blighted_shroom_spawn_egg": "秽鬼菇刷怪蛋",
   "entity.purified_undead.blighted_treant": "秽鬼树精",
   "item.purified_undead.blighted_treant_spawn_egg": "秽鬼树精刷怪蛋",
-  "entity.purified_undead.shroom_orb": "秽鬼菇法球"
+  "entity.purified_undead.shroom_orb": "秽鬼菇法球",
+  "item.purified_undead.blighted_apple": "污秽果",
+  "item.purified_undead.blighted_apple_dice": "污秽果丁",
+  "item.purified_undead.blighted_mushroom_slice": "污秽菇片",
+  "item.purified_undead.muddy_tree_core": "泥泞的树之核心",
+  "item.purified_undead.profane_feast": "亵渎素宴",
+  "block.purified_undead.witch_cauldron": "魔女的坩埚",
+  "block.purified_undead.blighted_stove": "凝秽炉灶",
+  "message.purified_undead.cauldron_heat": "魔女的坩埚需要污秽以加热",
+  "gui.purified_undead.cauldron_rate": "烹饪速度 ×1.8　产量 ×2",
+  "gui.purified_undead.cauldron_container": "放入盛具",
+  "gui.purified_undead.cauldron_ready": "待盛装",
+  "gui.purified_undead.cauldron_cold": "下方需要凝秽炉灶"
 }

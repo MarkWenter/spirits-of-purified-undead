@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "category": "misc",
+  "pattern": [
+    "BTB",
+    "ICI",
+    "AIA"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "T": {
+      "item": "purified_undead:blighted_twig"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "minecraft:cauldron"
+    },
+    "A": {
+      "item": "purified_undead:purified_arcsteel"
+    }
+  },
+  "result": {
+    "item": "purified_undead:witch_cauldron",
+    "count": 1
+  }
+}

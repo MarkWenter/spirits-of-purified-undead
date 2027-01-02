@@ -1,4 +1,4 @@
-# 涤净亡魂配置索引 · 1.3.2-respite.5
+# 涤净亡魂配置索引 · 1.3.2-respite.6
 
 适用于 Forge 1.20.1 和 NeoForge 1.21.1。所有路径均相对游戏或服务端的 `config/`。先看[修改步骤与指令](COMMANDS_AND_CONFIG.md)。
 

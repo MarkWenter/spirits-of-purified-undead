@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "BSB",
+    "BFB"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "B": {
+      "item": "minecraft:nether_bricks"
+    },
+    "S": {
+      "item": "purified_undead:blighted_spirit"
+    },
+    "F": {
+      "item": "minecraft:soul_campfire"
+    }
+  },
+  "result": {
+    "item": "purified_undead:blighted_stove",
+    "count": 1
+  }
+}

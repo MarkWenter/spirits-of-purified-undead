@@ -2,6 +2,14 @@
   "replace": false,
   "values": [
     "purified_undead:purification_foundry",
-    "purified_undead:breathgold_ore"
+    "purified_undead:breathgold_ore",
+    {
+      "id": "purified_undead:witch_cauldron",
+      "required": false
+    },
+    {
+      "id": "purified_undead:blighted_stove",
+      "required": false
+    }
   ]
 }

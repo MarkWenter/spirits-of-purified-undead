@@ -119,6 +119,8 @@ public final class RespiteUpdateContent {
         BlightedBoats.register(bus);
         BlightedTrees.register(bus);
         dev.purifiedundead.respiteupdate.mob.ForestMobs.register(bus);
+        dev.purifiedundead.respiteupdate.kitchen.RespiteFoods.register(bus);
+        dev.purifiedundead.respiteupdate.kitchen.KitchenContent.register(bus);
         dev.purifiedundead.respiteupdate.forest.ForestEcology.register(bus);
     }
 
@@ -127,6 +129,8 @@ public final class RespiteUpdateContent {
         BlightedSigns.creative(output);
         BlightedBoats.creative(output);
         dev.purifiedundead.respiteupdate.mob.ForestMobs.creative(output);
+        dev.purifiedundead.respiteupdate.kitchen.RespiteFoods.creative(output);
+        dev.purifiedundead.respiteupdate.kitchen.KitchenContent.creative(output);
     }
 
     // Match the vanilla fire table without writing to the global burn/ignition maps.

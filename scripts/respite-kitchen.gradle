@@ -1,0 +1,82 @@
+// Run with -I <absolute path>/respite-kitchen.gradle runServer or runClientSmoke.
+// No normal saves are writable by the harness. Client input is the development fixture.
+allprojects { afterEvaluate { p ->
+    boolean forge = p.plugins.hasPlugin("net.minecraftforge.gradle")
+    if (!forge && !p.plugins.hasPlugin("net.neoforged.moddev")) return
+    def run = p.file("build/kitchen-smoke/" + System.nanoTime())
+    def client = new File(run, "client")
+    def server = new File(run, "server")
+    if (forge) {
+        p.minecraft.runs.server { workingDirectory server }
+        p.minecraft.runs.clientSmoke { workingDirectory client }
+    } else {
+        p.neoForge.runs.server { gameDirectory = server }
+        p.neoForge.runs.clientSmoke { gameDirectory = client }
+    }
+    p.sourceSets.smoke.java.include("**/Kitchen*Checks.java","**/ForestLootChecks.java")
+    p.sourceSets.smoke.resources.setSrcDirs([])
+    p.tasks.withType(JavaExec).configureEach {
+        if (name == "runServer") {
+            systemProperty "purified_undead.kitchenServer", "true"
+            doFirst {
+                def eula = p.file(forge ? "run/server/eula.txt" : "run/eula.txt")
+                if (!eula.isFile() || !eula.readLines().any { it.trim() == "eula=true" })
+                    throw new GradleException("Missing development server EULA acceptance")
+                if (new File(server, "world").exists()) throw new GradleException("Requires a fresh development world")
+                server.mkdirs()
+                new File(server, "eula.txt").bytes = eula.bytes
+                new File(server, "server.properties").text = """server-ip=127.0.0.1
+server-port=0
+level-type=minecraft:flat
+generator-settings={"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}]}
+level-seed=4517
+difficulty=normal
+max-tick-time=-1
+spawn-protection=0
+view-distance=4
+simulation-distance=4
+enable-query=false
+"""
+                // A separate namespace checks that the pot discovers external recipes on reload.
+                if (p.findProperty("with_farmers_delight") == "true") {
+                    def pack = new File(server, "world/datapacks/kitchen-fixture")
+                    def recipes = new File(pack, "data/kitchen_fixture/" + (forge ? "recipes" : "recipe"))
+                    recipes.mkdirs()
+                    new File(pack, "pack.mcmeta").text = groovy.json.JsonOutput.toJson([
+                            pack: [pack_format: forge ? 15 : 48, description: "Kitchen test world only"]])
+                    new File(recipes, "foreign_dish.json").text = groovy.json.JsonOutput.toJson([
+                            type: "farmersdelight:cooking", cookingtime: 81, experience: 0.1,
+                            ingredients: [[item: "purified_undead:blighted_apple_dice"],
+                                          [item: "purified_undead:blighted_mushroom_slice"]],
+                            result: forge ? [item: "minecraft:golden_carrot", count: 2]
+                                          : [id: "minecraft:golden_carrot", count: 2]])
+                }
+                println("Kitchen development server " + server)
+            }
+        }
+        if (name == "runClientSmoke") {
+            systemProperty "purified_undead.smoke", "false"
+            systemProperty "purified_undead.kitchenClient", "true"
+            doFirst {
+                def src = p.file(System.getenv("KITCHEN_FIXTURE") ?: "")
+                def dst = new File(client, "saves/kitchen-validation")
+                if (dst.exists() || !src.toPath().toAbsolutePath().normalize().startsWith(p.file("build/kitchen-smoke").toPath()) ||
+                        !new File(src, "level.dat").isFile()) throw new GradleException("Requires a kitchen development world")
+                p.copy { from src; into dst; exclude "**/session.lock","playerdata/**" }
+                new File(client, "options.txt").text = """lang:zh_cn
+renderDistance:5
+simulationDistance:5
+pauseOnLostFocus:false
+maxFps:60
+enableVsync:false
+tutorialStep:none
+guiScale:3
+overrideWidth:1280
+overrideHeight:760
+soundCategory_master:0.0
+"""
+                println("Kitchen development client " + client)
+            }
+        }
+    }
+} }

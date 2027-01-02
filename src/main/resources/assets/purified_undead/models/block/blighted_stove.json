@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "purified_undead:block/blighted_stove_front",
+    "side": "purified_undead:block/blighted_stove_side",
+    "top": "purified_undead:block/blighted_stove_top",
+    "bottom": "purified_undead:block/blighted_stove_bottom"
+  }
+}

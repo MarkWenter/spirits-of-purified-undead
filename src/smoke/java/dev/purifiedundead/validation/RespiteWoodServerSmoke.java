@@ -200,17 +200,26 @@ public final class RespiteWoodServerSmoke {
         var exact = Block.getDrops(soil, level, pos, null, null, silk);
         check(ordinary.size() == 1 && ordinary.get(0).is(Items.DIRT), "ordinary soil drops");
         check(exact.size() == 1 && exact.get(0).is(item("ashen_soil")), "silk soil drops");
+        var fruit = item("blighted_apple");
+        int apples = 0, placedApples = 0;
         int twigs = 0, placedTwigs = 0, sticks = 0, saplings = 0, placedSaplings = 0;
         for (int roll = 0; roll < 10000; roll++) {
             for (var stack : Block.getDrops(leaves, level, pos, null, null, ItemStack.EMPTY)) {
                 if (stack.is(item("blighted_twig"))) twigs++;
                 else if (stack.is(Items.STICK)) sticks++;
                 else if (stack.is(item("blighted_sapling"))) saplings++;
-                else throw new AssertionError("Unexpected leaf loot " + stack);
+                else if (stack.is(fruit)) {
+                    check(stack.getCount() == 1, "single leaf apple");
+                    apples++;
+                } else throw new AssertionError("Unexpected leaf loot " + stack);
             }
             for (var stack : Block.getDrops(placed, level, pos, null, null, ItemStack.EMPTY)) {
                 if (stack.is(item("blighted_twig"))) placedTwigs++;
                 else if (stack.is(item("blighted_sapling"))) placedSaplings++;
+                else if (stack.is(fruit)) {
+                    check(stack.getCount() == 1, "single placed leaf apple");
+                    placedApples++;
+                } else if (!stack.is(Items.STICK)) throw new AssertionError("Unexpected placed leaf loot " + stack);
             }
         }
         // Broad sanity bounds. The exact chances live in the loot table.
@@ -219,8 +228,11 @@ public final class RespiteWoodServerSmoke {
         check(placedTwigs > 35 && placedTwigs < 180, "placed leaf twigs=" + placedTwigs);
         check(saplings > 350 && saplings < 650 && placedSaplings > 350 && placedSaplings < 650,
                 "leaf saplings " + saplings + "/" + placedSaplings);
+        check(apples >= 30 && apples <= 130 && placedApples >= 30 && placedApples <= 130,
+                "leaf apples " + apples + "/" + placedApples);
         System.out.println("RESPITE_WOOD_LEAVES_OK rolls=10000/state twigs=" + twigs
                 + " placedTwigs=" + placedTwigs + " sticks=" + sticks
-                + " saplings=" + saplings + " placedSaplings=" + placedSaplings);
+                + " saplings=" + saplings + " placedSaplings=" + placedSaplings
+                + " apples=" + apples + " placedApples=" + placedApples);
     }
 }

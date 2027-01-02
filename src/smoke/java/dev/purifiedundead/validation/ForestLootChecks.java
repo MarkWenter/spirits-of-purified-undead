@@ -8,6 +8,7 @@ import dev.purifiedundead.blightedrain.content.RainItems;
 import dev.purifiedundead.blightedrain.mob.BlightedMobRules;
 import dev.purifiedundead.blightedrain.mob.BlightedVariant;
 import dev.purifiedundead.content.ModItems;
+import dev.purifiedundead.respiteupdate.kitchen.RespiteFoods;
 import dev.purifiedundead.respiteupdate.mob.ForestMobs;
 
 import net.minecraft.core.BlockPos;
@@ -75,6 +76,8 @@ public final class ForestLootChecks {
             int max,
             List<Item> expected) {
         var mob = type.create(level);
+        var core = RespiteFoods.MUDDY_TREE_CORE.get();
+        int cores = type == ForestMobs.TREANT.get() ? 1 : 0;
         check(
                 mob instanceof BlightedVariant
                         && type.is(BlightedMobRules.BLIGHTED)
@@ -103,10 +106,11 @@ public final class ForestLootChecks {
             boolean mixed = false;
             for (int i = 1; i <= 512; i++) {
                 var items = table.getRandomItems(params, i * 104729L);
+                check(count(items, core) == cores, "tree core count " + type + " looting=" + looting);
                 // Zero-count set_count results can be exposed as empty stacks by the loot API.
                 for (var stack : items)
                     check(
-                            stack.isEmpty() || expected.contains(stack.getItem()),
+                            stack.isEmpty() || stack.is(core) || expected.contains(stack.getItem()),
                             "unexpected " + stack);
                 int present = 0;
                 for (int j = 0; j < seen.length; j++) {
@@ -163,6 +167,10 @@ public final class ForestLootChecks {
             check(
                     count(items, ModItems.BLIGHT_FRAGMENT.get()) == (loot ? 1 : 0),
                     "common fragment " + type + " " + items);
+            check(
+                    count(items, RespiteFoods.MUDDY_TREE_CORE.get())
+                            == (loot && type == ForestMobs.TREANT.get() ? 1 : 0),
+                    "tree core drop " + type + " player=" + credited + " loot=" + loot);
             for (var item : expected)
                 check(
                         count(items, item) <= (loot && credited ? max : 0),
